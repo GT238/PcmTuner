@@ -33,12 +33,8 @@
     <ProjectReference Include="..\PcmSuite.Tuning.Views\PcmSuite.Tuning.Views.csproj" />
   </ItemGroup>
 
-  <!-- The Help, Credits, About and Logs screens, and the Tuner's manual, now come from the Tuner module (PcmSuite.Tuning.Views), not from
-       the suite. Still borrowed from the suite's folder, to be given to the Tuner next: the credits page and the ready-made logging profiles. -->
-  <ItemGroup>
-    <Content Include="..\PcmSuite.Desktop\Credits\PcmSuite-credits.html" Link="Credits\PcmSuite-credits.html" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\PcmSuite.Desktop\Profiles\*.LogProfile" Link="Profiles\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
+  <!-- Nothing is borrowed from the suite: the Help, Credits, About and Logs screens, the Tuner's manual and credits, and the logging
+       profiles all come from the Tuner module (PcmSuite.Tuning.Views). -->
 
   <!-- Version and git commits stamped into the build (shown on the About tab and in crash logs). -->
   <Import Project="..\..\build\BuildInfo.targets" />

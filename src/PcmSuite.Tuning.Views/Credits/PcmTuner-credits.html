@@ -1,0 +1,31 @@
+<h1>PCM Tuner</h1>
+
+<p>
+    The Tuner edits a PCM's calibration: it opens a BIN with its XDF, edits tables, compares tunes, corrects the checksums and checks the result.
+    It is part of PcmSuite and also runs on its own. It is built on the work of the people and projects listed below.
+</p>
+
+<p>
+    <b>PCM Hammer</b> -
+    The Tuner uses PCM Hammer's library to recognise a BIN, read its operating system ID and check its checksums, and to read the
+    Logger's CSV files (<a href="https://github.com/PcmHammer/PcmHammer">github.com/PcmHammer/PcmHammer</a>, GPLv3 except the PCM-side kernel).
+    The checksum check is PCM Hammer's own, so the Tuner agrees with what PCM Hammer accepts when it flashes.
+</p>
+
+<p>
+    <b>Universal Patcher</b> -
+    By Joukoy and contributors (<a href="https://universalpatcher.net/">universalpatcher.net</a>, GPLv3).
+    The Tuner's XDF reader is written to cope with XDF files that Universal Patcher exports, and the table-reference idea
+    in equations follows its convention. No Universal Patcher source code is included.
+</p>
+
+<p>
+    <b>TunerPro</b> -
+    The XDF definition format that the Tuner reads (<a href="https://www.tunerpro.net/">tunerpro.net</a>),
+    and the community of people who write and share XDF files.
+</p>
+
+<p>
+    <b>Libraries</b> -
+    Avalonia, FluentAvalonia, CommunityToolkit.Mvvm and DynamicExpresso.
+</p>

@@ -17,5 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PcmSuite.Tuning\PcmSuite.Tuning.csproj" />
     <ProjectReference Include="..\..\src\PcmSuite.TuneCheck\PcmSuite.TuneCheck.csproj" />
+    <!-- The Tuner's screens project: only its help definitions are used here (no window is created). -->
+    <ProjectReference Include="..\..\src\PcmSuite.Tuning.Views\PcmSuite.Tuning.Views.csproj" />
   </ItemGroup>
 </Project>

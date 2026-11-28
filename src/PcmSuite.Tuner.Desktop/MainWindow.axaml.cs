@@ -77,8 +77,8 @@ public partial class MainWindow : Window
         this.helpView = new HelpView(TunerHelp.Topics, TunerHelp.Tasks);
         this.HelpHost.Content = this.helpView;
         this.LogsHost.Content = new LogsView("PcmSuiteTuner");
-        this.AboutHost.Content = new AboutView("PcmSuiteTuner");
-        this.CreditsHost.Content = new CreditsView();
+        this.AboutHost.Content = new AboutView("PcmSuiteTuner", "PCM Tuner");
+        this.CreditsHost.Content = new CreditsView("PcmTuner-credits.html");
 
         this.Tabs.SelectionChanged += (_, e) =>
         {

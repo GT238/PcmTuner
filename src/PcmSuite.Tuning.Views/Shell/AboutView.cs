@@ -8,13 +8,15 @@ namespace PcmSuite;
 
 /// <summary>
 /// The About tab: which build is running (version, the PcmSuite and PCM Hammer commits, runtime and system). Reporting a problem and the
-/// crash logs are on the Logs tab. Shared by the full suite and the standalone Tuner.
+/// crash logs are on the Logs tab. Used by the standalone Tuner and by the suite.
 /// </summary>
 public sealed class AboutView : UserControl
 {
-    public AboutView(string appName)
+    /// <param name="appName">The program's technical name, as written into the build details and crash logs.</param>
+    /// <param name="title">The name shown at the top of the page; the technical name when not given.</param>
+    public AboutView(string appName, string? title = null)
     {
-        TextBlock title = new() { Text = appName, FontSize = 24, FontWeight = FontWeight.SemiBold };
+        TextBlock heading = new() { Text = title ?? appName, FontSize = 24, FontWeight = FontWeight.SemiBold };
         TextBlock version = new() { Text = $"Version {BuildInfo.Version} (prototype)", FontSize = 14, Opacity = 0.8 };
 
         SelectableTextBlock details = new()
@@ -34,7 +36,7 @@ public sealed class AboutView : UserControl
                 HorizontalAlignment = HorizontalAlignment.Left,
                 Children =
                 {
-                    title,
+                    heading,
                     version,
                     new TextBlock { Text = "This build", FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 14, 0, 0) },
                     details,
