@@ -71,30 +71,20 @@ public class TuneCheckTests
         Assert.Equal(Verdict.Fail, r.Verdict);
     }
 
-    // ── With the real archive (only on the developer's machine) ──
+    // ── Whole images: made-up P01 and P59 files that PCM Hammer's validator accepts (see SyntheticPcm) ──
 
-    private static readonly string Archive = @"E:\Python Apps\Tuning FIles\files";
+    public static IEnumerable<object[]> Sizes() => new[] { new object[] { SyntheticPcm.P59Size }, new object[] { SyntheticPcm.P01Size } };
 
-    /// <summary>The stock files of OS 12592618 (1 MiB P59), or null when the archive is not here.</summary>
-    private static List<StockRef>? Stocks()
+    private const uint OsId = 12592618;
+
+    /// <summary>Five unmodified files of one OS and size: the same code, a different calibration each.</summary>
+    private static List<StockRef> Stocks(int size) =>
+        Enumerable.Range(1, 5).Select(i => new StockRef($"stock {i}.bin", SyntheticPcm.Stock(size, OsId, i))).ToList();
+
+    /// <summary>A copy of a stock file with an edit, checksums corrected as a tuner's save would. The stock file it came from stays among the references, as it would in an archive.</summary>
+    private static (byte[] Tune, List<StockRef> References) TuneFromStock(List<StockRef> stocks, Action<byte[]> edit, bool fixChecksums = true)
     {
-        if (!Directory.Exists(Archive))
-        {
-            return null;
-        }
-
-        List<StockRef> list = Directory.GetFiles(Archive, "*12592618*.bin", SearchOption.AllDirectories)
-            .Select(p => new StockRef(Path.GetFileName(p), File.ReadAllBytes(p)))
-            .Where(s => s.Data.Length == 1024 * 1024)
-            .ToList();
-        return list.Count >= 5 ? list : null;
-    }
-
-    /// <summary>A copy of a stock file with a calibration edit, checksums corrected, as a tuner would save it. The stock file it came from stays among the references, as it would in the archive.</summary>
-    private static (byte[] Tune, List<StockRef> Others) TuneFromStock(List<StockRef> stocks, Action<byte[]> edit, bool fixChecksums = true)
-    {
-        StockRef source = stocks[0];
-        byte[] tune = (byte[])source.Data.Clone();
+        byte[] tune = (byte[])stocks[0].Data.Clone();
         edit(tune);
         if (fixChecksums)
         {
@@ -104,122 +94,110 @@ public class TuneCheckTests
         return (tune, stocks);
     }
 
-    [Fact]
-    public void RealFiles_AStockFile_AgainstOtherStockFiles_Passes()
+    [Theory]
+    [MemberData(nameof(Sizes))]
+    public void AStockFile_AgainstOtherStockFiles_Passes(int size)
     {
-        List<StockRef>? stocks = Stocks();
-        if (stocks == null)
-        {
-            return;
-        }
+        List<StockRef> stocks = Stocks(size);
 
         TuneReport r = TuneChecker.Check(stocks[0].Data, stocks.Skip(1).ToList());
 
         Assert.Equal(Verdict.Pass, r.Verdict);
-        Assert.Equal("P59", r.PcmType);
-        Assert.Equal(12592618u, r.OsId);
+        Assert.Equal(size == SyntheticPcm.P59Size ? "P59" : "P01", r.PcmType);
+        Assert.Equal(OsId, r.OsId);
     }
 
-    [Fact]
-    public void RealFiles_ACalibrationEdit_WithCorrectChecksums_Passes()
+    [Theory]
+    [MemberData(nameof(Sizes))]
+    public void ACalibrationEdit_WithCorrectChecksums_Passes(int size)
     {
-        List<StockRef>? stocks = Stocks();
-        if (stocks == null)
-        {
-            return;
-        }
+        (byte[] tune, List<StockRef> references) = TuneFromStock(Stocks(size), t => { t[0x9000] ^= 0x10; t[0x9001] ^= 0x10; });
 
-        (byte[] tune, List<StockRef> others) = TuneFromStock(stocks, t => { t[0x9000] ^= 0x10; t[0x9001] ^= 0x10; });
-
-        TuneReport r = TuneChecker.Check(tune, others);
+        TuneReport r = TuneChecker.Check(tune, references);
 
         Assert.Equal(Verdict.Pass, r.Verdict);
         Assert.Contains(r.Findings, f => f.Message.Contains("OS code") && f.Severity == Severity.Info);
     }
 
-    [Fact]
-    public void RealFiles_ACalibrationEdit_WithoutFixingTheChecksums_Fails()
+    [Theory]
+    [MemberData(nameof(Sizes))]
+    public void ACalibrationEdit_WithoutFixingTheChecksums_Fails(int size)
     {
-        List<StockRef>? stocks = Stocks();
-        if (stocks == null)
-        {
-            return;
-        }
+        (byte[] tune, List<StockRef> references) = TuneFromStock(Stocks(size), t => t[0x9000] ^= 0x10, fixChecksums: false);
 
-        (byte[] tune, List<StockRef> others) = TuneFromStock(stocks, t => t[0x9000] ^= 0x10, fixChecksums: false);
-
-        TuneReport r = TuneChecker.Check(tune, others);
+        TuneReport r = TuneChecker.Check(tune, references);
 
         Assert.Equal(Verdict.Fail, r.Verdict);
         Assert.Contains(r.Findings, f => f.Severity == Severity.Failure && f.Message.Contains("Checksums are not valid"));
     }
 
-    [Fact]
-    public void RealFiles_ChangingTheOsCode_EvenWithCorrectChecksums_Fails()
+    [Theory]
+    [MemberData(nameof(Sizes))]
+    public void ChangingTheOsCode_EvenWithCorrectChecksums_Fails(int size)
     {
-        List<StockRef>? stocks = Stocks();
-        if (stocks == null)
-        {
-            return;
-        }
+        // Valid-looking in every way PCM Hammer checks, but it is no longer the factory OS.
+        (byte[] tune, List<StockRef> references) = TuneFromStock(Stocks(size), t => { t[0x30000] ^= 0xFF; t[0x30001] ^= 0xFF; });
 
-        // Valid-looking in every way PCMHammer checks, but it is no longer the factory OS.
-        (byte[] tune, List<StockRef> others) = TuneFromStock(stocks, t => { t[0x30000] ^= 0xFF; t[0x30001] ^= 0xFF; });
-
-        TuneReport r = TuneChecker.Check(tune, others);
+        TuneReport r = TuneChecker.Check(tune, references);
 
         Assert.Equal(Verdict.Fail, r.Verdict);
         Assert.Contains(r.Findings, f => f.Severity == Severity.Failure && f.Message.Contains("OS code was changed") && f.Message.Contains("0x30000"));
     }
 
     [Fact]
-    public void RealFiles_AFileFiledUnderTheWrongOsId_Fails_AndUnderTheRightOneDoesNot()
+    public void ChangingTheStartOfTheOsCode_BelowTheFactoryArea_AlsoFails()
     {
-        List<StockRef>? stocks = Stocks();
-        if (stocks == null)
-        {
-            return;
-        }
+        (byte[] tune, List<StockRef> references) = TuneFromStock(Stocks(SyntheticPcm.P59Size), t => t[0x2000] ^= 0xFF);
 
-        TuneReport wrong = TuneChecker.Check(stocks[0].Data, stocks.Skip(1).ToList(), expectedOsId: 12592617);
-        TuneReport right = TuneChecker.Check(stocks[0].Data, stocks.Skip(1).ToList(), expectedOsId: 12592618);
+        TuneReport r = TuneChecker.Check(tune, references);
+
+        Assert.Equal(Verdict.Fail, r.Verdict);
+        Assert.Contains(r.Findings, f => f.Severity == Severity.Failure && f.Message.Contains("OS code was changed") && f.Message.Contains("0x02000"));
+    }
+
+    [Fact]
+    public void AFileFiledUnderTheWrongOsId_Fails_AndUnderTheRightOneDoesNot()
+    {
+        List<StockRef> stocks = Stocks(SyntheticPcm.P59Size);
+
+        TuneReport wrong = TuneChecker.Check(stocks[0].Data, stocks.Skip(1).ToList(), expectedOsId: OsId - 1);
+        TuneReport right = TuneChecker.Check(stocks[0].Data, stocks.Skip(1).ToList(), expectedOsId: OsId);
 
         Assert.Equal(Verdict.Fail, wrong.Verdict);
-        Assert.Contains(wrong.Findings, f => f.Severity == Severity.Failure && f.Message.Contains("filed under 12592617"));
+        Assert.Contains(wrong.Findings, f => f.Severity == Severity.Failure && f.Message.Contains($"filed under {OsId - 1}"));
         Assert.Equal(Verdict.Pass, right.Verdict);
     }
 
     [Fact]
-    public void RealFiles_WithNoStockFileToCompareWith_NeedsReview()
+    public void WithNoStockFileToCompareWith_NeedsReview()
     {
-        List<StockRef>? stocks = Stocks();
-        if (stocks == null)
-        {
-            return;
-        }
-
-        TuneReport r = TuneChecker.Check(stocks[0].Data, Array.Empty<StockRef>());
+        TuneReport r = TuneChecker.Check(Stocks(SyntheticPcm.P59Size)[0].Data, Array.Empty<StockRef>());
 
         Assert.Equal(Verdict.Review, r.Verdict);
     }
 
     [Fact]
-    public void RealFiles_ChangesAreNamedByTable_AndEditsOutsideAnyTableAreFlagged()
+    public void StockFilesOfAnotherOs_AreNotUsedForTheComparison()
     {
-        List<StockRef>? stocks = Stocks();
-        if (stocks == null)
-        {
-            return;
-        }
+        List<StockRef> other = Enumerable.Range(1, 3).Select(i => new StockRef($"other {i}.bin", SyntheticPcm.Stock(SyntheticPcm.P59Size, OsId + 1, i))).ToList();
 
+        TuneReport r = TuneChecker.Check(Stocks(SyntheticPcm.P59Size)[0].Data, other);
+
+        Assert.Equal(Verdict.Review, r.Verdict);
+        Assert.Equal(0, r.ReferenceCount);
+    }
+
+    [Fact]
+    public void ChangesAreNamedByTable_AndEditsOutsideAnyTableAreFlagged()
+    {
         List<TableDefinition> tables = new()
         {
             new TableDefinition { Name = "Edited table", Category = "Airflow", Address = 0x9000, Rows = 1, Columns = 4, ElementBits = 8 },
         };
 
         // One edit inside the table, one in a place no table covers.
-        (byte[] tune, List<StockRef> others) = TuneFromStock(stocks, t => { t[0x9001] ^= 0x10; t[0x9500] ^= 0x10; });
-        TuneReport r = TuneChecker.Check(tune, others, tables);
+        (byte[] tune, List<StockRef> references) = TuneFromStock(Stocks(SyntheticPcm.P59Size), t => { t[0x9001] ^= 0x10; t[0x9500] ^= 0x10; });
+        TuneReport r = TuneChecker.Check(tune, references, tables);
 
         Assert.Equal(Verdict.Review, r.Verdict);
         ChangedTable changed = Assert.Single(r.ChangedTables);

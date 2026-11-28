@@ -32,15 +32,17 @@ Other PCM types (P04, E38, E92, ...) get the checksum and OS-id checks only, and
 `--expect-os <number>` fails a BIN whose own OS id is not the one it is filed under, for archives that file a BIN under its OS id.
 An archive can run `tunecheck` on every BIN a pull request adds or changes, with `--stock` pointing at the stock files *as they were
 before the pull request* (so a pull request cannot vouch for itself with a doctored "stock" file) and only at stock files (so a tune
-is never measured against another tune). The Tuning Files archive does this with a GitHub Actions workflow that builds `tunecheck`
-from this repository; that workflow lives in the archive's own repository, not here. (That workflow is pinned to a commit. Commit
-`13983e3` had the tool as the single project `src/PcmSuite.TuneCheck`; later commits split it, so a pin to a newer commit must build
-`src/PcmSuite.TuneCheck.Cli` instead.)
+is never measured against another tune). A CI job that builds `tunecheck` from this repository should pin the commit it builds, so the
+rules cannot change under an open pull request. Commit `13983e3` had the tool as the single project `src/PcmSuite.TuneCheck`; later
+commits split it, so a pin to a newer commit must build `src/PcmSuite.TuneCheck.Cli` instead.
+
+This repository does not depend on any archive: its tests build made-up P01 and P59 images that PCM Hammer's validator accepts
+(`tests/PcmSuite.Tests/SyntheticPcm.cs`), so they need no real calibration data.
 
 ## Where the rule in step 3 comes from
 
-Measured on the Tuning Files archive (stock files only, 1 MiB P59 images). For each OS with more than one file, the bytes that differ
-between files:
+Measured on 22 factory files (1 MiB P59 images, stock files only) of four operating systems. For each OS with more than one file, the
+bytes that differ between files:
 
 | OS | files | differ below 0x4000 | differ in 0x4000-0x1FFFF | differ from 0x20000 up |
 |---|---|---|---|---|

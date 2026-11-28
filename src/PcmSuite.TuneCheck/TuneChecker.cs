@@ -66,8 +66,9 @@ public sealed class TuneReport
 /// 1. PCMHammer's validator recognises the image, reads its OS id and finds every checksum correct.
 /// 2. Stock files of the same OS and size are found to compare with; the closest one is used.
 /// 3. For P01 and P59: the OS code is unchanged. The OS code is what the OS checksum covers, that is everything except the factory
-///    area 0x4000-0x1FFFF where the calibration lives; across every stock file of the same OS in the Tuning Files archive, not one byte
-///    outside that area ever differs. A tune that changes the OS code is not a tune, and is the way to a PCM that will not start.
+///    area 0x4000-0x1FFFF where the calibration lives; factory files of the same OS differ only inside that area (measured on 22 factory
+///    1 MiB P59 files of four operating systems; see docs/TUNECHECK.md). A tune that changes the OS code is not a tune, and is the way to a
+///    PCM that will not start.
 /// 4. What changed is reported, and with an XDF, in terms of tables; changes that belong to no table are flagged.
 /// Nothing here says a tune is a good one: values inside a valid file still need a person (and, ideally, a test on a car).
 /// </summary>

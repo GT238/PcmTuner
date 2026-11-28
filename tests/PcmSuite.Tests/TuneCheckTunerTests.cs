@@ -10,7 +10,7 @@ namespace PcmSuite.Tests;
 [Collection("ScratchEnvironment")]
 public class TuneCheckTunerTests : IDisposable
 {
-    private static readonly string Archive = @"E:\Python Apps\Tuning FIles\files";
+    private const uint OsId = 12592618;
 
     private readonly string scratch = Path.Combine(Path.GetTempPath(), "pcmsuite-tunecheck-" + Guid.NewGuid().ToString("N"));
     private readonly string? oldData = Environment.GetEnvironmentVariable("PCMSUITE_DATA");
@@ -30,18 +30,20 @@ public class TuneCheckTunerTests : IDisposable
         try { Directory.Delete(this.scratch, true); } catch { }
     }
 
-    /// <summary>Stock files of OS 12592618 from the real archive, or null when it is not here.</summary>
-    private static List<string>? ArchiveStocks()
+    /// <summary>Unmodified made-up files of one OS (see SyntheticPcm), written to disk. The first is the one to open; the rest are references.</summary>
+    private List<string> WriteStocks(int count)
     {
-        if (!Directory.Exists(Archive))
+        string folder = Path.Combine(this.scratch, "made-up stock files");
+        Directory.CreateDirectory(folder);
+        List<string> paths = new();
+        for (int i = 1; i <= count; i++)
         {
-            return null;
+            string path = Path.Combine(folder, $"stock {i}.bin");
+            File.WriteAllBytes(path, SyntheticPcm.Stock(SyntheticPcm.P59Size, OsId, i));
+            paths.Add(path);
         }
 
-        List<string> files = Directory.GetFiles(Archive, "*12592618*.bin", SearchOption.AllDirectories)
-            .Where(f => new FileInfo(f).Length == 1024 * 1024)
-            .ToList();
-        return files.Count >= 5 ? files : null;
+        return paths;
     }
 
     /// <summary>Put stock files in the Reference BINs folder and open one other stock file as the BIN being tuned.</summary>
@@ -74,13 +76,7 @@ public class TuneCheckTunerTests : IDisposable
     [Fact]
     public async Task ACalibrationEdit_IsCheckedAsItWouldBeSaved_AndTheOpenBinIsLeftAlone()
     {
-        List<string>? stocks = ArchiveStocks();
-        if (stocks == null)
-        {
-            return;
-        }
-
-        TuneViewModel tune = await this.OpenWithReferencesAsync(stocks);
+        TuneViewModel tune = await this.OpenWithReferencesAsync(this.WriteStocks(5));
         tune.BinData![0x9000] ^= 0x10;     // an edit in the calibration area; its checksums are now wrong in the open BIN
         byte[] before = (byte[])tune.BinData.Clone();
 
@@ -97,13 +93,7 @@ public class TuneCheckTunerTests : IDisposable
     [Fact]
     public async Task ChangingTheOsCode_Fails()
     {
-        List<string>? stocks = ArchiveStocks();
-        if (stocks == null)
-        {
-            return;
-        }
-
-        TuneViewModel tune = await this.OpenWithReferencesAsync(stocks);
+        TuneViewModel tune = await this.OpenWithReferencesAsync(this.WriteStocks(5));
         tune.BinData![0x30000] ^= 0xFF;
 
         TuneCheckResult? result = await tune.CheckTuneAsync();
@@ -116,14 +106,8 @@ public class TuneCheckTunerTests : IDisposable
     [Fact]
     public async Task WithNoReferenceFiles_NeedsReview_AndSaysSo()
     {
-        List<string>? stocks = ArchiveStocks();
-        if (stocks == null)
-        {
-            return;
-        }
-
         string bin = Path.Combine(this.scratch, "alone.bin");
-        File.Copy(stocks[0], bin, true);
+        File.Copy(this.WriteStocks(1)[0], bin, true);
         TuneViewModel tune = new();
         await tune.OpenBinAsync(bin);
 
