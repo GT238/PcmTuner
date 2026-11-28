@@ -1,0 +1,374 @@
+<h1 id="tuner">The Tuner</h1>
+
+<p>
+    The Tuner edits the calibration inside a BIN file, using an XDF definition that says where each table is and how to
+    scale it. It never talks to the PCM: it works on files. Reading and writing are done on the Flash tab.
+</p>
+
+<ol>
+    <li><a target="_self" href="#projects">Projects</a></li>
+    <li><a target="_self" href="#opening">Opening a BIN and its XDF</a></li>
+    <li><a target="_self" href="#screen">The screen</a></li>
+    <li><a target="_self" href="#grid">Editing a table</a></li>
+    <li><a target="_self" href="#undo">Undo, redo and history</a></li>
+    <li><a target="_self" href="#tabs">Several tables open</a></li>
+    <li><a target="_self" href="#meta">Pins, tags and notes</a></li>
+    <li><a target="_self" href="#compare">Compare</a></li>
+    <li><a target="_self" href="#hex">Hex view</a></li>
+    <li><a target="_self" href="#workbench">Compare workbench</a></li>
+    <li><a target="_self" href="#saving">Saving, checksums and Send to Flash</a></li>
+    <li><a target="_self" href="#checktune">Check tune</a></li>
+    <li><a target="_self" href="#records">Change log and notes export</a></li>
+    <li><a target="_self" href="#ve-wizard">VE wizard</a></li>
+    <li><a target="_self" href="#log-map">Log map</a></li>
+    <li><a target="_self" href="#profiles">Logging profiles</a></li>
+    <li><a target="_self" href="#live">Live trace</a></li>
+    <li><a target="_self" href="#patches">Patches and segment swap</a></li>
+    <li><a target="_self" href="#drop">Drag and drop, command line</a></li>
+    <li><a target="_self" href="#keys">Keyboard shortcuts</a></li>
+    <li><a target="_self" href="#problems">When something goes wrong</a></li>
+</ol>
+
+<h3 id="projects">Projects</h3>
+<p>
+    A project is one folder per vehicle, inside <code>Documents\PcmSuite Projects</code>:
+</p>
+<ul>
+    <li><code>project.json</code> - the name, vehicle details, the XDF and BIN last used, and which BIN is the base.</li>
+    <li><code>reads</code> - BINs read from the PCM. The first one is the untouched base; never edit it.</li>
+    <li><code>edits</code> - the tunes you save from the Tuner (<code>Name_v1.bin</code>, <code>Name_v2.bin</code> ...).</li>
+    <li><code>logs</code> - Logger recordings. While a project is open, the Logger records here.</li>
+    <li><code>changes.log</code> - every edit, with time, BIN, table and old and new values.</li>
+    <li><code>notes.json</code> - your notes, kept by BIN file name so the folder can be copied to another computer.</li>
+</ul>
+<p>
+    Open the menu (the <b>&#9776;</b> button), then <b>Project</b>, then <b>Projects...</b> to see your projects, open one, or
+    make a new one. A new project asks how the tune starts: <b>read it from the PCM</b> (you are taken to the Flash tab),
+    <b>start from a BIN you already have</b> (it is copied into <code>reads</code> as the base), or <b>decide later</b>.
+</p>
+<p>
+    Opening a project opens its BIN: the one used last, otherwise the newest file in <code>edits</code>, otherwise the newest in
+    <code>reads</code>. The next time PcmSuite starts, it reopens the project that was open. <b>Open a project folder...</b> can turn
+    a folder you made yourself into a project (its files stay where they are). The <b>Open BIN</b> button reads
+    <b>Add BIN...</b> inside a project: a file from elsewhere is copied into <code>reads</code>.
+</p>
+<p>
+    A folder is a project when it contains a <code>project.json</code>. The smallest one is
+    <code>{ "Name": "My Impala" }</code>.
+</p>
+
+<h3 id="opening">Opening a BIN and its XDF</h3>
+<p>
+    Open a BIN and the Tuner looks for its XDF by the part numbers (OS IDs) inside the BIN: it wants an XDF with that number in
+    its <b>file name</b>, in the BIN's folder, the project folder or the shared XDF library
+    (<code>Documents\PcmSuite Projects\XDFs</code>). The top bar shows which XDF was found. If none is found, the status bar lists the part
+    numbers and where it looked. <b>Open XDF...</b> (in the menu) picks one yourself, and <b>Auto-detect XDF</b> goes back to the automatic choice.
+    A readable XDF you choose is copied into the library.
+</p>
+<p>
+    <b>Protected XDFs.</b> Some XDFs (often named <code>Operating System ... .xdf</code> or <code>OS... .xdf</code>) are protected by their author and are
+    not XML. Only TunerPro can open them; PcmSuite cannot. The Tuner says so, keeps whatever XDF was open, and when it auto-detects it
+    skips unreadable XDFs and takes the next match. Use an unprotected XDF for the same operating system.
+</p>
+<p>
+    <b>Your own definition.</b> With a BIN and its XDF open, <b>Save as my definition</b> (in the menu) writes the tables on screen to the XDF library
+    as a plain XDF named <code>&lt;OS ID&gt; - my definition.xdf</code>. Because its name carries the OS ID, any other BIN with that OS finds it
+    automatically, and TunerPro opens it too. An earlier definition is never replaced (a new one is numbered "(2)"). Patches are not included.
+    When a BIN has both your definition and the XDF it came from, yours is used.
+</p>
+<p>
+    <b>Editing and adding tables.</b> Right-click a table in the list and choose <b>Edit definition...</b> to change where its values are, their size, scaling,
+    units and headings, or use <b>New table...</b> (in the menu) for one the XDF does not have. A preview shows the numbers the definition gives for the open
+    BIN, so a wrong address or size shows up straight away; mistakes are listed and <b>Apply</b> waits until they are fixed. Headings can be unknown, typed,
+    or read from the BIN, so they follow the file. Applying changes this session's definition only: the XDF you opened and the BIN are not touched.
+    Use <b>Save as my definition</b> to keep the result.
+</p>
+<p>
+    <b>A BIN with no XDF.</b> If you have an XDF for a similar operating system, <b>Find tables from a similar BIN...</b> (in the menu) uses it. The page first
+    suggests the best references among your own BINs (the Reference BINs folder and every project): BINs of the same size that have an XDF the Tuner can
+    read, with the closest first, each already compared with this one and its folder shown. You can also pick a BIN yourself. The Tuner compares the two BINs
+    and works out where each table went. A truck calibration is a better reference for a truck, and the more of your own BINs it has to choose from, the
+    better the suggestion. Between versions of the same family the calibration moves by
+    small amounts, so most tables can be located: some by their own values (&#9679;), some because the tables around them moved by the same amount
+    (&#9680;), and some cannot be placed (&#9675;). You see the list before anything is added. These placements are the Tuner's best guess, not an XDF
+    author's work: open a few tables, check that the numbers look believable, and use the Definition... button on any that are off. Nothing in either BIN or
+    in the XDF is changed, and <b>Save as my definition</b> keeps the result for next time.
+</p>
+
+<h3 id="screen">The screen</h3>
+<ul>
+    <li><b>Top bar</b> - the menu, <b>Open BIN / Add BIN</b>, <b>Save As</b>, the open BIN and XDF, the project name, and a <b>MODIFIED</b> mark when there are unsaved edits.</li>
+    <li><b>Parameter list</b> (left) - every table and value in the XDF, grouped as the XDF groups them. Type in the search box to filter; the tag
+        drop-down filters by tag. <b>Hide list</b> gives a big table the whole width. Pinned tables appear in a folder at the top.</li>
+    <li><b>Editor</b> (right) - the open table, with its toolbar.</li>
+    <li><b>Notes and description</b> - folds open under the editor: your note for the table, and the XDF's description of it.</li>
+    <li>On a narrow window (or a phone) the three areas become pages with buttons at the bottom.</li>
+</ul>
+<p>
+    The menu has sections for <b>Project</b>, <b>Files</b> (Open Reference BINs folder, Open XDF, Auto-detect, recent BINs), <b>Tools</b> (Swap segments, Logging profiles, VE wizard, Log map, Compare workbench, Hex view),
+    <b>Records</b> (Open change log, Export notes) and <b>Checks</b> (Check checksums, Compare with: a matching BIN, Compare with BIN).
+</p>
+
+<h3 id="grid">Editing a table</h3>
+<p>
+    The grid works like a spreadsheet. Cells are coloured from blue (lowest) to red (highest). The axis values are frozen so you can always see which
+    row and column you are in.
+</p>
+<h4>Selecting</h4>
+<ul>
+    <li>Click a cell to select it; drag across cells, or Shift+click, to select a block.</li>
+    <li>Click a column heading or row heading to select the whole column or row. Ctrl+A selects everything.</li>
+    <li>The arrow keys move the selection; Shift+arrows grow it. A line above the grid shows the selection's size, minimum, maximum and average.</li>
+</ul>
+<h4>Typing a value</h4>
+<ul>
+    <li>Start typing a digit, or press <b>Enter</b> or <b>F2</b>, or double-click, to edit the selected cell. <b>Enter</b> stores the value and moves down; <b>Esc</b> cancels.</li>
+    <li><b>Shift+Enter</b> puts the typed value into <b>every selected cell</b>.</li>
+    <li>The BIN can only hold certain values (it stores whole numbers that are scaled). A typed value is rounded to the nearest one the BIN can hold, so
+        you may see 1.0 become 0.9998. That is the table's resolution, not a mistake.</li>
+</ul>
+<h4>Block tools</h4>
+<ul>
+    <li><b>+</b> and <b>-</b> nudge the selection by the smallest step the BIN can hold (hold Shift for ten steps).</li>
+    <li><b>Scale &times;</b> multiplies the selected cells by a factor (1.05 is +5%). With a single cell selected it scales the whole table.</li>
+    <li><b>Interpolate</b> (Ctrl+I) fills a selected block by blending between its four corners; the corners stay as they are.</li>
+    <li><b>Smooth</b> averages each selected cell with its neighbours inside the block; the corners stay fixed.</li>
+    <li><b>Copy</b> copies the whole table with its axes for a spreadsheet; Ctrl+C copies the selection and Ctrl+V pastes numbers copied from a
+        spreadsheet (one pasted value fills the whole selection).</li>
+</ul>
+<p>
+    Single values (one-cell tables) are edited by clicking them. A table that is a set of on/off flags shows a check box.
+    <b>3D view</b> shows a table as a surface.
+</p>
+
+<p>
+    <b>Trouble code tables.</b> Where a table's rows are standard trouble codes (such as P0101 or P0420), a short description of each code is shown
+    beside its row. Only the standard codes are described. GM-specific P1xxx codes mean different things on different vehicles, so they are left without a description.
+    The <b>search box</b> above the table list also finds trouble codes: type <code>P0420</code> or a word from the description such as <code>catalyst</code>
+    and the list shows the tables that have that code. In an open code table the matching rows turn amber and the first one is scrolled into view.
+    To switch many codes at once, select the cells and use <b>Shift+Enter</b> after typing a value, or the fill commands.
+</p>
+
+<h3 id="undo">Undo, redo and history</h3>
+<p>
+    <b>Undo</b> and <b>Redo</b> (Ctrl+Z, Ctrl+Y, or the buttons beside the table name) step through your edits to the table, and each block tool counts as <b>one</b> step.
+    <b>History</b> lists recent edits: pick one to take back everything after it. Each open table keeps its own history. Nothing reaches the file until you save,
+    so closing without saving also throws the edits away.
+</p>
+
+<h3 id="tabs">Several tables open</h3>
+<p>
+    Pick a table in the list and it opens in a tab above the grid; picking it again switches to its tab. Close a tab with its
+    &#10005; or Ctrl+W. Closing a tab does not undo your edits (they are in the BIN); it only drops that table's undo history.
+    Opening a different BIN or XDF closes all the tabs.
+</p>
+
+<h3 id="meta">Pins, tags and notes</h3>
+<ul>
+    <li><b>Pin</b> (the star button above the table) keeps a table in the Pinned folder at the top of the list, so the tables you
+        use most are one click away. Pins belong to you, not to a project, and are remembered between sessions. A pin is matched by the
+        table's <b>name</b>, so it shows up with any XDF that uses the same name. Different XDFs often name the same table differently
+        (for example several versions of the main VE table), so pin it once under each name you meet. Click the button again to unpin.</li>
+    <li><b>Tag</b> labels a table (Done, Needs Work, WOT, Review, Skip) and the list can be filtered by tag.</li>
+    <li>The <b>note</b> (under <b>Notes and description</b>) is for your own remarks on a table. In a project, notes are stored with the project.
+        <b>Export notes...</b> (menu, Records) writes them all to a text file.</li>
+</ul>
+
+<h3 id="compare">Compare</h3>
+<p>
+    <b>Compare with BIN...</b> (menu, Checks) marks every table that differs from another BIN of the same size with a dot, and every changed cell
+    in an open table with an orange frame and the old value in its tooltip. When tables differ, the table list switches to <b>Changed tables only</b>
+    so you see them at once; untick the box to see every table again.
+    Inside a project, every BIN of the project is compared with the project's base automatically. A BIN you open with "Just open it" from outside the project is not.
+    <b>Stop comparing</b> turns it off.
+</p>
+<p id="reference">
+    <b>Reference BINs.</b> <b>Open Reference BINs folder</b> (menu, Files) opens a shared folder, next to your projects and the XDF library, for reference
+    BINs, such as a file a friend sent or a read from another car. Put them there once. Every compare dialog (Compare with BIN, the workbench, the hex view and
+    segment swap) opens in that folder when it holds any BINs. When you open a BIN, the Tuner also looks there for a file of the same size with the same
+    GM part numbers (OS IDs) as the open one; if it finds one, <b>Compare with: &lt;file&gt;</b> appears under Checks and compares with a single click. The folder is yours to fill, so the file is not guaranteed to be a factory BIN: check its name.
+    A file identical to the open BIN, or the open BIN itself, is not offered. Folders inside Reference BINs are searched too.
+</p>
+<p>
+    <b>Which compare do I use?</b> The comparison stays switched on while you work, so you can keep editing with the differences showing:
+    that is the one to use to check "what have I changed from stock?". The <a target="_self" href="#workbench">Compare workbench</a> is a separate page for
+    "what did this other tune change?": it lists the differing tables and cells and can copy tables into your BIN, and it does not leave anything marked afterwards.
+    To see the changed bytes themselves, use the <a target="_self" href="#hex">Hex view</a>.
+</p>
+
+<h3 id="hex">Hex view</h3>
+<p>
+    <b>Hex view...</b> (menu, Tools) shows the open BIN byte by byte: address, 16 bytes per row, and the text each byte stands for.
+    It works on a BIN that has no XDF too: if no matching XDF is found the BIN still opens (with no tables), so you can look at its bytes, check its checksums and swap segments. Choosing an XDF later keeps any swaps you made.
+    It shows your unsaved edits too. Click a byte (or use the arrow keys, Page Up/Down, Home and End) to see its value as one, two and four bytes
+    (the GM byte order) and which XDF table covers it, which is the quickest way to check whether a table address is right.
+</p>
+<ul>
+    <li><b>Go</b> jumps to an address in hex (<code>8360</code>, <code>0x8360</code> or <code>$8360</code>).</li>
+    <li><b>Find</b> looks for hex bytes (<code>FF 8A 00</code>) or text in quotes (<code>"12212156"</code>) and wraps round the ends. Enter finds the next one.</li>
+    <li><b>Open table</b> shades the table that is open in the editor in blue and scrolls to it.</li>
+    <li><b>Compare with BIN...</b> (inside the hex view) shades every byte that differs in red and lists each run of differing bytes, with the table it falls in. Click one to jump to it, or use Previous and Next. The other BIN must be the same size. If you are already comparing, that BIN is used.</li>
+</ul>
+
+<h3 id="workbench">Compare workbench</h3>
+<p>
+    <b>Compare workbench...</b> (menu, Tools) answers "what did this other tune change?" Choose another BIN of the same size, such as the stock file or a tune someone sent you.
+    The left list shows every XDF table whose values differ, with how many cells changed. Click a table to see each changed cell on the right, as the value in the open BIN and the value in the other one.
+</p>
+<ul>
+    <li>Below the list, the page says how many differing bytes are <b>outside every table</b> (program code, checksums, the OS id). They are not listed here; the hex view shows them.</li>
+    <li>Tick one or more tables and choose <b>Copy selected tables into the open BIN</b>. It asks first, then overwrites those tables in the open BIN, in memory. Nothing is saved until you use Save As, which corrects the checksums.</li>
+    <li>A flag keeps the other bits of its word, so copying one flag does not change its neighbours.</li>
+    <li><b>Undo last copy</b> puts back exactly what the newest copy replaced, newest first, and leaves your other edits alone. The Tools menu keeps an <b>Undo table copy</b> button while there is something to undo.</li>
+    <li>Every copy is written to the change log.</li>
+    <li>Without an XDF there are no tables to list. Use the hex view to see the differing bytes.</li>
+</ul>
+<p>
+    Copying a table brings its values only. If the other tune changed an axis that is a separate table, it is listed as its own table; copy it too if the two belong together.
+</p>
+
+<h3 id="saving">Saving, checksums and Send to Flash</h3>
+<p>
+    <b>Save As...</b> writes your edited BIN to a new file (it never overwrites the BIN you opened). In a project it starts in <code>edits</code> and suggests the next
+    version name. Before writing, it <b>corrects the checksums</b> and then checks the result with PCM Hammer's own validator. The status bar says whether the file
+    is valid.
+</p>
+<ul>
+    <li>If the file is valid, <b>Send to Flash</b> appears. It switches to the Flash tab and puts the file's path on the clipboard for the Flash tab's file picker.</li>
+    <li>If it says the file is not valid, do not flash it.</li>
+    <li><b>Check checksums</b> (menu, Checks) checks the BIN as it is now, including unsaved edits, without changing it.</li>
+    <li><b>Check tune</b> (top bar) checks the tune as it would be saved, without changing it or saving anything. See below.</li>
+    <li>Closing the window, or switching project, asks before throwing away unsaved edits.</li>
+</ul>
+
+<h3 id="checktune">Check tune</h3>
+<p>
+    <b>Check tune</b> (the button next to Save As) looks at your tune the way it would be saved, so you can use it after every round of corrections.
+    It works on a copy: the checksums are corrected on the copy, and your open BIN is not changed. It answers three questions:
+</p>
+<ul>
+    <li><b>Is it a sound image?</b> PCM Hammer recognises it, reads its operating system ID, and every checksum is right.</li>
+    <li><b>Is it still the same operating system?</b> On a P01 or P59, only the calibration area (0x4000 to 0x1FFFF) may differ from the factory file. Any change outside it means the operating system itself was altered, and the check fails, even though the checksums are correct.</li>
+    <li><b>What did you change?</b> The tables that changed, from the loaded XDF. Changes that belong to no table in the XDF are flagged, and so is a table whose highest value is more than twice the highest in your stock files (this needs at least three stock files of that operating system).</li>
+</ul>
+<p>
+    It compares with the stock files it can find: the project's first BIN (the untouched base) and everything in the <b>Reference BINs</b> folder, taking them to be factory files.
+    With no unmodified file of the same operating system it cannot say what you changed, so the result is <b>check with care</b>, and the page offers to open the Reference BINs folder so you can put one there.
+    The result is <b>pass</b>, <b>check with care</b> (the file is sound, but something could not be confirmed or deserves a closer look) or <b>fail</b> (do not flash it). <b>Copy report</b> puts the details on the clipboard.
+</p>
+<p>
+    A pass means the file is sound and only calibration data changed. It cannot tell whether the values suit your engine: test carefully, and keep a backup read.
+</p>
+
+<h3 id="records">Change log and notes export</h3>
+<p>
+    Every edit, undo, redo, patch and segment swap is appended to a log: <code>changes.log</code> in a project, otherwise a <code>.changes</code> file beside the BIN.
+    Each entry has the time, the table, what was done and how many cells changed; small edits list every cell's old and new value. <b>Open change log</b> (menu, Records) opens it in your text editor.
+</p>
+
+<h3 id="ve-wizard">VE wizard</h3>
+<p>
+    The wizard suggests corrections to the open table (for example the main VE table) from a Logger recording. Open the table, then menu, Tools, <b>VE wizard...</b>.
+</p>
+<ol>
+    <li>Press <b>Newest Logger log</b> (the project's <code>logs</code> folder, or the Logger's folder) or <b>Open log...</b>.</li>
+    <li>Check the columns it picked: engine speed, load (MAP), the measurement, and an optional second trim.</li>
+    <li>Choose what the measurement is: an air/fuel ratio or lambda (divided by the target you enter), or a fuel trim percent (added to the second trim if chosen).</li>
+    <li>Look at <b>Leave out samples that cannot be trusted</b> (below). The wizard fills it in from the log's own columns.</li>
+    <li>Set <b>Min samples per cell</b> and <b>Max change %</b>, tick <b>RPM runs along the table's columns</b> if it does, and press <b>Calculate</b>.</li>
+    <li>Review the list, then <b>Apply to table</b>. It is one edit you can undo.</li>
+</ol>
+<p>
+    <b>Leave out samples that cannot be trusted.</b> A sample is only useful if it says what this cell should hold. These rules drop the ones that do not, and after
+    Calculate the summary says how many each one removed ("Left out: 412 engine cold, 51 fuel cut"). Pick <b>(none)</b> for a rule to switch it off.
+</p>
+<ul>
+    <li><b>Coolant at least</b> - a cold engine runs warm-up enrichment, which is not the table's job. The limit is in the column's own units, so the wizard starts at 160 for a Fahrenheit column and 70 for Celsius.</li>
+    <li><b>Throttle moves under</b> - while the throttle is moving fast, the fuel the sensor reports belongs to an earlier moment. The default is 50 % per second.</li>
+    <li><b>Fuel cut</b> - choose an injector pulse or duty column. A reading near zero means the fuel was cut (deceleration), which reads lean by definition.</li>
+    <li><b>Steady for</b> - engine speed and load must have stayed put for this many milliseconds before a sample counts. It is off to begin with; try 800. It leaves fewer samples, covering fewer cells, but the ones that remain are more honest.</li>
+    <li><b>Wideband delay</b> - a wideband sensor reads the exhaust a moment after the burn (often about half a second). Each sample is paired with the reading that much later, so the correction goes to the cell that actually made it. It is off to begin with.</li>
+</ul>
+<p>
+    The throttle, steady and delay rules need the log's elapsed times. Logs from the Logger have them; if one does not, the page says so and the summary notes that those rules were skipped.
+</p>
+<p>
+    Each logged sample goes into the nearest cell using the table's own axes, and a cell's correction is the average over its samples. The table's axes must list real values
+    (RPM and kPa), not just 1, 2, 3. These are <b>suggestions</b>: they only mean something for driving where that table actually controls the fuelling (for example speed-density, or MAF failure).
+    Review them before you use them.
+</p>
+
+<h3 id="log-map">Log map</h3>
+<p>
+    <b>Log map...</b> (Tools) shows where a logged drive actually went on the open table. Select a table with real axis values (the main VE table, for example),
+    open a log written by the Logger (or use <b>Newest Logger log</b>), and check that the engine speed and load columns are the right ones.
+    Each sample is placed in the cell the table's own axes put it in, the same way the VE wizard does it. Nothing in the BIN changes.
+</p>
+<ul>
+    <li>By default a cell shows <b>how many samples</b> landed there, and the shading gets stronger with more samples. Empty cells are the ones the engine never visited, so there is nothing to learn about them from this log.</li>
+    <li>Choose a channel under <b>Show</b> (fuel trim, air/fuel ratio, knock retard...) and a <b>Figure</b> (average, lowest or highest) to see that instead, shaded from blue (low) to red (high).</li>
+    <li>Point at a cell for its sample count, average, lowest and highest, and the table's own value. <b>Show the table's own values too</b> prints that value under each figure.</li>
+    <li>If the map looks sideways, tick or untick <b>Engine speed runs along the table's columns</b>.</li>
+</ul>
+
+<h3 id="profiles">Logging profiles</h3>
+<p>
+    Menu, Tools, <b>Logging profiles...</b> lists ready-made lists of what to log (VE tuning, fuel trims, spark and knock, MAF check). They live in
+    <code>Documents\PcmSuite\Profiles</code>, shared with the Logger, so a profile you save from the Logger appears here too. <b>Use in Logger</b> switches to the Logger tab and puts the
+    file's path on the clipboard: press Connect, then Params, Open Profile, and paste it into the file name box.
+</p>
+
+<h3 id="live">Live trace</h3>
+<p>
+    <b>Live</b> outlines, in blue, the cell the engine is in right now. It needs:
+</p>
+<ul>
+    <li>the Logger connected and <b>logging</b> (it stays connected when you switch to the Tuner),</li>
+    <li>engine speed and MAP being logged (the VE Tuning profile does),</li>
+    <li>a table with RPM on one axis and manifold pressure (kPa) on the other, with real axis values.</li>
+</ul>
+<p>
+    A line beside the table name shows the readings. If something is missing it says what. The trace only reads; it never changes the PCM or the BIN.
+</p>
+
+<h3 id="patches">Patches and segment swap</h3>
+<ul>
+    <li><b>Patches</b> from the XDF (such as a speed limiter or a code that disables something) show a page with <b>Apply patch</b> and <b>Take patch back</b>.</li>
+    <li><b>Swap segments...</b> (menu, Tools) copies whole calibration segments from another BIN into the open one. Some segments are marked risky because they can change the
+        vehicle's identity or leave the BIN inconsistent. <b>Undo segment swap</b> puts the overwritten bytes back, one swap at a time, newest first: click it again to undo the one before.</li>
+    <li>Before anything is copied, the Tuner compares the <b>operating system</b> of the two BINs (its part number, not the calibration's). Same OS is shown in green.
+        If they <b>differ</b> (red), or one cannot be identified (amber), copying asks for an explicit confirmation: a calibration written for one operating system can stop
+        the PCM from starting in another. The system segment, which holds the VIN and security data, always asks too.</li>
+</ul>
+
+<h3 id="drop">Drag and drop, command line</h3>
+<ul>
+    <li>Drop a <b>.bin</b> on the Tuner to open it. If that would switch project, or add the file to the open project, you are asked first.</li>
+    <li>Drop an <b>.xdf</b> to use it (a readable one is added to the XDF library). Drop a <b>project folder</b> or its <code>project.json</code> to open that project.</li>
+    <li><code>PcmSuite.exe "file.bin"</code> (or "Open with" from Explorer) opens that BIN in the Tuner; an .xdf argument loads that XDF.</li>
+</ul>
+
+<h3 id="keys">Keyboard shortcuts (in the grid)</h3>
+<dl>
+    <dt>Arrow keys, Shift+arrows</dt><dd>Move the selection, or grow it</dd>
+    <dt>Digit, Enter, F2</dt><dd>Start typing into the selected cell</dd>
+    <dt>Enter / Esc (while typing)</dt><dd>Store and move down / cancel</dd>
+    <dt>Shift+Enter</dt><dd>Fill the selection with the typed value</dd>
+    <dt>+ / - (Shift for x10)</dt><dd>Nudge the selection up / down</dd>
+    <dt>Ctrl+A</dt><dd>Select all</dd>
+    <dt>Ctrl+C / Ctrl+V</dt><dd>Copy / paste (spreadsheet friendly)</dd>
+    <dt>Ctrl+Z / Ctrl+Y</dt><dd>Undo / redo</dd>
+    <dt>Ctrl+I</dt><dd>Interpolate the selected block</dd>
+    <dt>Ctrl+W</dt><dd>Close the open table's tab</dd>
+    <dt>Esc</dt><dd>Clear the selection</dd>
+</dl>
+
+<h3 id="problems">When something goes wrong</h3>
+<ul>
+    <li><b>"No XDF found"</b> - the message lists the BIN's part numbers and the folders searched. Put an XDF with that number in its name in one of them, or use Open XDF.</li>
+    <li><b>"Cannot be read ... protected"</b> - see Protected XDFs above; use an unprotected XDF.</li>
+    <li><b>Values look wrong, or a warning mentions a table that "is not in this XDF"</b> - the XDF does not match this BIN, or an equation refers to a table the XDF lacks. Do not edit that table.</li>
+    <li><b>Live shows nothing</b> - the Logger must be connected and logging, with engine speed and MAP in the profile.</li>
+    <li><b>Save As says the file is not valid</b> - do not flash it. Run <b>Check checksums</b> and read the details; compare with the base to see what changed.</li>
+    <li><b>A dropped file does nothing</b> - the status bar at the bottom says what it expected.</li>
+</ul>

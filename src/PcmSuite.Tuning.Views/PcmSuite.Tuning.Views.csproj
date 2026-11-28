@@ -12,4 +12,9 @@
   <ItemGroup>
     <ProjectReference Include="..\PcmSuite.Tuning\PcmSuite.Tuning.csproj" />
   </ItemGroup>
+  <!-- The Tuner's manual belongs to the Tuner. Any program that hosts the Tuner (the standalone Tuner, the suite) gets it in its
+       Help folder from here, instead of the Tuner reaching into another program's folder for it. -->
+  <ItemGroup>
+    <Content Include="Help\Tuner.html" Link="Help\Tuner.html" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
