@@ -74,7 +74,7 @@ public partial class MainWindow : Window
 
         this.tuneView = new Tune.TuneView { DataContext = this.tune };
         this.TuneHost.Content = this.tuneView;
-        this.helpView = new HelpView();
+        this.helpView = new HelpView(TunerHelp.Topics, TunerHelp.Tasks);
         this.HelpHost.Content = this.helpView;
         this.LogsHost.Content = new LogsView("PcmSuiteTuner");
         this.AboutHost.Content = new AboutView("PcmSuiteTuner");

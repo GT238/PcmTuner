@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The Tune tab screens (Avalonia), built on PcmSuite.Tuning. -->
+  <!-- The Tuner's screens (Avalonia), built on PcmSuite.Tuning: the Tune tab itself, and in Shell/ the Help, Credits, About and Logs pages
+       any program that hosts the Tuner uses (the standalone Tuner, the suite). -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -8,6 +9,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
+    <!-- The Help and Credits pages are HTML shown in a web view. -->
+    <PackageReference Include="Avalonia.Controls.WebView" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PcmSuite.Tuning\PcmSuite.Tuning.csproj" />
