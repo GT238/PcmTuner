@@ -16,5 +16,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\PcmSuite.Tuning\PcmSuite.Tuning.csproj" />
+    <ProjectReference Include="..\..\src\PcmSuite.TuneCheck\PcmSuite.TuneCheck.csproj" />
   </ItemGroup>
 </Project>
