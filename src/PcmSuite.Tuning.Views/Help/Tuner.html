@@ -17,7 +17,6 @@
     <li><a target="_self" href="#hex">Hex view</a></li>
     <li><a target="_self" href="#workbench">Compare workbench</a></li>
     <li><a target="_self" href="#saving">Saving, checksums and Send to Flash</a></li>
-    <li><a target="_self" href="#checktune">Check tune</a></li>
     <li><a target="_self" href="#records">Change log and notes export</a></li>
     <li><a target="_self" href="#ve-wizard">VE wizard</a></li>
     <li><a target="_self" href="#log-map">Log map</a></li>
@@ -237,28 +236,8 @@
     <li>If the file is valid, <b>Send to Flash</b> appears. It switches to the Flash tab and puts the file's path on the clipboard for the Flash tab's file picker.</li>
     <li>If it says the file is not valid, do not flash it.</li>
     <li><b>Check checksums</b> (menu, Checks) checks the BIN as it is now, including unsaved edits, without changing it.</li>
-    <li><b>Check tune</b> (top bar) checks the tune as it would be saved, without changing it or saving anything. See below.</li>
     <li>Closing the window, or switching project, asks before throwing away unsaved edits.</li>
 </ul>
-
-<h3 id="checktune">Check tune</h3>
-<p>
-    <b>Check tune</b> (the button next to Save As) looks at your tune the way it would be saved, so you can use it after every round of corrections.
-    It works on a copy: the checksums are corrected on the copy, and your open BIN is not changed. It answers three questions:
-</p>
-<ul>
-    <li><b>Is it a sound image?</b> PCM Hammer recognises it, reads its operating system ID, and every checksum is right.</li>
-    <li><b>Is it still the same operating system?</b> On a P01 or P59, only the calibration area (0x4000 to 0x1FFFF) may differ from the factory file. Any change outside it means the operating system itself was altered, and the check fails, even though the checksums are correct.</li>
-    <li><b>What did you change?</b> The tables that changed, from the loaded XDF. Changes that belong to no table in the XDF are flagged, and so is a table whose highest value is more than twice the highest in your stock files (this needs at least three stock files of that operating system).</li>
-</ul>
-<p>
-    It compares with the stock files it can find: the project's first BIN (the untouched base) and everything in the <b>Reference BINs</b> folder, taking them to be factory files.
-    With no unmodified file of the same operating system it cannot say what you changed, so the result is <b>check with care</b>, and the page offers to open the Reference BINs folder so you can put one there.
-    The result is <b>pass</b>, <b>check with care</b> (the file is sound, but something could not be confirmed or deserves a closer look) or <b>fail</b> (do not flash it). <b>Copy report</b> puts the details on the clipboard.
-</p>
-<p>
-    A pass means the file is sound and only calibration data changed. It cannot tell whether the values suit your engine: test carefully, and keep a backup read.
-</p>
 
 <h3 id="records">Change log and notes export</h3>
 <p>

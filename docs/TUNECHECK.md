@@ -1,15 +1,14 @@
 # tunecheck: checking a tuned BIN
 
-`tunecheck` checks a tuned BIN before it is shared or flashed. It is built on PCM Hammer's own `FileValidator`, so it agrees with what
-PCM Hammer accepts at flash time. There are two parts: the checks themselves are a library (`src/PcmSuite.TuneCheck`), used by the Tuner's
-**Check tune** button, and a small command-line tool (`src/PcmSuite.TuneCheck.Cli`, the `tunecheck` program) for use in scripts and CI.
+`tunecheck` is a small command-line tool (`src/PcmSuite.TuneCheck`) that checks a tuned BIN before it is shared, for example by a file
+archive that wants to vet the BINs people submit. It is built on PCM Hammer's own `FileValidator`, so it agrees with what PCM Hammer accepts
+at flash time. It is not part of the Tuner: someone tuning their own car already gets the validity check when they save (Save As corrects
+and validates the checksums with the same validator) and again when PCM Hammer flashes the file. It earns its place where files come from
+other people, because the OS-code check below catches a doctored file whose checksums are correct.
 
 ```
-dotnet run --project src/PcmSuite.TuneCheck.Cli -- <tune.bin> --stock <folder of stock BINs> [--xdf-dir <folder> | --xdf <file>] [--json report.json]
+dotnet run --project src/PcmSuite.TuneCheck -- <tune.bin> --stock <folder of stock BINs> [--xdf-dir <folder> | --xdf <file>] [--json report.json]
 ```
-
-In the Tuner, **Check tune** (next to Save As) runs the same checks on the open BIN as it would be saved (checksums corrected on a copy),
-comparing it with the project's base BIN and the Reference BINs folder.
 
 Exit code: `0` pass, `1` needs a person to review, `2` fail, `3` bad command line or unreadable file.
 
@@ -33,8 +32,7 @@ Other PCM types (P04, E38, E92, ...) get the checksum and OS-id checks only, and
 An archive can run `tunecheck` on every BIN a pull request adds or changes, with `--stock` pointing at the stock files *as they were
 before the pull request* (so a pull request cannot vouch for itself with a doctored "stock" file) and only at stock files (so a tune
 is never measured against another tune). A CI job that builds `tunecheck` from this repository should pin the commit it builds, so the
-rules cannot change under an open pull request. Commit `13983e3` had the tool as the single project `src/PcmSuite.TuneCheck`; later
-commits split it, so a pin to a newer commit must build `src/PcmSuite.TuneCheck.Cli` instead.
+rules cannot change under an open pull request. The tool is the project `src/PcmSuite.TuneCheck`; publishing it gives `tunecheck.dll`.
 
 This repository does not depend on any archive: its tests build made-up P01 and P59 images that PCM Hammer's validator accepts
 (`tests/PcmSuite.Tests/SyntheticPcm.cs`), so they need no real calibration data.

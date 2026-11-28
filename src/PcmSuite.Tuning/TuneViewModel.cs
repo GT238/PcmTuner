@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
-using PcmSuite.TuneCheck;
 using PcmSuite.Tuning.Core.Models;
 using PcmSuite.Tuning.Core.Parsers;
 using PcmSuite.Tuning.Core.Services;
@@ -770,77 +769,6 @@ public partial class TuneViewModel : ObservableObject
         ChecksumReport report = await Task.Run(() => ChecksumService.Validate(copy));
         this.Details = report.Details;
         this.Status = report.Summary + (report.Valid || !this.IsDirty ? string.Empty : " (your edits are not saved yet; Save As corrects them where it can)");
-    }
-
-    /// <summary>
-    /// Check the tune as it is now, unsaved edits included, the way it would be saved: its checksums are corrected on a copy, and it is compared
-    /// with the stock files the Tuner knows of (the project's base BIN, and the Reference BINs folder). The open BIN is not changed.
-    /// </summary>
-    public async Task<TuneCheckResult?> CheckTuneAsync()
-    {
-        if (this.BinData == null)
-        {
-            this.Status = "Open a BIN first.";
-            return null;
-        }
-
-        byte[] copy = (byte[])this.BinData.Clone();
-        List<TableDefinition>? tables = this.IsBinOnly || this.tablesByName.Count == 0
-            ? null
-            : this.tablesByName.Values.Select(t => t.Clone()).ToList();
-
-        List<string> sources = new();
-        string? baseBin = this.CurrentProject?.BaseBinPath;
-        if (baseBin != null && File.Exists(baseBin))
-        {
-            sources.Add(baseBin);
-        }
-
-        sources.Add(StockBins.Folder);
-        string name = this.BinName;
-
-        this.Status = "Checking the tune...";
-        try
-        {
-            TuneCheckResult result = await Task.Run(() =>
-            {
-                ChecksumReport saved = ChecksumService.CorrectAndValidate(copy);
-                List<StockRef> stocks = StockRefs.Load(sources, copy.Length);
-                TuneReport report = TuneChecker.Check(copy, stocks, tables);
-
-                List<string> notes = new();
-                if (saved.Corrected)
-                {
-                    notes.Add("Checked as it would be saved: the checksums were corrected on a copy. Your open BIN is unchanged.");
-                }
-
-                if (report.ReferenceCount > 0)
-                {
-                    notes.Add($"Compared with {report.ReferenceCount} unmodified file(s) of this operating system from {(baseBin != null ? "your project's first BIN and " : string.Empty)}" +
-                              "the Reference BINs folder. The Tuner assumes they are unmodified factory reads; it cannot tell.");
-                }
-
-                if (tables == null)
-                {
-                    notes.Add("No definition (XDF) is loaded, so the changes are not named by table.");
-                }
-
-                return new TuneCheckResult(report, name, notes);
-            });
-
-            this.Status = result.Report.Verdict switch
-            {
-                Verdict.Pass => "Tune check: pass.",
-                Verdict.Review => "Tune check: the file is sound, but not everything could be confirmed.",
-                _ => "Tune check: FAIL. Do not flash this file.",
-            };
-            return result;
-        }
-        catch (Exception ex)
-        {
-            this.Status = "The tune check failed: " + ex.Message;
-            return null;
-        }
     }
 
     public void UndoEdit()
@@ -2155,17 +2083,6 @@ public partial class TuneViewModel : ObservableObject
 /// <summary>What <see cref="TuneViewModel.FindTablesAsync"/> found: where each table of the reference definition is in the open BIN.</summary>
 public sealed record FoundTables(MigrationResult Result, string XdfName, string ReferenceName);
 
-/// <summary>What a tune check found, with the notes that say how it was done. <see cref="Text"/> is the report as plain text, for copying.</summary>
-public sealed record TuneCheckResult(TuneReport Report, string Name, IReadOnlyList<string> Notes)
-{
-    /// <summary>What the Tuner calls the middle result: the file is sound, but something could not be confirmed or deserves a closer look.</summary>
-    public const string ReviewLabel = "CHECK WITH CARE";
-
-    /// <summary>True when the check could not compare with an unmodified file of this OS, so it could not say what was changed.</summary>
-    public bool NeedsReference => this.Report.OsId != 0 && this.Report.ReferenceCount == 0;
-
-    public string Text => TuneChecker.ToText(this.Report, this.Name, ReviewLabel) + string.Concat(this.Notes.Select(n => "  (" + n + ")" + Environment.NewLine));
-}
 
 /// <summary>The reference BIN has no XDF the Tuner can read.</summary>
 public sealed class NoReadableDefinitionException : Exception

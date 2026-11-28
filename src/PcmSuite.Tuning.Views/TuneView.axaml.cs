@@ -1546,35 +1546,6 @@ public partial class TuneView : UserControl
         }
     }
 
-    private async void OnCheckTune(object? sender, RoutedEventArgs e)
-    {
-        if (this.ViewModel == null)
-        {
-            return;
-        }
-
-        TuneCheckResult? result = await this.ViewModel.CheckTuneAsync();
-        if (result == null)
-        {
-            return;   // nothing open, or the check failed: the status line says which
-        }
-
-        await this.ShowOverlayAsync(new TuneCheckView(
-            result,
-            async text =>
-            {
-                if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
-                {
-                    await clipboard.SetTextAsync(text);
-                }
-            },
-            () =>
-            {
-                this.OnOpenStockFolder(this, new RoutedEventArgs());
-                return Task.CompletedTask;
-            }));
-    }
-
     private async void OnSaveAs(object? sender, RoutedEventArgs e)
     {
         TopLevel? top = TopLevel.GetTopLevel(this);

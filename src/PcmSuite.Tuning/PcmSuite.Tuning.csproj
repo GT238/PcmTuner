@@ -12,8 +12,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PcmSuite.Tuning.Core\PcmSuite.Tuning.Core.csproj" />
-    <!-- The tune check: is it a sound image of the right OS that changed only what a tune may change. -->
-    <ProjectReference Include="..\PcmSuite.TuneCheck\PcmSuite.TuneCheck.csproj" />
     <!-- PCMHammer's library: FileValidator (checksums) and LogFileReader (Logger CSV files). -->
     <ProjectReference Include="..\..\extern\PcmHammer\Apps\PcmLibrary\PcmLibrary.csproj" />
   </ItemGroup>

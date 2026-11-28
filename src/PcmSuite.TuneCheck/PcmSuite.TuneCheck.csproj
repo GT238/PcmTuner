@@ -1,12 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Checks a tuned BIN before it is shared or flashed: is it a sound image, is it for this OS, and did it change only what a tune
-       may change. A library with no user interface, used by the Tuner ("Check tune") and by the command-line tool (PcmSuite.TuneCheck.Cli),
-       so the same checks run in a CI job on a file archive and inside the app. -->
+  <!-- tunecheck: checks a tuned BIN before it is shared. Is it a sound image, is it for this OS, and did it change only what a tune may
+       change. A command-line tool (see docs/TUNECHECK.md), for example for a file archive to run on submitted BINs. No user interface. -->
   <PropertyGroup>
+    <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>PcmSuite.TuneCheck</RootNamespace>
+    <AssemblyName>tunecheck</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\PcmSuite.Tuning.Core\PcmSuite.Tuning.Core.csproj" />

@@ -204,4 +204,36 @@ public class TuneCheckTests
         Assert.Equal("Edited table", changed.Name);
         Assert.Contains(r.Findings, f => f.Severity == Severity.Warning && f.Message.Contains("not part of any table") && f.Message.Contains("0x09500"));
     }
+
+    // ── Loading the stock files ──
+
+    [Fact]
+    public void StockRefs_KeepsOnlyTheRightSize_SearchesFolders_AndLeavesOutTheExcludedFile()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "pcmsuite-refs-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(folder, "deeper"));
+            File.WriteAllBytes(Path.Combine(folder, "a.bin"), new byte[100]);
+            File.WriteAllBytes(Path.Combine(folder, "deeper", "b.bin"), new byte[100]);
+            File.WriteAllBytes(Path.Combine(folder, "other size.bin"), new byte[200]);
+            File.WriteAllBytes(Path.Combine(folder, "notes.txt"), new byte[100]);
+
+            List<StockRef> all = StockRefs.Load(new[] { folder, folder }, 100);          // the same folder twice counts once
+            List<StockRef> withoutOne = StockRefs.Load(new[] { folder }, 100, exclude: Path.Combine(folder, "a.bin"));
+
+            Assert.Equal(new[] { "a.bin", "b.bin" }, all.Select(s => s.Name).OrderBy(n => n).ToArray());
+            Assert.Equal(new[] { "b.bin" }, withoutOne.Select(s => s.Name).ToArray());
+        }
+        finally
+        {
+            try { Directory.Delete(folder, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void StockRefs_ANameThatDoesNotExist_IsSkipped()
+    {
+        Assert.Empty(StockRefs.Load(new[] { Path.Combine(Path.GetTempPath(), "pcmsuite-nothing-here-" + Guid.NewGuid().ToString("N")) }, 100));
+    }
 }

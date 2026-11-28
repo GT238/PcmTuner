@@ -25,7 +25,6 @@ public static class TunerHelp
         new("Look at the BIN byte by byte", "The hex view: go to an address, search, see differences", "tuner", "hex"),
         new("See where a logged drive went on a table", "The log map", "tuner", "log-map"),
         new("Save my tune and fix the checksums", "Save As, the validity check and Send to Flash", "tuner", "saving"),
-        new("Check that my tune is sound and only changed calibration data", "The Check tune button", "tuner", "checktune"),
         new("Keep a record of every edit", "The change log", "tuner", "records"),
         new("Write notes about a table", "Notes, pins and tags", "tuner", "meta"),
         new("Get VE table corrections from a log", "The VE wizard", "tuner", "ve-wizard"),
