@@ -139,8 +139,8 @@ public static class TuneChecker
         report.ReferenceCount = refs.Count;
         if (refs.Count == 0)
         {
-            report.Add(Severity.Warning, $"No stock file of OS {report.OsId} ({candidate.Length / 1024} KiB) was supplied to compare with, so what changed " +
-                                         "cannot be checked. This needs a person to review it.");
+            report.Add(Severity.Warning, $"There is no unmodified file of OS {report.OsId} ({candidate.Length / 1024} KiB) to compare with, so what was changed " +
+                                         "could not be checked, and neither could that the operating system code is untouched.");
             return Finish(report);
         }
 
@@ -463,10 +463,12 @@ public static class TuneChecker
     }
 
     /// <summary>The report as plain text.</summary>
-    public static string ToText(TuneReport r, string? name = null)
+    /// <param name="reviewLabel">What to call the middle result. The command line says REVIEW (a maintainer looks); the Tuner words it for the person tuning.</param>
+    public static string ToText(TuneReport r, string? name = null, string reviewLabel = "REVIEW")
     {
         StringBuilder sb = new();
-        sb.AppendLine($"{(name != null ? name + ": " : string.Empty)}{r.Verdict.ToString().ToUpperInvariant()}");
+        string verdict = r.Verdict == Verdict.Review ? reviewLabel : r.Verdict.ToString().ToUpperInvariant();
+        sb.AppendLine($"{(name != null ? name + ": " : string.Empty)}{verdict}");
         sb.AppendLine($"  type {r.PcmType}, OS {(r.OsId == 0 ? "-" : r.OsId.ToString())}, {r.Size / 1024} KiB" +
                       (r.Reference != null ? $", compared with '{r.Reference}' ({r.ReferenceCount} stock file(s) of this OS)" : string.Empty));
         foreach (Finding f in r.Findings.OrderByDescending(f => f.Severity))

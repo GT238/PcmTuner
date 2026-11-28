@@ -78,23 +78,7 @@ if (candidatePath == null || !File.Exists(candidatePath))
 byte[] candidate = File.ReadAllBytes(candidatePath);
 
 // Stock files: same size only, and never the candidate itself.
-List<StockRef> stocks = new();
-string candidateFull = Path.GetFullPath(candidatePath);
-foreach (string p in stockPaths)
-{
-    IEnumerable<string> found = Directory.Exists(p)
-        ? Directory.EnumerateFiles(p, "*.bin", SearchOption.AllDirectories)
-        : File.Exists(p) ? new[] { p } : Array.Empty<string>();
-    foreach (string f in found)
-    {
-        if (string.Equals(Path.GetFullPath(f), candidateFull, StringComparison.OrdinalIgnoreCase) || new FileInfo(f).Length != candidate.Length)
-        {
-            continue;
-        }
-
-        stocks.Add(new StockRef(Path.GetFileName(f), File.ReadAllBytes(f)));
-    }
-}
+List<StockRef> stocks = StockRefs.Load(stockPaths, candidate.Length, exclude: candidatePath);
 
 // Definition: the one named, or the readable one that matches the BIN's OS id. Protected XDFs cannot be read and are skipped.
 List<TableDefinition>? tables = null;

@@ -1,12 +1,15 @@
 # tunecheck: checking a tuned BIN
 
-`tunecheck` checks a tuned BIN before it is shared or flashed. It is a small command-line tool (`src/PcmSuite.TuneCheck`) built on
-PCM Hammer's own `FileValidator`, so it agrees with what PCM Hammer accepts at flash time. The same checks are a library, so the Tuner
-can use them later.
+`tunecheck` checks a tuned BIN before it is shared or flashed. It is built on PCM Hammer's own `FileValidator`, so it agrees with what
+PCM Hammer accepts at flash time. There are two parts: the checks themselves are a library (`src/PcmSuite.TuneCheck`), used by the Tuner's
+**Check tune** button, and a small command-line tool (`src/PcmSuite.TuneCheck.Cli`, the `tunecheck` program) for use in scripts and CI.
 
 ```
-dotnet run --project src/PcmSuite.TuneCheck -- <tune.bin> --stock <folder of stock BINs> [--xdf-dir <folder> | --xdf <file>] [--json report.json]
+dotnet run --project src/PcmSuite.TuneCheck.Cli -- <tune.bin> --stock <folder of stock BINs> [--xdf-dir <folder> | --xdf <file>] [--json report.json]
 ```
+
+In the Tuner, **Check tune** (next to Save As) runs the same checks on the open BIN as it would be saved (checksums corrected on a copy),
+comparing it with the project's base BIN and the Reference BINs folder.
 
 Exit code: `0` pass, `1` needs a person to review, `2` fail, `3` bad command line or unreadable file.
 
@@ -30,7 +33,9 @@ Other PCM types (P04, E38, E92, ...) get the checksum and OS-id checks only, and
 An archive can run `tunecheck` on every BIN a pull request adds or changes, with `--stock` pointing at the stock files *as they were
 before the pull request* (so a pull request cannot vouch for itself with a doctored "stock" file) and only at stock files (so a tune
 is never measured against another tune). The Tuning Files archive does this with a GitHub Actions workflow that builds `tunecheck`
-from this repository; that workflow lives in the archive's own repository, not here.
+from this repository; that workflow lives in the archive's own repository, not here. (That workflow is pinned to a commit. Commit
+`13983e3` had the tool as the single project `src/PcmSuite.TuneCheck`; later commits split it, so a pin to a newer commit must build
+`src/PcmSuite.TuneCheck.Cli` instead.)
 
 ## Where the rule in step 3 comes from
 
