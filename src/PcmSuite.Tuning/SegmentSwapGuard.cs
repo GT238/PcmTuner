@@ -43,6 +43,14 @@ public static class SegmentSwapGuard
         return OsIdDetector.ScanForOsIds(outside).LastOrDefault();
     }
 
+    /// <summary>
+    /// What a swap does to the GM check: a segment copied from another genuine GM calibration still matches GM's record for its own part
+    /// number, so a BIN made of swapped segments can say "Matches GM" without being a combination GM ever shipped.
+    /// </summary>
+    public const string GmCheckNote =
+        "A copied segment keeps its own part number and CVN. If the donor is a genuine GM file, the GM check will still say the segment " +
+        "matches GM: it shows each segment is GM's, not that GM shipped these segments together.";
+
     public static OsMatch Compare(string? target, string? donor)
     {
         if (string.IsNullOrEmpty(target) || string.IsNullOrEmpty(donor))

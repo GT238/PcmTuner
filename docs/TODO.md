@@ -38,10 +38,11 @@ One difference from `cvn.py`: for some older P01 part numbers (1999-2000 calibra
 12221588) GM's list holds the CVN with its two bytes the other way round, so a stock file misses on every calibration segment by exactly
 a byte swap. The Tuner counts that as a match and says so in the segment list; `cvn.py` reports those segments as modified.
 
-Still to do:
+Also done:
 - [x] E38, E92 and E39/E39a. Their segment headers keep the part number as a big-endian 32-bit number at +5; the CVN is worked out
   from the segment's bytes over the blocks PCM Hammer's validator uses, never read from where the segment stores it (Save As recomputes
   that). PCM Hammer's E38 test file matches GM on all six segments. GM's list has no record for its E92 and E39a test files; on those
   the worked-out CVNs agree with what every segment stores.
-- [ ] A match proves each segment is genuine GM, not that the segments were shipped together. A whole segment swapped in from another
-  genuine calibration still matches. The segment swap screen (`SegmentSwapGuard.cs`) could say so.
+- [x] A match proves each segment is genuine GM, not that the segments were shipped together. A whole segment swapped in from another
+  genuine calibration still matches. The segment swap screen says so (`SegmentSwapGuard.GmCheckNote`), as do the segment list in
+  Check checksums and the Tuner's manual.

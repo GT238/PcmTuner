@@ -16,6 +16,7 @@
             <TextBlock Text="{Binding OsLine}" Opacity="0.75" TextWrapping="Wrap"/>
             <TextBlock Text="{Binding OsVerdict}" TextWrapping="Wrap" FontWeight="SemiBold"
                        Foreground="{Binding OsMatch, Converter={x:Static local:OsMatchBrushConverter.Instance}}"/>
+            <TextBlock Text="{x:Static vm:SegmentSwapGuard.GmCheckNote}" Opacity="0.75" FontSize="12" TextWrapping="Wrap"/>
         </StackPanel>
 
         <WrapPanel Grid.Row="1" Margin="0,10,0,10">

@@ -125,6 +125,51 @@ public class SegmentSwapGuardTests
         Assert.Contains("could not be identified", SegmentSwapGuard.Verdict(OsMatch.Unknown, null, null));
     }
 
+    [Fact]
+    public void SwappedGenuineSegment_StillMatchesGm_AsTheSwapPageWarns()
+    {
+        // The swap page says a genuine donor segment keeps matching GM. Make that true on two made-up files of one OS whose calibrations
+        // are both "GM's" (each in the reference), and check the note says it.
+        byte[] target = SyntheticPcm.Stock(SyntheticPcm.P01Size, 12587603, 1);
+        byte[] donor = SyntheticPcm.Stock(SyntheticPcm.P01Size, 12587603, 2);
+        uint[] parts = { 12587601, 12587602, 12587604, 12587605, 12587606, 12587607, 12587608 };
+        string path = Path.Combine(Path.GetTempPath(), $"swapgm_{Guid.NewGuid():N}.csv");
+        try
+        {
+            List<string> rows = new() { "part_number,cvn,source" };
+            foreach ((byte[] image, uint offset) in new[] { (target, 0u), (donor, 100u) })
+            {
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    int start = (int)ReadUInt32(image, 0x514 + 8 * i);
+                    WriteUInt32(image, start + 4, parts[i] + offset);    // the donor's segments have part numbers of their own
+                }
+
+                ChecksumCalculator.CorrectSegmentTable(image);
+                rows.AddRange(GmCvn.ReadP01P59Segments(image)!.Select(s => $"{s.PartNumber},{s.Cvn},test"));
+            }
+
+            File.WriteAllLines(path, rows);
+            GmCvnReference reference = GmCvnReference.Load(path);
+
+            // Swap the engine calibration in from the donor.
+            int engStart = (int)ReadUInt32(target, 0x514);
+            int engEnd = (int)ReadUInt32(target, 0x518);
+            Array.Copy(donor, engStart, target, engStart, engEnd - engStart + 1);
+            ChecksumCalculator.CorrectSegmentTable(target);
+
+            Assert.Equal(CvnResult.MatchesGm, GmCvn.Check(target, reference)!.Overall);
+            Assert.Contains("still say the segment matches GM", SegmentSwapGuard.GmCheckNote);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    private static uint ReadUInt32(byte[] image, int at) =>
+        (uint)((image[at] << 24) | (image[at + 1] << 16) | (image[at + 2] << 8) | image[at + 3]);
+
     [RealBinFact("Impala_LS2_P1_Modified_v3.bin")]
     public void RealBins_OnTheSameOs_AreRecognisedAsCompatible()
     {
