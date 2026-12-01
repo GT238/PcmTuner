@@ -32,7 +32,7 @@ namespace PcmSuite.Tuning.Core.Models
         /// </summary>
         public string? BaseBinName { get; set; }
 
-        /// <summary>True once notes from the old LS-Studio / app-wide stores were moved into this project (done once).</summary>
+        /// <summary>True once notes from the older app-wide notes store were moved into this project (done once).</summary>
         public bool NotesImported { get; set; }
 
         public DateTime Created  { get; set; } = DateTime.Now;
@@ -235,10 +235,6 @@ namespace PcmSuite.Tuning.Core.Models
         public static string DefaultProjectsRoot =>
             Path.Combine(AppPaths.DocumentsFolder, "PcmSuite Projects");
 
-        /// <summary>The folder LS-Studio used. Its projects and XDFs are copied to the new root once.</summary>
-        public static string LegacyProjectsRoot =>
-            Path.Combine(AppPaths.DocumentsFolder, "LSStudio Projects");
-
         /// <summary>Shared XDF library folder — one copy of each XDF, referenced by all projects.</summary>
         public static string XdfLibraryFolder =>
             Path.Combine(DefaultProjectsRoot, "XDFs");
@@ -246,63 +242,6 @@ namespace PcmSuite.Tuning.Core.Models
         /// <summary>Shared folder of reference BINs (factory files and others), for comparing against. See <see cref="StockBins"/>.</summary>
         public static string StockBinsFolder =>
             Path.Combine(DefaultProjectsRoot, "Reference BINs");
-
-        /// <summary>
-        /// First run after the rename: copy the old LS-Studio folder to the new one. The old folder is left alone, so
-        /// LS-Studio keeps working. Returns true when something was copied.
-        /// </summary>
-        public static bool MigrateLegacyRoot()
-        {
-            // Copy into a staging folder and rename it when the copy is complete. A copy that stops half way (a locked file, a full disk) then
-            // leaves nothing at the real path, so the next start tries again, instead of finding a half-filled folder and thinking it is done.
-            string staging = DefaultProjectsRoot + ".migrating";
-            try
-            {
-                if (Directory.Exists(DefaultProjectsRoot) || !Directory.Exists(LegacyProjectsRoot))
-                {
-                    return false;
-                }
-
-                if (Directory.Exists(staging))
-                {
-                    Directory.Delete(staging, true);
-                }
-
-                CopyFolder(LegacyProjectsRoot, staging);
-                Directory.Move(staging, DefaultProjectsRoot);
-                return true;
-            }
-            catch
-            {
-                try
-                {
-                    if (Directory.Exists(staging))
-                    {
-                        Directory.Delete(staging, true);
-                    }
-                }
-                catch
-                {
-                    // Left behind; the next attempt removes it first.
-                }
-
-                return false;
-            }
-        }
-
-        private static void CopyFolder(string from, string to)
-        {
-            Directory.CreateDirectory(to);
-            foreach (string file in Directory.GetFiles(from))
-            {
-                File.Copy(file, Path.Combine(to, Path.GetFileName(file)), false);
-            }
-
-            foreach (string folder in Directory.GetDirectories(from))
-            {
-                CopyFolder(folder, Path.Combine(to, Path.GetFileName(folder)));
-            }
-        }
 
         /// <summary>Derives a safe folder name from the project display name.</summary>
         public static string SafeFolderName(string displayName)

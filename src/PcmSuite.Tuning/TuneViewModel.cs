@@ -989,10 +989,6 @@ public partial class TuneViewModel : ObservableObject
     public TuneViewModel()
     {
         this.LoadRecent();
-        if (ProjectInfo.MigrateLegacyRoot())
-        {
-            this.Status = "Copied your LS-Studio projects and XDF library to " + ProjectInfo.DefaultProjectsRoot + " (the old folder was left as it was).";
-        }
     }
 
     // ---- Projects: one folder per vehicle holding reads, saved tunes, logs, the change log and notes ----
@@ -1235,7 +1231,7 @@ public partial class TuneViewModel : ObservableObject
 
     public void OpenProject(ProjectInfo project)
     {
-        project.EnsureFolders();   // projects made by LS-Studio have no logs folder yet
+        project.EnsureFolders();   // an older project may lack a folder added since (logs, say)
         this.CurrentProject = project;
         this.projectNotes = new TuneNotesStore(project.NotesFile, keyByFileName: true);
         int moved = this.ImportOldNotes(project);
@@ -1248,8 +1244,8 @@ public partial class TuneViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Once per project: copy notes written earlier (in LS-Studio, or in the app-wide store) for BINs that sit inside
-    /// this project's folder into the project's own notes. Nothing is removed from the old places.
+    /// Once per project: copy notes written earlier in the app-wide notes store for BINs that sit inside this project's
+    /// folder into the project's own notes. Nothing is removed from the app-wide store.
     /// </summary>
     private int ImportOldNotes(ProjectInfo project)
     {
@@ -1258,16 +1254,8 @@ public partial class TuneViewModel : ObservableObject
             return 0;
         }
 
-        // LS-Studio's projects now live under the PcmSuite Projects folder, so its old paths are translated.
-        string Map(string path) =>
-            AppPaths.IsInside(path, ProjectInfo.LegacyProjectsRoot)
-                ? ProjectInfo.DefaultProjectsRoot + path.Substring(ProjectInfo.LegacyProjectsRoot.Length)
-                : path;
-
         int moved = this.projectNotes.AddNotesIfMissing(
-            this.store.AllNotes().Concat(TuneNotesStore.ReadLsStudioNotes())
-                .Select(n => (Bin: Map(n.Bin), n.Table, n.Text))
-                .Where(n => AppPaths.IsInside(n.Bin, project.ProjectFolder)));
+            this.store.AllNotes().Where(n => AppPaths.IsInside(n.Bin, project.ProjectFolder)));
         try
         {
             project.NotesImported = true;
