@@ -35,7 +35,7 @@ The projects build against the PCM Hammer in `PcmHammerDir`. On its own that is 
 
 ## Status
 
-A prototype, built by one person. The checksum fixing is tested against PCM Hammer's own validator on P01, P59, P04, P04 early, E38, P12 and P12b images, but **the Tuner's edits are suggestions you are responsible for**. Flash only to a PCM you can recover. Planned work is in [docs/TODO.md](docs/TODO.md).
+A prototype, built by one person. The checksum fixing is tested against PCM Hammer's own validator on P01, P59, P04, P04 early, the P05 family, P08, P10, P11, E54, BlackBox, E38, P12 and P12b images (not yet E92 or E39), but **the Tuner's edits are suggestions you are responsible for**. Flash only to a PCM you can recover. Planned work is in [docs/TODO.md](docs/TODO.md).
 
 ## Credits and licence
 

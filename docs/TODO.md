@@ -2,9 +2,10 @@
 
 ## 1. Correct checksums for more PCM families
 
-**Now:** the Tune tab corrects checksums for P01/P59 (`src/PcmSuite.Tuning.Core/Models/ChecksumCalculator.cs`), P04/P04 early,
-E38 and P12/P12b (`P04Checksum.cs`, `E38Checksum.cs` and `P12Checksum.cs` next to it), called from
-`src/PcmSuite.Tuning/ChecksumService.cs`. For any other type it says "No automatic correction exists here".
+**Now:** the Tune tab corrects checksums for every type PCM Hammer's validator checks except E92 and E39/E39a: P01/P59
+(`src/PcmSuite.Tuning.Core/Models/ChecksumCalculator.cs`), P04/P04 early and the P05 family, P08, P10, P11, E54, BlackBox, E38 and
+P12/P12b (`P04Checksum.cs`, `SimpleChecksums.cs`, `E38Checksum.cs` and `P12Checksum.cs` next to it), called from
+`src/PcmSuite.Tuning/ChecksumService.cs`. For E92 and E39 it says "No automatic correction exists here".
 
 **Goal:** correct checksums for the other families PCM Hammer's validator checks, so an edited BIN of those types can be flashed.
 
@@ -19,7 +20,12 @@ Families, roughly in order of how often people tune them (see `FileValidator.cs`
   Hammer's E38 test file (`E38ChecksumTests.cs`), against the validator's strict verdict (every CVN good, not only the sums).
 - [x] P12 / P12b. Tested on made-up images with the records of real ones and on PCM Hammer's P12 and P12b test files
   (`P12ChecksumTests.cs`): an edit under each of the eight checksums is corrected.
-- [ ] P10, P08, P11, P05 family, E54, E39/E39a, E92, BlackBox: as needed
+- [x] P10, P08, P11, P05 family (P05 and P05b with the P04 routine on 1 MiB, P05c with its own two sums), E54, BlackBox
+  (`SimpleChecksums.cs`). Tested on PCM Hammer's real test file of each type (two for the P11) in `SimpleChecksumTests.cs`: unedited
+  files unchanged, and single-byte edits every 0x8000 bytes across each image corrected so the validator accepts them, with only one
+  checksum changed (an edit no checksum covers changes nothing). Also tried by hand on a 2005 Saab 9-7x BIN (a P10).
+- [ ] E92, E39/E39a: when someone has one to tune. Sums and CVNs like the E38; the E92 also has five 32-bit sums found by a code
+  signature, and a protected boot block. One real test file each from PCM Hammer, nothing to check by hand.
 
 **Done when:** for each family, a test edits a byte in a calibration segment of a known-good BIN, corrects it, and PCM Hammer's
 validator accepts the result. An unedited BIN comes out byte-identical.

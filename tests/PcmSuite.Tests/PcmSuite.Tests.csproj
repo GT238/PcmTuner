@@ -20,9 +20,9 @@
     <!-- The Tuner's screens project: only its help definitions are used here (no window is created). -->
     <ProjectReference Include="..\..\src\PcmSuite.Tuning.Views\PcmSuite.Tuning.Views.csproj" />
   </ItemGroup>
-  <!-- Real P01, P04, E38, E39a, E92, P12 and P12b images that PCM Hammer keeps for its own tests (part of the PCM Hammer sources, so always there). -->
+  <!-- The real images of every PCM type that PCM Hammer keeps for its own tests (part of the PCM Hammer sources, so always there). -->
   <ItemGroup>
-    <None Include="$(PcmHammerDir)Apps\Tests\TestData\P01*.bin;$(PcmHammerDir)Apps\Tests\TestData\P04*.bin;$(PcmHammerDir)Apps\Tests\TestData\E38*.bin;$(PcmHammerDir)Apps\Tests\TestData\E39*.bin;$(PcmHammerDir)Apps\Tests\TestData\E92*.bin;$(PcmHammerDir)Apps\Tests\TestData\P12*.bin" Link="PcmHammerTestData\%(Filename)%(Extension)"
+    <None Include="$(PcmHammerDir)Apps\Tests\TestData\*.bin" Link="PcmHammerTestData\%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -30,7 +30,8 @@ public static class ChecksumService
     }
 
     /// <summary>
-    /// Correct what can be corrected in place (P01 and P59, any size; P04 and P04 early; E38 sums and CVNs; P12 and P12b), then check with PCMHammer's validator.
+    /// Correct what can be corrected in place (P01 and P59, any size; P04, P04 early and the P05 family; P08, P10, P11, E54, BlackBox;
+    /// E38 sums and CVNs; P12 and P12b), then check with PCMHammer's validator. Not corrected yet: E92 and E39/E39a.
     /// </summary>
     public static ChecksumReport CorrectAndValidate(byte[] image)
     {
@@ -39,7 +40,16 @@ public static class ChecksumService
         IReadOnlyList<string>? messages = type switch
         {
             PcmType.P01 or PcmType.P59 => ChecksumCalculator.CorrectSegmentTable(image),
-            PcmType.P04 or PcmType.P04_Early => P04Checksum.Correct(image),
+
+            // PCM Hammer checks all of these with its P04 routine, except an image marked as laid out like a P05c, whatever its type.
+            PcmType.P04 or PcmType.P04_Early or PcmType.P05 or PcmType.P05b or PcmType.P05c =>
+                SimpleChecksums.IsP05cLayout(image) ? SimpleChecksums.CorrectP05c(image) : P04Checksum.Correct(image),
+
+            PcmType.P08 => SimpleChecksums.CorrectP08(image),
+            PcmType.P10 => SimpleChecksums.CorrectP10(image),
+            PcmType.P11 => SimpleChecksums.CorrectP11(image),
+            PcmType.E54 => SimpleChecksums.CorrectE54(image),
+            PcmType.BlackBox => SimpleChecksums.CorrectBlackBox(image),
             PcmType.E38 => E38Checksum.Correct(image),
             PcmType.P12 or PcmType.P12b => P12Checksum.Correct(image),
             _ => null,

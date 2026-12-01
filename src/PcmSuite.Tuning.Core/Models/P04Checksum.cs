@@ -13,13 +13,16 @@ namespace PcmSuite.Tuning.Core.Models
     /// OS id at 0x7FFF8 instead, and leaves that out.</item>
     /// <item>A 512 KiB image leaves out the parameter block, 0x4000-0x7FFF, when it has one (1998 and later). PCM Hammer accepts either sum,
     /// trying the one without the parameter block first.</item>
+    /// <item>P05 and P05b images (1 MiB) use the same scheme: their code has a different pattern before the checksum's address, and they
+    /// always leave out 0x4000-0xFFFF. (A P05c is laid out differently; see <see cref="SimpleChecksums.CorrectP05c"/>.)</item>
     /// </list>
-    /// The caller has already identified the image as a P04 or P04 early (PCM Hammer's FileValidator does that).
+    /// The caller has already identified the image as a P04, P04 early, P05 or P05b (PCM Hammer's FileValidator does that).
     /// </summary>
     public static class P04Checksum
     {
         private const int Size256 = 256 * 1024;
         private const int Size512 = 512 * 1024;
+        private const int Size1024 = 1024 * 1024;
 
         /// <summary>
         /// Corrects the whole-file checksum in place and returns one status line. A file whose stored sum already matches is left byte for
@@ -28,9 +31,9 @@ namespace PcmSuite.Tuning.Core.Models
         /// </summary>
         public static IReadOnlyList<string> Correct(byte[] image)
         {
-            if (image.Length != Size256 && image.Length != Size512)
+            if (image.Length != Size256 && image.Length != Size512 && image.Length != Size1024)
             {
-                return new[] { $"Whole file: not corrected, a P04 image is 256 or 512 KiB and this is {image.Length} bytes." };
+                return new[] { $"Whole file: not corrected, a P04 image is 256 or 512 KiB (a P05 1 MiB) and this is {image.Length} bytes." };
             }
 
             if (!TryFindSumAddress(image, out uint sumAddress))
@@ -69,6 +72,23 @@ namespace PcmSuite.Tuning.Core.Models
         public static bool TryFindSumAddress(byte[] image, out uint sumAddress)
         {
             sumAddress = 0;
+            if (image.Length == Size1024)
+            {
+                // P05 and P05b: E0 8A E0 8A 28 38 ?? ?? 98 82 C6 87, the checksum's address 16 bytes in.
+                for (int i = 0; i + 19 < image.Length; i++)
+                {
+                    if (image[i] == 0xE0 && image[i + 1] == 0x8A && image[i + 2] == 0xE0 && image[i + 3] == 0x8A &&
+                        image[i + 4] == 0x28 && image[i + 5] == 0x38 &&
+                        image[i + 8] == 0x98 && image[i + 9] == 0x82 && image[i + 10] == 0xC6 && image[i + 11] == 0x87)
+                    {
+                        sumAddress = ReadUInt32BE(image, (uint)i + 16);
+                        return (long)sumAddress + 3 < image.Length;
+                    }
+                }
+
+                return false;
+            }
+
             for (int i = 0; i + 19 < image.Length; i++)
             {
                 if (image[i] == 0x3C &&
@@ -131,6 +151,10 @@ namespace PcmSuite.Tuning.Core.Models
                     {
                         address += 4;    // some 1998 images keep the OS id here instead
                     }
+                }
+                else if (length == Size1024 && address == 0x4000)
+                {
+                    address += 0xC000;    // P05: 0x4000-0xFFFF is left out
                 }
 
                 if (address + 1 >= length)
