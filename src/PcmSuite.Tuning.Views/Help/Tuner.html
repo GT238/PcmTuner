@@ -230,12 +230,17 @@
 <p>
     <b>Save As...</b> writes your edited BIN to a new file (it never overwrites the BIN you opened). In a project it starts in <code>edits</code> and suggests the next
     version name. Before writing, it <b>corrects the checksums</b> and then checks the result with PCM Hammer's own validator. The status bar says whether the file
-    is valid.
+    is valid. Checksums are corrected for P01, P59, P04, P04 early, E38 (sums and CVNs), P12 and P12b; for other PCMs Save As says no automatic correction exists.
 </p>
 <ul>
     <li>If the file is valid, <b>Send to Flash</b> appears. It switches to the Flash tab and puts the file's path on the clipboard for the Flash tab's file picker.</li>
     <li>If it says the file is not valid, do not flash it.</li>
     <li><b>Check checksums</b> (menu, Checks) checks the BIN as it is now, including unsaved edits, without changing it.</li>
+    <li><b>GM check</b>, under the file name: for a P01 or P59, each segment's CVN (Calibration Verification Number) compared with GM's record for its part
+        number. <i>Matches GM</i> means every segment is byte for byte what GM released; <i>Not stock</i> (in orange) names the segments that differ, which is
+        expected for a tune and a warning for a file sold or filed as stock; <i>No GM record</i> means GM's list does not have those part numbers. It is worked out
+        when a BIN opens, after Save As (so it describes the file Send to Flash would write) and on Check checksums, which also lists every segment in the details.
+        A match does not prove the segments were shipped together: a whole segment copied in from another genuine calibration matches too.</li>
     <li>Closing the window, or switching project, asks before throwing away unsaved edits.</li>
 </ul>
 

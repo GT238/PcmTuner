@@ -21,5 +21,8 @@
     <Content Include="Help\Tuner.html" Link="Help\Tuner.html" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Credits\PcmTuner-credits.html" Link="Credits\PcmTuner-credits.html" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Profiles\*.LogProfile" Link="Profiles\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- GM's CVN per segment part number (GPLv3 data from Universal Patcher), and its README with the licence and change notice. -->
+    <Content Include="Data\gm-cvn-reference.csv" Link="Data\gm-cvn-reference.csv" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Data\gm-cvn-reference.README.md" Link="Data\gm-cvn-reference.README.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

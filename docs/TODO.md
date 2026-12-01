@@ -26,28 +26,20 @@ validator accepts the result. An unedited BIN comes out byte-identical.
 
 ## 2. Show GM CVN matches in the Tune tab
 
-**Now:** PcmSuite checks that checksums are valid, but not whether a calibration is what GM released. A modified file with
-corrected checksums looks just as valid as a stock one.
+**Done for P01/P59.** `GmCvn.cs` (in `src/PcmSuite.Tuning.Core/Models/`) works out each segment's part number and CVN (CRC-16/ARC,
+high byte first; the OS CVN covers 0-0x3FFF plus 0x20000 to the OS end) and looks the part number up in GM's list,
+`src/PcmSuite.Tuning.Views/Data/gm-cvn-reference.csv` (GPLv3, from Universal Patcher; its README there carries the licence and change
+notice, and `CREDITS.md` and the Credits page credit it). The Tune tab shows the verdict under the file name (*Matches GM*, *Not stock*
+in orange, *No GM record*), worked out when a BIN opens, after Save As (so it describes the file Send to Flash would write) and on Check
+checksums, which also lists every segment in the details. Tested in `GmCvnTests.cs`; on 20 real stock P01/P59 BINs every segment's
+verdict agreed with the Python `cvn.py` it was ported from (18 files match GM, the two Holden GTO files have no record).
 
-**Goal:** for each segment of an opened BIN, show its part number, its computed CVN, and whether it matches GM's CVN for that part
-number: *matches GM*, *modified*, or *no record*. Show the same before flashing, so a user sees "this is not stock" before writing it.
+One difference from `cvn.py`: for some older P01 part numbers (1999-2000 calibrations, such as PCM Hammer's own P01 test file, OS
+12221588) GM's list holds the CVN with its two bytes the other way round, so a stock file misses on every calibration segment by exactly
+a byte swap. The Tuner counts that as a match and says so in the segment list; `cvn.py` reports those segments as modified.
 
-**How:** port the archive's `cvn.py` (Tuning Files repo, about 50 lines of logic). For P01/P59:
-- segment table: OS start/end at 0x50C/0x510 (OS CVN covers 0-0x3FFF plus 0x20000 to the OS end), then a start/end pair per
-  calibration segment from 0x514 (same table `ChecksumCalculator` already reads);
-- part number: big-endian uint32 at 0x504 for the OS, 4 bytes into each calibration segment;
-- CVN: CRC-16/ARC (polynomial 0xA001 reflected, initial 0) over the segment, shown high byte first.
-
-Reference values: the archive's `data/gm-cvn-reference.csv` (part_number, cvn, source). It is GPL-3 (seeded from Universal Patcher;
-see the archive's `data/README.md`), the same license as PcmSuite, so it can ship with the app; carry its README and credit along.
-Add the credit to `CREDITS.md` and the Credits page.
-
-Then other families: E38/E92/E39 already store a CVN per segment (PCM Hammer's `ValidateSumAndCvn` checks it); comparing it with
-GM's record is the same lookup.
-
-**Done when:** on the archive's P59/Car-LS stock BINs, PcmSuite's verdicts agree with `python cvn.py` for every segment: today
-that is 18 files matching GM and the two Holden GTO files with no record. A file with a changed calibration segment shows
-*modified* for exactly that segment.
-
-**Note:** a match proves each segment is genuine GM, not that the segments were shipped together. A whole segment swapped in from
-another genuine calibration still matches. The segment swap screen (`SegmentSwapGuard.cs`) could say so.
+Still to do:
+- [ ] Other families: E38/E92/E39 already store a CVN per segment (PCM Hammer's `ValidateSumAndCvn` checks it); comparing it with
+  GM's record is the same lookup.
+- [ ] A match proves each segment is genuine GM, not that the segments were shipped together. A whole segment swapped in from another
+  genuine calibration still matches. The segment swap screen (`SegmentSwapGuard.cs`) could say so.

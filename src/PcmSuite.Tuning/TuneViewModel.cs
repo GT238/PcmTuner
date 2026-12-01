@@ -98,7 +98,47 @@ public partial class TuneViewModel : ObservableObject
 
     public string? XdfPath { get; private set; }
 
-    public byte[]? BinData { get; private set; }
+    public byte[]? BinData
+    {
+        get => this.binData;
+        private set
+        {
+            this.binData = value;
+            this.RefreshGmCheck();
+        }
+    }
+
+    private byte[]? binData;
+
+    // ---- GM calibration check (CVN) ----
+
+    /// <summary>What GM's records say about the open BIN, segment by segment; null when no BIN is open or its layout is not one the check knows.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(GmCheckSummary))]
+    [NotifyPropertyChangedFor(nameof(HasGmCheck))]
+    [NotifyPropertyChangedFor(nameof(IsNotStock))]
+    [NotifyPropertyChangedFor(nameof(IsStockOrNoRecord))]
+    private CvnReport? _gmCheck;
+
+    public bool HasGmCheck => this.GmCheck != null;
+
+    /// <summary>A check was made and found nothing modified (every segment matches GM's record, or has none).</summary>
+    public bool IsStockOrNoRecord => this.GmCheck != null && this.GmCheck.Overall != CvnResult.Modified;
+
+    /// <summary>True when at least one segment differs from what GM released under its part number.</summary>
+    public bool IsNotStock => this.GmCheck?.Overall == CvnResult.Modified;
+
+    public string GmCheckSummary => this.GmCheck == null ? string.Empty : "GM check: " + this.GmCheck.Summary;
+
+    /// <summary>
+    /// Compare the BIN's segments with GM's records. Done when a BIN opens, after Save As and on Check checksums: edits change the bytes in
+    /// place, so the check describes the BIN as it was at the last of those.
+    /// </summary>
+    private void RefreshGmCheck()
+    {
+        byte[]? data = this.binData;
+        this.GmCheck = data == null ? null : GmCvn.Check(data, GmCvnReference.Default);
+    }
 
     /// <summary>True when the BIN is open without any XDF: no tables, but the hex view, checksums and segment swap work.</summary>
     public bool IsBinOnly { get; private set; }
@@ -714,12 +754,13 @@ public partial class TuneViewModel : ObservableObject
             byte[] live = this.BinData;
             byte[] original = (byte[])live.Clone();
             byte[] data = (byte[])live.Clone();
-            ChecksumReport report = await Task.Run(() =>
+            var saved = await Task.Run(() =>
             {
                 ChecksumReport result = ChecksumService.CorrectAndValidate(data);
                 File.WriteAllBytes(path, data);
-                return result;
+                return (result, GmCvn.Check(data, GmCvnReference.Default));
             });
+            (ChecksumReport report, CvnReport? gm) = saved;
 
             // Nothing changed while saving: the open BIN takes on the corrected checksums, as it always has.
             // Otherwise the file is saved without the late edit, and the BIN stays unsaved.
@@ -742,11 +783,15 @@ public partial class TuneViewModel : ObservableObject
 
             // Only a file that PCMHammer's validator accepts is offered for flashing (and not one that lacks a late edit).
             this.ReadyToFlashPath = report.Valid && !editedMeanwhile ? path : null;
-            this.Details = report.Details;
+
+            // What GM's records say about the file as saved, so "not stock" is in view before it is sent to Flash.
+            this.GmCheck = gm;
+            this.Details = gm == null ? report.Details : report.Details + Environment.NewLine + gm.Describe();
+            string gmLine = gm == null ? string.Empty : $" GM check: {gm.Summary}.";
             this.Status = editedMeanwhile
                 ? $"Saved as {this.BinName}, but you changed the BIN while it was saving, so that edit is not in the file. Save again."
                 : report.Valid
-                    ? $"Saved as {this.BinName}. {report.Summary}"
+                    ? $"Saved as {this.BinName}. {report.Summary}{gmLine}"
                     : $"Saved as {this.BinName}, but {report.Summary} Do not flash it until that is fixed.";
             this.ShowEditor(this.SelectedNode, true);
         }
@@ -766,9 +811,11 @@ public partial class TuneViewModel : ObservableObject
         }
 
         byte[] copy = (byte[])this.BinData.Clone();
-        ChecksumReport report = await Task.Run(() => ChecksumService.Validate(copy));
-        this.Details = report.Details;
-        this.Status = report.Summary + (report.Valid || !this.IsDirty ? string.Empty : " (your edits are not saved yet; Save As corrects them where it can)");
+        (ChecksumReport report, CvnReport? gm) = await Task.Run(() => (ChecksumService.Validate(copy), GmCvn.Check(copy, GmCvnReference.Default)));
+        this.GmCheck = gm;
+        this.Details = gm == null ? report.Details : report.Details + Environment.NewLine + gm.Describe();
+        this.Status = report.Summary + (report.Valid || !this.IsDirty ? string.Empty : " (your edits are not saved yet; Save As corrects them where it can)") +
+                      (gm == null ? string.Empty : $" GM check: {gm.Summary}.");
     }
 
     public void UndoEdit()
