@@ -20,6 +20,12 @@ public partial class TuneViewModel : ObservableObject
     [ObservableProperty] private ParameterNode? _selectedNode;
     [ObservableProperty] private ValueEditorViewModel? _editor;
     [ObservableProperty] private bool _isDirty;
+
+    /// <summary>
+    /// Show the Project section of the menu (Projects..., Open current project folder). A program that hosts the Tuner and shows
+    /// projects on a page of its own (PcmSuite's Setup) turns it off; the standalone Tuner keeps it.
+    /// </summary>
+    [ObservableProperty] private bool _showProjectControls = true;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanOfferStock))]
     private bool _isComparing;

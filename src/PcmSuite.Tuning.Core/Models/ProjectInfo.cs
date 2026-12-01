@@ -232,8 +232,8 @@ namespace PcmSuite.Tuning.Core.Models
         }
 
         // ── Static helpers ────────────────────────────────────────────
-        public static string DefaultProjectsRoot =>
-            Path.Combine(AppPaths.DocumentsFolder, "PcmSuite Projects");
+        /// <summary>The projects folder in use: the one chosen in settings, else "PcmSuite Projects" in Documents (see <see cref="ProjectsLocation"/>).</summary>
+        public static string DefaultProjectsRoot => ProjectsLocation.Root;
 
         /// <summary>Shared XDF library folder — one copy of each XDF, referenced by all projects.</summary>
         public static string XdfLibraryFolder =>

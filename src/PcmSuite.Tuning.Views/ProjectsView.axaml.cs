@@ -20,12 +20,25 @@ public partial class ProjectsView : OverlayPage
     {
         this.model = model;
         this.InitializeComponent();
-        this.RootText.Text = "Projects folder: " + ProjectInfo.DefaultProjectsRoot;
         this.Reload();
     }
 
+    /// <summary>
+    /// Shown as part of a page (PcmSuite's Setup) rather than over the Tuner: no Close button, and the host calls
+    /// <see cref="Refresh"/> when this page asks to close (after a project was opened or made).
+    /// </summary>
+    public bool IsEmbedded
+    {
+        get => !this.CloseButton.IsVisible;
+        set => this.CloseButton.IsVisible = !value;
+    }
+
+    /// <summary>Read the projects folder and its projects again (the folder may have been changed in settings).</summary>
+    public void Refresh() => this.Reload();
+
     private void Reload()
     {
+        this.RootText.Text = "Projects folder: " + ProjectInfo.DefaultProjectsRoot;
         this.List.ItemsSource = ProjectInfo.ListProjects();
         this.CloseProjectButton.IsVisible = this.model?.HasProject == true;
         this.Message.Text = ProjectInfo.ListProjects().Count == 0

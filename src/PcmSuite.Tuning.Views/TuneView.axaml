@@ -50,17 +50,20 @@
             <SplitView.Pane>
                 <ScrollViewer>
                     <StackPanel x:Name="MenuPanel" Spacing="8" Margin="12">
-                        <TextBlock Text="Project" FontWeight="SemiBold" Opacity="0.7"/>
-                        <Button Click="OnProjects" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                ToolTip.Tip="One folder per vehicle for its reads, saved tunes, logs, change log and notes">
-                            <StackPanel>
-                                <TextBlock Text="{Binding ProjectTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Text="Projects..." Opacity="0.7" FontSize="12"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Content="Open current project folder" Click="OnOpenProjectFolder" HorizontalAlignment="Stretch"
-                                IsVisible="{Binding HasProject}"
-                                ToolTip.Tip="Show this project's folder in your file manager. To switch to another project, use Projects... above."/>
+                        <!-- Hidden when the host shows projects on a page of its own (PcmSuite's Setup). -->
+                        <StackPanel Spacing="8" IsVisible="{Binding ShowProjectControls}">
+                            <TextBlock Text="Project" FontWeight="SemiBold" Opacity="0.7"/>
+                            <Button Click="OnProjects" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    ToolTip.Tip="One folder per vehicle for its reads, saved tunes, logs, change log and notes">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding ProjectTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="Projects..." Opacity="0.7" FontSize="12"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Content="Open current project folder" Click="OnOpenProjectFolder" HorizontalAlignment="Stretch"
+                                    IsVisible="{Binding HasProject}"
+                                    ToolTip.Tip="Show this project's folder in your file manager. To switch to another project, use Projects... above."/>
+                        </StackPanel>
 
                         <TextBlock Text="Files" FontWeight="SemiBold" Opacity="0.7" Margin="0,10,0,0"/>
                         <Button Content="Open Reference BINs folder" Click="OnOpenStockFolder" HorizontalAlignment="Stretch"
