@@ -35,7 +35,7 @@ The projects build against the PCM Hammer in `PcmHammerDir`. On its own that is 
 
 ## Status
 
-A prototype, built by one person. The checksum fixing is tested against PCM Hammer's own validator on P01 and P59 images, but **the Tuner's edits are suggestions you are responsible for**. Flash only to a PCM you can recover. Planned work is in [docs/TODO.md](docs/TODO.md).
+A prototype, built by one person. The checksum fixing is tested against PCM Hammer's own validator on P01, P59, P04 and P04 early images, but **the Tuner's edits are suggestions you are responsible for**. Flash only to a PCM you can recover. Planned work is in [docs/TODO.md](docs/TODO.md).
 
 ## Credits and licence
 

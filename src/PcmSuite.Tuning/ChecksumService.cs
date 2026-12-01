@@ -30,24 +30,28 @@ public static class ChecksumService
     }
 
     /// <summary>
-    /// Correct what can be corrected in place (P01 and P59, any size), then check with PCMHammer's validator.
+    /// Correct what can be corrected in place (P01 and P59, any size; P04 and P04 early), then check with PCMHammer's validator.
     /// </summary>
     public static ChecksumReport CorrectAndValidate(byte[] image)
     {
         PcmType type = new FileValidator(image, new CaptureLogger()).GetFileType();
 
-        int corrected = 0;
-        bool attempted = false;
-        if (type is PcmType.P01 or PcmType.P59)
+        IReadOnlyList<string>? messages = type switch
         {
-            attempted = true;
-            corrected = ChecksumCalculator.CorrectSegmentTable(image).Count(m => m.Contains("fixed"));
-        }
+            PcmType.P01 or PcmType.P59 => ChecksumCalculator.CorrectSegmentTable(image),
+            PcmType.P04 or PcmType.P04_Early => P04Checksum.Correct(image),
+            _ => null,
+        };
+
+        int corrected = messages?.Count(m => m.Contains("fixed")) ?? 0;
+        string? failure = messages?.FirstOrDefault(m => m.Contains("not corrected"));
 
         ChecksumReport check = Validate(image);
-        string action = attempted
-            ? (corrected == 0 ? "No change needed. " : $"{corrected} segment checksum(s) corrected. ")
-            : $"No automatic correction exists here for {type}. ";
+        string action = messages == null
+            ? $"No automatic correction exists here for {type}. "
+            : failure != null
+                ? $"Could not correct: {failure} "
+                : corrected == 0 ? "No change needed. " : $"{corrected} checksum(s) corrected. ";
         return check with { Corrected = corrected > 0, Summary = action + check.Summary };
     }
 

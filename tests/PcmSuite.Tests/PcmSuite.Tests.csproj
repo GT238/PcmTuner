@@ -20,4 +20,9 @@
     <!-- The Tuner's screens project: only its help definitions are used here (no window is created). -->
     <ProjectReference Include="..\..\src\PcmSuite.Tuning.Views\PcmSuite.Tuning.Views.csproj" />
   </ItemGroup>
+  <!-- Real P04 images that PCM Hammer keeps for its own tests (part of the PCM Hammer sources, so always there). -->
+  <ItemGroup>
+    <None Include="$(PcmHammerDir)Apps\Tests\TestData\P04*.bin" Link="PcmHammerTestData\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

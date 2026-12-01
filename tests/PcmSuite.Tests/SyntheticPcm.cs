@@ -7,7 +7,7 @@ namespace PcmSuite.Tests;
 /// Files of one "operating system" share their code (everything outside the factory area 0x4000-0x1FFFF) and differ in their calibration,
 /// as factory files of one OS do.
 /// </summary>
-internal static class SyntheticPcm
+public static class SyntheticPcm
 {
     public const int P01Size = 512 * 1024;
     public const int P59Size = 1024 * 1024;
@@ -42,6 +42,61 @@ internal static class SyntheticPcm
         }
 
         ChecksumCalculator.CorrectSegmentTable(image);
+        return image;
+    }
+
+    /// <summary>The layouts of P04 image PCM Hammer's validator tells apart.</summary>
+    public enum P04Layout
+    {
+        /// <summary>256 KiB, a P04 early: no parameter block, ends OS id then A5 5A.</summary>
+        Early256,
+
+        /// <summary>512 KiB, 1997: no parameter block, so 0x4000-0x7FFF is ordinary data inside the sum.</summary>
+        NoParamBlock512,
+
+        /// <summary>512 KiB, 1998 and later: a parameter block at 0x4000 (the other half, 0x6000-0x7FFF, erased), left out of the sum.</summary>
+        ParamBlock512,
+
+        /// <summary>512 KiB 1998 image that ends A5 5A FF FF, with its OS id at 0x7FFF8.</summary>
+        OsIdAt7FFF8,
+    }
+
+    /// <summary>Where the made-up P04 images keep their checksum.</summary>
+    public const uint P04SumAddress = 0x2000;
+
+    /// <summary>A made-up P04 image of the given layout that PCM Hammer's validator accepts.</summary>
+    public static byte[] StockP04(P04Layout layout, uint osId = 9999001, int seed = 1)
+    {
+        int size = layout == P04Layout.Early256 ? 256 * 1024 : 512 * 1024;
+        byte[] image = new byte[size];
+        new Random(seed).NextBytes(image);
+
+        // Not to be taken for an E54, BlackBox or P01 (those look for 4A FC at 0x1FFFE).
+        image[0x1FFFE] = 0; image[0x1FFFF] = 0;
+
+        // The code that reads the checksum, which PCM Hammer searches for to find where the checksum is.
+        byte[] code = { 0x3C, 0x00, 0x00, 0xFF, 0xFF, 0xC0, 0x82, 0x94, 0x80, 0x20, 0x39, 0, 0, 0, 0, 0x2C, 0x00, 0xE0, 0x8E, 0xE0 };
+        Array.Copy(code, 0, image, 0x1000, code.Length);
+        Write32(image, 0x1000 + 11, P04SumAddress);
+
+        if (layout is P04Layout.ParamBlock512 or P04Layout.OsIdAt7FFF8)
+        {
+            Array.Fill(image, (byte)0xFF, 0x6000, 0x2000);    // the unused half
+            image[0x43F6] = 0xA5; image[0x43F7] = 0xA0;         // what PCM Hammer takes for a parameter block at 0x4000
+        }
+
+        if (layout == P04Layout.OsIdAt7FFF8)
+        {
+            Write32(image, 0x7FFF8, osId);
+            image[0x7FFFC] = 0xA5; image[0x7FFFD] = 0x5A; image[0x7FFFE] = 0xFF; image[0x7FFFF] = 0xFF;
+        }
+        else
+        {
+            Write32(image, size - 6, osId);
+            image[size - 2] = 0xA5; image[size - 1] = 0x5A;
+        }
+
+        P04Checksum.Correct(image);
         return image;
     }
 
