@@ -1,0 +1,42 @@
+# PCM Tuner (prototype)
+
+Opens a GM PCM's BIN with its XDF to edit tables, compare BINs, correct checksums and save. It needs no adapter and no kernels, and it cannot talk to a PCM.
+
+The Tuner runs on its own (`PcmSuiteTuner`), and it is also the **Tuner** tab of [PcmSuite](https://github.com/GT238/PcmHammerSuite), which adds PCM Hammer's Flash and Logger screens. PcmSuite uses this repository as a git submodule, so both are built from the same code.
+
+It builds on [PCM Hammer](https://github.com/PcmHammer/PcmHammer): its file validator checks the checksums and its log reader reads Logger files. PCM Hammer is a git submodule in `extern/PcmHammer`. This is not an official PCM Hammer release.
+
+## Try it
+
+Windows testers: download the latest zip from the [Releases](../../releases) page, unzip it anywhere and run `PcmSuiteTuner.exe`. Nothing needs installing. Read `TESTING.txt` in the zip first.
+
+To build it yourself you need the **.NET 10 SDK**:
+
+```
+git clone --recursive https://github.com/GT238/PcmTuner.git
+cd PcmTuner
+dotnet run --project src/PcmSuite.Tuner.Desktop -c Release
+```
+
+Use `--recursive`. A plain `git clone` leaves `extern/PcmHammer` empty and the build fails. If you already cloned: `git submodule update --init`.
+
+Tests: `dotnet test PcmTuner.sln`. Tests that need real BIN or XDF files look in `Bin` and `XDF` folders at the top of the repository (never committed) and show as skipped when those files are not there.
+
+`tunecheck` is a command-line tool that checks a tuned BIN before it is shared or flashed; see [docs/TUNECHECK.md](docs/TUNECHECK.md).
+
+## Inside a host program
+
+The projects build against the PCM Hammer in `PcmHammerDir`. On its own that is `extern/PcmHammer`. A program that has PcmTuner as a submodule puts a `PcmHammer.Location.props` in a folder above this one, setting `PcmHammerDir` to its own PCM Hammer, so the Tuner and the host use one copy of PCM Hammer (see `Directory.Build.props`). The `PcmSuite.*` project and namespace names come from the time the Tuner lived inside PcmSuite.
+
+## Where things are kept
+
+- Projects, the XDF library and the Reference BINs folder: `Documents\PcmSuite Projects`.
+- Settings, and crash logs: `%APPDATA%\PcmSuite` (on Linux, the matching folder under `~/.config`).
+
+## Status
+
+A prototype, built by one person. The checksum fixing is tested against PCM Hammer's own validator on P01 and P59 images, but **the Tuner's edits are suggestions you are responsible for**. Flash only to a PCM you can recover. Planned work is in [docs/TODO.md](docs/TODO.md).
+
+## Credits and licence
+
+Licensed under the **GNU General Public License, version 3** (see [LICENSE](LICENSE)). See [CREDITS.md](CREDITS.md) for the people and projects this builds on.

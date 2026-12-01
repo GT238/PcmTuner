@@ -5,7 +5,7 @@ namespace PcmSuite.Tests;
 /// <summary>Where the real BIN and XDF files live, and a way to skip tests when they are not there.</summary>
 internal static class TestData
 {
-    /// <summary>The repository root: the folder above "tests" that holds PcmSuite.sln.</summary>
+    /// <summary>The repository root: the folder above "tests" that holds PcmTuner.sln.</summary>
     public static string Root { get; } = FindRoot();
 
     public static string BinFolder => Environment.GetEnvironmentVariable("PCMSUITE_TEST_BIN") ?? Path.Combine(Root, "Bin");
@@ -29,7 +29,7 @@ internal static class TestData
     private static string FindRoot()
     {
         DirectoryInfo? dir = new(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PcmSuite.sln")))
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PcmTuner.sln")))
         {
             dir = dir.Parent;
         }

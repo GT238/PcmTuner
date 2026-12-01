@@ -86,7 +86,7 @@ public class CrashLogTests
         // Under a test host there is no stamped entry assembly, so the details read "unknown" rather than failing.
         string text = BuildInfo.Describe("TestApp");
         Assert.Contains("TestApp", text);
-        Assert.Contains("PcmSuite commit:", text);
+        Assert.Contains("PcmTuner commit:", text);
         Assert.Contains("PCM Hammer commit:", text);
     }
 }

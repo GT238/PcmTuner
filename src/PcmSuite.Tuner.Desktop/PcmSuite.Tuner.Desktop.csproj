@@ -8,7 +8,7 @@
     <RootNamespace>PcmSuite</RootNamespace>
     <AssemblyName>PcmSuiteTuner</AssemblyName>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
-    <ApplicationManifest>..\PcmSuite.Desktop\app.manifest</ApplicationManifest>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\assets\PcmSuite.ico</ApplicationIcon>
   </PropertyGroup>
 

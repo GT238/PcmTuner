@@ -1,0 +1,15 @@
+<Project>
+  <!--
+    Where PCM Hammer's sources are (PcmHammerDir, ending in a slash). On its own, PcmTuner uses its own submodule in extern/PcmHammer.
+    When a program that hosts the Tuner (PcmSuite) has PcmTuner as a submodule, it puts a PcmHammer.Location.props in a folder above
+    this one that sets PcmHammerDir to its own copy, so the Tuner and the host build against the same PCM Hammer and not two.
+  -->
+  <PropertyGroup>
+    <_PcmHammerLocationProps>$([MSBuild]::GetPathOfFileAbove('PcmHammer.Location.props', '$(MSBuildThisFileDirectory)..'))</_PcmHammerLocationProps>
+  </PropertyGroup>
+  <Import Project="$(_PcmHammerLocationProps)" Condition="'$(_PcmHammerLocationProps)' != ''" />
+  <PropertyGroup>
+    <PcmHammerDir Condition="'$(PcmHammerDir)' == ''">$(MSBuildThisFileDirectory)extern\PcmHammer\</PcmHammerDir>
+    <PcmHammerDir>$([MSBuild]::NormalizeDirectory('$(PcmHammerDir)'))</PcmHammerDir>
+  </PropertyGroup>
+</Project>

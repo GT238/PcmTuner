@@ -1,0 +1,33 @@
+name: Build and test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ windows-latest, ubuntu-latest ]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout (with the PcmHammer submodule)
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.x'
+
+      # The solution holds only the Tuner's projects and PCM Hammer's PcmLibrary (netstandard2.0), so no Android workload is needed.
+      - name: Build
+        run: dotnet build PcmTuner.sln --configuration Release
+
+      # Tests that need real BIN or XDF files skip themselves when those (uncommitted) files are absent.
+      - name: Test
+        run: dotnet test PcmTuner.sln --configuration Release --no-build --verbosity normal

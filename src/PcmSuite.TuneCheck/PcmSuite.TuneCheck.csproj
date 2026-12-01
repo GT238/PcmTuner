@@ -12,6 +12,6 @@
   <ItemGroup>
     <ProjectReference Include="..\PcmSuite.Tuning.Core\PcmSuite.Tuning.Core.csproj" />
     <!-- PCMHammer's FileValidator: image type, OS id and checksums, so this agrees with what PCMHammer accepts at flash time. -->
-    <ProjectReference Include="..\..\extern\PcmHammer\Apps\PcmLibrary\PcmLibrary.csproj" />
+    <ProjectReference Include="$(PcmHammerDir)Apps/PcmLibrary/PcmLibrary.csproj" />
   </ItemGroup>
 </Project>
