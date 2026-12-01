@@ -1306,7 +1306,10 @@ public partial class TuneView : UserControl
         }
     }
 
-    private async void OnProjects(object? sender, RoutedEventArgs e)
+    private async void OnProjects(object? sender, RoutedEventArgs e) => await this.ShowProjectsAsync();
+
+    /// <summary>Show the projects page (open, create or switch project). A program hosting the Tuner can call it from its own controls.</summary>
+    public async Task ShowProjectsAsync()
     {
         if (this.ViewModel == null)
         {
