@@ -198,8 +198,74 @@ public class GmCvnTests : IDisposable
     public void OtherLayouts_AreNotChecked()
     {
         Assert.Null(GmCvn.Check(StockP04(P04Layout.NoParamBlock512), GmCvnReference.Default));
-        Assert.Null(GmCvn.Check(StockE38(), GmCvnReference.Default));
         Assert.Null(GmCvn.Check(new byte[P01Size], GmCvnReference.Default));
+
+        // An E38 layout whose "part numbers" are not plausible GM ones (random bytes) is some other file that happens to fit.
+        Assert.Null(GmCvn.Check(StockE38(), GmCvnReference.Default));
+    }
+
+    private static byte[] Real(string name) => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "PcmHammerTestData", name));
+
+    [Fact]
+    public void RealE38_MatchesGmOnEverySegment()
+    {
+        // PCM Hammer's E38 test file (OS 12607218): all six part numbers are in GM's list.
+        CvnReport report = GmCvn.Check(Real("E38_2048KiB_12607218.bin"), GmCvnReference.Default)!;
+
+        Assert.Equal(6, report.Segments.Count);
+        Assert.Equal(12607218u, report.Segments[0].PartNumber);
+        Assert.All(report.Segments, s => Assert.True(s.Result == CvnResult.MatchesGm && !s.RecordByteSwapped, s.Name));
+    }
+
+    [Fact]
+    public void EditedE38_IsNotStock_EvenAfterItsOwnCvnIsCorrected()
+    {
+        // Save As recomputes an E38 segment's stored CVN. The GM check works the CVN out from the bytes and compares it with GM's record,
+        // so a corrected (or copied) stored CVN does not make a changed segment look stock.
+        byte[] image = Real("E38_2048KiB_12607218.bin");
+        image[0x1C0100] ^= 0x5A;    // in the Engine Operations segment
+        E38Checksum.Correct(image);
+
+        CvnReport report = GmCvn.Check(image, GmCvnReference.Default)!;
+
+        Assert.Equal(CvnResult.Modified, report.Overall);
+        Assert.Equal(new[] { "Engine Operations" }, report.Segments.Where(s => s.Result == CvnResult.Modified).Select(s => s.Name));
+    }
+
+    /// <summary>
+    /// E92 and E39a: GM's list has none of these files' part numbers, so a reference is made from the CVN each segment stores (where GM
+    /// put it): the CVN worked out from the bytes must agree with it on every segment, and a changed segment must not.
+    /// </summary>
+    [Theory]
+    [InlineData("E92_4096KiB_12691156.bin", 0xC0120, 0x05FF20, 0x070000)]
+    [InlineData("E39a_3072KiB_12664221.bin", 0xCB020, 0x034250, 0x040000)]
+    public void RealE92AndE39_CvnsAgreeWithWhatTheSegmentsStore(string file, int osCvnAt, int engineCvnAt, int engineByte)
+    {
+        byte[] image = Real(file);
+        CvnReport noRecord = GmCvn.Check(image, GmCvnReference.Default)!;
+        Assert.Equal(6, noRecord.Segments.Count);
+        Assert.Equal(CvnResult.NoRecord, noRecord.Overall);
+
+        // The stored CVNs: the OS's at its own address, each calibration segment's 0x20 into the segment (for the engine segment, given).
+        List<(uint, string)> stored = new() { (noRecord.Segments[0].PartNumber, $"{image[osCvnAt]:X2}{image[osCvnAt + 1]:X2}") };
+        int[] calibrationCvnAt = noRecord.Segments.Skip(1).Select(s => CvnAddressOf(image, file, s.Name)).ToArray();
+        Assert.Equal(engineCvnAt, calibrationCvnAt[^1]);
+        stored.AddRange(noRecord.Segments.Skip(1).Zip(calibrationCvnAt, (s, at) => (s.PartNumber, $"{image[at]:X2}{image[at + 1]:X2}")));
+        GmCvnReference reference = this.Reference(stored);
+
+        Assert.All(GmCvn.Check(image, reference)!.Segments, s => Assert.True(s.Result == CvnResult.MatchesGm, s.Name));
+
+        image[engineByte] ^= 0x5A;
+        CvnReport edited = GmCvn.Check(image, reference)!;
+        Assert.Equal(new[] { "Engine Calibration" }, edited.Segments.Where(s => s.Result == CvnResult.Modified).Select(s => s.Name));
+    }
+
+    /// <summary>Where a calibration segment stores its CVN: 0x20 past the segment start its pointer gives.</summary>
+    private static int CvnAddressOf(byte[] image, string file, string name)
+    {
+        string[] names = { "System", "Fuel System", "Speedometer", "Engine Diagnostics", "Engine Calibration" };
+        int[] pointers = file.StartsWith("E92") ? new[] { 0xC0162, 0xC0186, 0xC01AA, 0xC01CE, 0xC01F2 } : new[] { 0xCB05A, 0xCB07E, 0xCB0A2, 0xCB0C6, 0xCB0EA };
+        return (int)ReadUInt32(image, pointers[Array.IndexOf(names, name)]) + 0x20;
     }
 
     [Fact]

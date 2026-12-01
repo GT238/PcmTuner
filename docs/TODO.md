@@ -26,7 +26,7 @@ validator accepts the result. An unedited BIN comes out byte-identical.
 
 ## 2. Show GM CVN matches in the Tune tab
 
-**Done for P01/P59.** `GmCvn.cs` (in `src/PcmSuite.Tuning.Core/Models/`) works out each segment's part number and CVN (CRC-16/ARC,
+**Done for P01/P59, E38, E92 and E39.** `GmCvn.cs` (in `src/PcmSuite.Tuning.Core/Models/`) works out each segment's part number and CVN (CRC-16/ARC,
 high byte first; the OS CVN covers 0-0x3FFF plus 0x20000 to the OS end) and looks the part number up in GM's list,
 `src/PcmSuite.Tuning.Views/Data/gm-cvn-reference.csv` (GPLv3, from Universal Patcher; its README there carries the licence and change
 notice, and `CREDITS.md` and the Credits page credit it). The Tune tab shows the verdict under the file name (*Matches GM*, *Not stock*
@@ -39,7 +39,9 @@ One difference from `cvn.py`: for some older P01 part numbers (1999-2000 calibra
 a byte swap. The Tuner counts that as a match and says so in the segment list; `cvn.py` reports those segments as modified.
 
 Still to do:
-- [ ] Other families: E38/E92/E39 already store a CVN per segment (PCM Hammer's `ValidateSumAndCvn` checks it); comparing it with
-  GM's record is the same lookup.
+- [x] E38, E92 and E39/E39a. Their segment headers keep the part number as a big-endian 32-bit number at +5; the CVN is worked out
+  from the segment's bytes over the blocks PCM Hammer's validator uses, never read from where the segment stores it (Save As recomputes
+  that). PCM Hammer's E38 test file matches GM on all six segments. GM's list has no record for its E92 and E39a test files; on those
+  the worked-out CVNs agree with what every segment stores.
 - [ ] A match proves each segment is genuine GM, not that the segments were shipped together. A whole segment swapped in from another
   genuine calibration still matches. The segment swap screen (`SegmentSwapGuard.cs`) could say so.

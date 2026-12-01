@@ -147,9 +147,12 @@ namespace PcmSuite.Tuning.Core.Models
     }
 
     /// <summary>
-    /// Works out each segment's CVN and compares it with GM's records. For P01 and P59 images the CVN is the CRC-16/ARC of the segment
-    /// (polynomial 0x8005 reflected, 0xA001; initial value 0), written high byte first. The segment layout and the CVN method follow what
-    /// Universal Patcher (github.com/joukoy/UniversalPatcher) describes for these PCMs.
+    /// Works out each segment's CVN and compares it with GM's records. The CVN is GM's CRC-16 (CRC-16/ARC: polynomial 0x8005 reflected,
+    /// 0xA001; initial value 0), written high byte first. For P01 and P59 images it covers the whole segment; E38, E92 and E39 segments
+    /// keep a CVN of their own and it covers the segment without its sum and CVN (the blocks PCM Hammer's validator checks it over). The
+    /// CVN is always worked out from the segment's bytes, never read from where the segment stores it, so a stale or copied CVN cannot
+    /// pass for GM's. The segment layouts and the CVN method follow what Universal Patcher (github.com/joukoy/UniversalPatcher) and PCM
+    /// Hammer describe for these PCMs.
     /// </summary>
     public static class GmCvn
     {
@@ -161,10 +164,14 @@ namespace PcmSuite.Tuning.Core.Models
 
         private static readonly ushort[] CrcTable = BuildCrcTable();
 
-        /// <summary>The CVN check of a BIN against <paramref name="reference"/>, or null when its layout is not one this knows (P01, P59).</summary>
+        /// <summary>
+        /// The CVN check of a BIN against <paramref name="reference"/>, or null when its layout is not one this knows (P01, P59, E38, E92,
+        /// E39/E39a).
+        /// </summary>
         public static CvnReport? Check(byte[] image, GmCvnReference reference)
         {
-            IReadOnlyList<(string Name, uint PartNumber, string Cvn)>? segments = ReadP01P59Segments(image);
+            IReadOnlyList<(string Name, uint PartNumber, string Cvn)>? segments =
+                ReadP01P59Segments(image) ?? ReadE38Segments(image) ?? ReadE92Segments(image) ?? ReadE39Segments(image);
             if (segments == null)
             {
                 return null;
@@ -241,6 +248,125 @@ namespace PcmSuite.Tuning.Core.Models
 
             return segments;
         }
+
+        /// <summary>
+        /// The six segments of an E38 (2 MiB), from its table at 0x10000 (the one its checksums use). Each segment starts with a header:
+        /// the sum, then the GM part number as a big-endian 32-bit number at +5 (and in ASCII at +0xE), and the CVN at +0x1E.
+        /// </summary>
+        public static IReadOnlyList<(string Name, uint PartNumber, string Cvn)>? ReadE38Segments(byte[] image)
+        {
+            if (!E38Checksum.TryReadSegments(image, out List<E38Checksum.Segment> segments, out _))
+            {
+                return null;
+            }
+
+            return Plausible(segments
+                .Select(s => (s.Name, ReadUInt32BE(image, s.Start + 5), E38Checksum.Cvn(image, s).ToString("X4")))
+                .ToList());
+        }
+
+        // E92 (4 MiB): a pointer table in the OS gives each segment's start and the blocks its CVN covers. The OS header (sum, part number)
+        // is 0x100 into the OS segment; a calibration segment's header is at its start.
+        private static readonly (string Name, int StartPointer, int HeaderOffset, int CvnBlocks, int CvnBlockCount)[] E92Layout =
+        {
+            ("Operating System", 0xC0126, 0x100, 0xC0136, 3),
+            ("System", 0xC0162, 0, 0xC016A, 2),
+            ("Fuel System", 0xC0186, 0, 0xC018E, 2),
+            ("Speedometer", 0xC01AA, 0, 0xC01B2, 2),
+            ("Engine Diagnostics", 0xC01CE, 0, 0xC01D6, 2),
+            ("Engine Calibration", 0xC01F2, 0, 0xC01FA, 2),
+        };
+
+        /// <summary>The six segments of an E92 (4 MiB). The part number is a big-endian 32-bit number 5 bytes into each segment's header.</summary>
+        public static IReadOnlyList<(string Name, uint PartNumber, string Cvn)>? ReadE92Segments(byte[] image)
+        {
+            if (image.Length != 0x400000)
+            {
+                return null;
+            }
+
+            List<(string, uint, string)> segments = new();
+            foreach ((string name, int startPointer, int headerOffset, int cvnBlocks, int count) in E92Layout)
+            {
+                long header = (long)ReadUInt32BE(image, startPointer) + headerOffset;
+                string? cvn = CvnOverBlocks(image, cvnBlocks, count);
+                if (header + 9 > image.Length || cvn == null)
+                {
+                    return null;
+                }
+
+                segments.Add((name, ReadUInt32BE(image, (int)header + 5), cvn));
+            }
+
+            return Plausible(segments);
+        }
+
+        // E39/E39a (3 MiB): the OS record heads the checksum table at 0xCB000; each calibration segment's start is read from a pointer in
+        // that table, and its header is at its start.
+        private static readonly (string Name, int StartPointer, int CvnBlocks)[] E39Calibration =
+        {
+            ("System", 0xCB05A, 0xCB062),
+            ("Fuel System", 0xCB07E, 0xCB086),
+            ("Speedometer", 0xCB0A2, 0xCB0AA),
+            ("Engine Diagnostics", 0xCB0C6, 0xCB0CE),
+            ("Engine Calibration", 0xCB0EA, 0xCB0F2),
+        };
+
+        /// <summary>The six segments of an E39 or E39a (3 MiB). The part number is a big-endian 32-bit number 5 bytes into each header.</summary>
+        public static IReadOnlyList<(string Name, uint PartNumber, string Cvn)>? ReadE39Segments(byte[] image)
+        {
+            if (image.Length != 0x300000)
+            {
+                return null;
+            }
+
+            string? osCvn = CvnOverBlocks(image, 0xCB02E, 3);
+            if (osCvn == null)
+            {
+                return null;
+            }
+
+            List<(string, uint, string)> segments = new() { ("Operating System", ReadUInt32BE(image, 0xCB005), osCvn) };
+            foreach ((string name, int startPointer, int cvnBlocks) in E39Calibration)
+            {
+                uint header = ReadUInt32BE(image, startPointer);
+                string? cvn = CvnOverBlocks(image, cvnBlocks, 2);
+                if ((long)header + 9 > image.Length || cvn == null)
+                {
+                    return null;
+                }
+
+                segments.Add((name, ReadUInt32BE(image, (int)header + 5), cvn));
+            }
+
+            return Plausible(segments);
+        }
+
+        /// <summary>
+        /// GM's CRC-16 over the blocks listed at <paramref name="table"/> (big-endian start and end pairs), high byte first; null if a block
+        /// is not inside the image.
+        /// </summary>
+        private static string? CvnOverBlocks(byte[] image, int table, int count)
+        {
+            ushort crc = 0;
+            for (int i = 0; i < count; i++)
+            {
+                uint start = ReadUInt32BE(image, table + 8 * i);
+                uint end = ReadUInt32BE(image, table + 8 * i + 4);
+                if (start > end || end >= image.Length)
+                {
+                    return null;
+                }
+
+                crc = Crc16Arc(image, (int)start, (int)end, crc);
+            }
+
+            return Format(crc);
+        }
+
+        /// <summary>The segments, or null when their part numbers do not look like GM's (some other layout that happens to fit).</summary>
+        private static IReadOnlyList<(string Name, uint PartNumber, string Cvn)>? Plausible(List<(string Name, uint PartNumber, string Cvn)> segments) =>
+            segments.All(s => s.PartNumber >= 1_000_000 && s.PartNumber <= 99_999_999) ? segments : null;
 
         /// <summary>CRC-16/ARC over [start, end] inclusive, continuing from <paramref name="crc"/>.</summary>
         public static ushort Crc16Arc(byte[] data, int start, int end, ushort crc)
