@@ -145,9 +145,9 @@ public class P04ChecksumTests
     {
         for (int i = 0; i < before.Length; i++)
         {
-            if (i < sumAddress || i >= sumAddress + 4)
+            if ((i < sumAddress || i >= sumAddress + 4) && before[i] != after[i])
             {
-                Assert.True(before[i] == after[i], $"Byte 0x{i:X5} changed, outside the checksum at 0x{sumAddress:X5}.");
+                Assert.Fail($"Byte 0x{i:X5} changed, outside the checksum at 0x{sumAddress:X5}.");
             }
         }
     }
@@ -171,17 +171,4 @@ public class P04ChecksumTests
     private static uint ReadUInt32(byte[] image, uint at) =>
         (uint)((image[at] << 24) | (image[at + 1] << 16) | (image[at + 2] << 8) | image[at + 3]);
 
-    private sealed class NullLogger : ILogger
-    {
-        public void AddUserMessage(string message) { }
-        public void AddDebugMessage(string message) { }
-        public void StatusUpdateActivity(string activity) { }
-        public void StatusUpdateTimeRemaining(string remaining) { }
-        public void StatusUpdatePercentDone(string percent) { }
-        public void StatusUpdateRetryCount(string retries) { }
-        public void StatusUpdateProgressBar(double completed, bool visible) { }
-        public void StatusUpdateKbps(string kbps) { }
-        public void StatusUpdateReset() { }
-        public void StatusUpdateReset(string unused) { }
-    }
 }

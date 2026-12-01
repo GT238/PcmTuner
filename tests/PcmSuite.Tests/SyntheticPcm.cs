@@ -100,6 +100,32 @@ public static class SyntheticPcm
         return image;
     }
 
+    /// <summary>The E38 segments of a real image (OS 12607218): operating system, then five calibration segments side by side.</summary>
+    public static readonly (int Start, int End)[] E38Segments =
+    {
+        (0x010000, 0x1BFFFF), (0x1C0000, 0x1C106F), (0x1C1070, 0x1C371F),
+        (0x1C3720, 0x1C3A1F), (0x1C3A20, 0x1CCE4F), (0x1CCE50, 0x1FFFFF),
+    };
+
+    /// <summary>A made-up E38 image that PCM Hammer's validator accepts, sums and CVNs included, with the given segment table.</summary>
+    public static byte[] StockE38((int Start, int End)[]? segments = null, int seed = 1)
+    {
+        segments ??= E38Segments;
+        byte[] image = new byte[E38Checksum.ImageSize];
+        new Random(seed).NextBytes(image);
+
+        // The segment table at 0x10000: where each segment's start and end are kept.
+        int[] startAt = { 0x24, 0x48, 0x6B, 0x8E, 0xB1, 0xD4 };
+        for (int s = 0; s < segments.Length; s++)
+        {
+            Write32(image, 0x10000 + startAt[s], (uint)segments[s].Start);
+            Write32(image, 0x10000 + startAt[s] + 4, (uint)segments[s].End);
+        }
+
+        E38Checksum.Correct(image);
+        return image;
+    }
+
     private static void Write32(byte[] image, int at, uint value)
     {
         image[at] = (byte)(value >> 24);

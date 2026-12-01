@@ -2,8 +2,8 @@
 
 ## 1. Correct checksums for more PCM families
 
-**Now:** the Tune tab corrects checksums for P01/P59 (`src/PcmSuite.Tuning.Core/Models/ChecksumCalculator.cs`) and P04/P04 early
-(`P04Checksum.cs` next to it), called from `src/PcmSuite.Tuning/ChecksumService.cs`. For any other type it says "No automatic
+**Now:** the Tune tab corrects checksums for P01/P59 (`src/PcmSuite.Tuning.Core/Models/ChecksumCalculator.cs`) P04/P04 early and E38
+(`P04Checksum.cs` and `E38Checksum.cs` next to it), called from `src/PcmSuite.Tuning/ChecksumService.cs`. For any other type it says "No automatic
 correction exists here".
 
 **Goal:** correct checksums for the other families PCM Hammer's validator checks, so an edited BIN of those types can be flashed.
@@ -15,7 +15,8 @@ TunerPro checksum plugins: they are Windows DLLs with no source in their reposit
 Families, roughly in order of how often people tune them (see `FileValidator.cs` around lines 250-380 for each type's layout):
 - [x] P04 / P04 early (V6: Impala 3400, Grand Am, Monte Carlo, Venture). Tested on made-up images of each layout and on PCM Hammer's
   three P04 test files (`P04ChecksumTests.cs`); also tried by hand on three stock 2005 V6 BINs.
-- [ ] E38 (per-segment sum plus CVN table at 0x10000; fix the sum, recompute the stored CVN)
+- [x] E38 (per-segment sum plus CVN table at 0x10000; fix the sum, recompute the stored CVN). Tested on made-up images and on PCM
+  Hammer's E38 test file (`E38ChecksumTests.cs`), against the validator's strict verdict (every CVN good, not only the sums).
 - [ ] P12 / P12b
 - [ ] P10, P08, P11, P05 family, E54, E39/E39a, E92, BlackBox: as needed
 
