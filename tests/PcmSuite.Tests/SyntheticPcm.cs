@@ -126,6 +126,58 @@ public static class SyntheticPcm
         return image;
     }
 
+    /// <summary>One P12 checksum record: where its sum is kept, and the two blocks it covers.</summary>
+    public sealed record P12Record(int SumAddress, int Start1, int End1, int Start2, int End2);
+
+    /// <summary>
+    /// The checksum records of real images, in PCM Hammer's order: boot block, operating system, engine calibration and diagnostics,
+    /// transmission calibration and diagnostics, speedometer, system. P12 (OS 12606400) and P12b (OS 12613422).
+    /// </summary>
+    public static readonly P12Record[] P12Layout =
+    {
+        new(0x000900, 0x000000, 0x0008FF, 0x000902, 0x003FFF), new(0x008000, 0x008002, 0x01FFFF, 0x040000, 0x0FFFFF),
+        new(0x020A30, 0x020A32, 0x02FFFF, 0x030000, 0x03265F), new(0x032660, 0x032662, 0x034FFF, 0x035000, 0x03758F),
+        new(0x037590, 0x037592, 0x03A2FF, 0x03A300, 0x03F4BF), new(0x03F4C0, 0x03F4C2, 0x03F7FF, 0x03F800, 0x03FFFB),
+        new(0x020000, 0x020002, 0x02005F, 0x020060, 0x0200FF), new(0x020100, 0x020102, 0x0203FF, 0x020400, 0x020A2F),
+    };
+
+    /// <inheritdoc cref="P12Layout"/>
+    public static readonly P12Record[] P12bLayout =
+    {
+        new(0x000900, 0x000000, 0x0008FF, 0x000902, 0x003FFF), new(0x008000, 0x008002, 0x03FFFF, 0x080000, 0x1FFFFF),
+        new(0x05E8D0, 0x05E8D2, 0x067FFF, 0x068000, 0x07193F), new(0x071940, 0x071942, 0x074FFF, 0x075000, 0x076FFF),
+        new(0x077000, 0x077002, 0x07BFFF, 0x07C000, 0x07F54F), new(0x07F550, 0x07F552, 0x07FAFF, 0x07FB00, 0x07FFFB),
+        new(0x05DAE0, 0x05DAE2, 0x05DB4F, 0x05DB50, 0x05DB8F), new(0x05DB90, 0x05DB92, 0x05E3FF, 0x05E400, 0x05E8CF),
+    };
+
+    /// <summary>A made-up P12 (1 MiB) or P12b (2 MiB, chosen by the layout) image that PCM Hammer's validator accepts.</summary>
+    public static byte[] StockP12(P12Record[] layout, int seed = 1)
+    {
+        int size = layout[1].End2 + 1 == 0x100000 ? 1024 * 1024 : 2048 * 1024;
+        byte[] image = new byte[size];
+        new Random(seed).NextBytes(image);
+
+        // Not to be taken for a P59, P05 or P11, and marked the way PCM Hammer recognises a P12 (AA 55 at 0xFFFF8) or P12b (at 0x17FFF8).
+        image[0x1FFFE] = 0; image[0x1FFFF] = 0; image[0xFFFFE] = 0; image[0xFFFFF] = 0;
+        int marker = size == 1024 * 1024 ? 0xFFFF8 : 0x17FFF8;
+        image[marker] = 0xAA; image[marker + 1] = 0x55;
+
+        // The records, where PCM Hammer reads them: the boot block's sum pointer has 0x900 added to it.
+        int[] pointers = { 0x922, 0x8022, 0x80C4, 0x80F7, 0x812A, 0x815D, 0x805E, 0x8091 };
+        int[] tables = { 0x94A, 0x804A, 0x80E4, 0x8117, 0x814A, 0x817D, 0x807E, 0x80B1 };
+        for (int r = 0; r < layout.Length; r++)
+        {
+            Write32(image, pointers[r], (uint)(layout[r].SumAddress - (r == 0 ? 0x900 : 0)));
+            Write32(image, tables[r], (uint)layout[r].Start1);
+            Write32(image, tables[r] + 4, (uint)layout[r].End1);
+            Write32(image, tables[r] + 8, (uint)layout[r].Start2);
+            Write32(image, tables[r] + 12, (uint)layout[r].End2);
+        }
+
+        P12Checksum.Correct(image);
+        return image;
+    }
+
     private static void Write32(byte[] image, int at, uint value)
     {
         image[at] = (byte)(value >> 24);

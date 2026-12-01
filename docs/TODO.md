@@ -2,9 +2,9 @@
 
 ## 1. Correct checksums for more PCM families
 
-**Now:** the Tune tab corrects checksums for P01/P59 (`src/PcmSuite.Tuning.Core/Models/ChecksumCalculator.cs`) P04/P04 early and E38
-(`P04Checksum.cs` and `E38Checksum.cs` next to it), called from `src/PcmSuite.Tuning/ChecksumService.cs`. For any other type it says "No automatic
-correction exists here".
+**Now:** the Tune tab corrects checksums for P01/P59 (`src/PcmSuite.Tuning.Core/Models/ChecksumCalculator.cs`), P04/P04 early,
+E38 and P12/P12b (`P04Checksum.cs`, `E38Checksum.cs` and `P12Checksum.cs` next to it), called from
+`src/PcmSuite.Tuning/ChecksumService.cs`. For any other type it says "No automatic correction exists here".
 
 **Goal:** correct checksums for the other families PCM Hammer's validator checks, so an edited BIN of those types can be flashed.
 
@@ -17,7 +17,8 @@ Families, roughly in order of how often people tune them (see `FileValidator.cs`
   three P04 test files (`P04ChecksumTests.cs`); also tried by hand on three stock 2005 V6 BINs.
 - [x] E38 (per-segment sum plus CVN table at 0x10000; fix the sum, recompute the stored CVN). Tested on made-up images and on PCM
   Hammer's E38 test file (`E38ChecksumTests.cs`), against the validator's strict verdict (every CVN good, not only the sums).
-- [ ] P12 / P12b
+- [x] P12 / P12b. Tested on made-up images with the records of real ones and on PCM Hammer's P12 and P12b test files
+  (`P12ChecksumTests.cs`): an edit under each of the eight checksums is corrected.
 - [ ] P10, P08, P11, P05 family, E54, E39/E39a, E92, BlackBox: as needed
 
 **Done when:** for each family, a test edits a byte in a calibration segment of a known-good BIN, corrects it, and PCM Hammer's

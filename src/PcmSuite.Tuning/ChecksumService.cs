@@ -30,7 +30,7 @@ public static class ChecksumService
     }
 
     /// <summary>
-    /// Correct what can be corrected in place (P01 and P59, any size; P04 and P04 early; E38 sums and CVNs), then check with PCMHammer's validator.
+    /// Correct what can be corrected in place (P01 and P59, any size; P04 and P04 early; E38 sums and CVNs; P12 and P12b), then check with PCMHammer's validator.
     /// </summary>
     public static ChecksumReport CorrectAndValidate(byte[] image)
     {
@@ -41,6 +41,7 @@ public static class ChecksumService
             PcmType.P01 or PcmType.P59 => ChecksumCalculator.CorrectSegmentTable(image),
             PcmType.P04 or PcmType.P04_Early => P04Checksum.Correct(image),
             PcmType.E38 => E38Checksum.Correct(image),
+            PcmType.P12 or PcmType.P12b => P12Checksum.Correct(image),
             _ => null,
         };
 
