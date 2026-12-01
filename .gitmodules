@@ -1,4 +1,4 @@
 [submodule "extern/PcmHammer"]
 	path = extern/PcmHammer
-	url = https://github.com/PcmHammer/PcmHammer.git
-	branch = develop
+	url = https://github.com/GT238/PcmHammer.git
+	branch = test/android-all-fixes
