@@ -41,15 +41,17 @@ namespace PcmSuite.Tuning.Core.Models
         /// Corrects every segment's CVN and sum in place and returns one status line per segment. When the table cannot be read, nothing is
         /// changed and the one line says "not corrected".
         /// </summary>
-        public static IReadOnlyList<string> Correct(byte[] image)
+        public static CorrectionResult Correct(byte[] image)
         {
             if (!TryReadSegments(image, out List<Segment> segments, out string problem))
             {
-                return new[] { $"Segment table: not corrected, {problem}." };
+                return CorrectionResult.Of(new CorrectionLine(
+                    $"Segment table: not corrected, {problem}.",
+                    CorrectionOutcome.Failed));
             }
 
             byte[] before = (byte[])image.Clone();
-            Dictionary<Segment, string> lines = new();
+            Dictionary<Segment, CorrectionLine> lines = new();
 
             // A segment inside another must be finished before the one around it is summed: the smaller first. (In the E38s seen so far the
             // segments sit side by side, so the order makes no difference there.)
@@ -75,8 +77,8 @@ namespace PcmSuite.Tuning.Core.Models
                 }
 
                 lines[segment] = changes.Count == 0
-                    ? $"{segment.Name} @ 0x{segment.Start:X6}: OK (unchanged)"
-                    : $"{segment.Name} @ 0x{segment.Start:X6}: fixed {string.Join(", ", changes)}";
+                    ? new CorrectionLine($"{segment.Name} @ 0x{segment.Start:X6}: OK (unchanged)", CorrectionOutcome.Unchanged)
+                    : new CorrectionLine($"{segment.Name} @ 0x{segment.Start:X6}: fixed {string.Join(", ", changes)}", CorrectionOutcome.Fixed);
             }
 
             // Every segment must now hold: a layout where one segment's sum or CVN falls inside another's in a way the order above cannot
@@ -86,10 +88,12 @@ namespace PcmSuite.Tuning.Core.Models
             if (stillWrong is Segment wrong)
             {
                 Array.Copy(before, image, image.Length);
-                return new[] { $"Segment table: not corrected, the {wrong.Name} segment overlaps another so that both cannot be right." };
+                return CorrectionResult.Of(new CorrectionLine(
+                    $"Segment table: not corrected, the {wrong.Name} segment overlaps another so that both cannot be right.",
+                    CorrectionOutcome.Failed));
             }
 
-            return segments.Select(s => lines[s]).ToList();
+            return new CorrectionResult(segments.Select(s => lines[s]).ToList());
         }
 
         /// <summary>The six segments from the table at 0x10000, checked the way PCM Hammer checks them before it trusts them.</summary>

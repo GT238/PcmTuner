@@ -38,11 +38,13 @@ namespace PcmSuite.Tuning.Core.Models
         /// Corrects every checksum in place and returns one status line per checksum. A checksum that is already right is not touched, so an
         /// unedited file comes out byte-identical. When the records cannot be read, nothing is changed and the one line says "not corrected".
         /// </summary>
-        public static IReadOnlyList<string> Correct(byte[] image)
+        public static CorrectionResult Correct(byte[] image)
         {
             if (!TryReadChecksums(image, out List<Checksum> checksums, out string problem))
             {
-                return new[] { $"Checksum records: not corrected, {problem}." };
+                return CorrectionResult.Of(new CorrectionLine(
+                    $"Checksum records: not corrected, {problem}.",
+                    CorrectionOutcome.Failed));
             }
 
             byte[] before = (byte[])image.Clone();
@@ -72,17 +74,21 @@ namespace PcmSuite.Tuning.Core.Models
             if (wrong != null)
             {
                 Array.Copy(before, image, image.Length);
-                return new[] { $"Checksum records: not corrected, the {wrong.Name} sum cannot be made right with the others." };
+                return CorrectionResult.Of(new CorrectionLine(
+                    $"Checksum records: not corrected, the {wrong.Name} sum cannot be made right with the others.",
+                    CorrectionOutcome.Failed));
             }
 
-            return checksums.Select(c =>
+            return new CorrectionResult(checksums.Select(c =>
             {
                 ushort old = ReadUInt16BE(before, c.SumAddress);
                 ushort now = ReadUInt16BE(image, c.SumAddress);
-                return old == now
-                    ? $"{c.Name} @ 0x{c.SumAddress:X6}: OK (unchanged)"
-                    : $"{c.Name} @ 0x{c.SumAddress:X6}: fixed 0x{old:X4} → 0x{now:X4}";
-            }).ToList();
+                bool changed = old != now;
+                string text = changed
+                    ? $"{c.Name} @ 0x{c.SumAddress:X6}: fixed 0x{old:X4} → 0x{now:X4}"
+                    : $"{c.Name} @ 0x{c.SumAddress:X6}: OK (unchanged)";
+                return new CorrectionLine(text, changed ? CorrectionOutcome.Fixed : CorrectionOutcome.Unchanged);
+            }).ToList());
         }
 
         /// <summary>

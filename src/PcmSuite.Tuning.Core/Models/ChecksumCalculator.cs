@@ -17,11 +17,11 @@ namespace PcmSuite.Tuning.Core.Models
         /// Returns a list of human-readable status lines (one per segment).
         /// If the image is not a recognised type, returns a single info line and does nothing.
         /// </summary>
-        public static IReadOnlyList<string> CorrectChecksums(byte[] image)
+        public static CorrectionResult CorrectChecksums(byte[] image)
         {
             if (!IsP01P59(image))
             {
-                return new List<string> { "Checksum: not P01/P59 — no correction applied." };
+                return CorrectionResult.Of(new CorrectionLine("Checksum: not P01/P59 — no correction applied.", CorrectionOutcome.Skipped));
             }
 
             return CorrectSegmentTable(image);
@@ -32,9 +32,9 @@ namespace PcmSuite.Tuning.Core.Models
         /// PCMHammer treats both types identically (a P59 is a 1 MB image). The caller has already
         /// identified the type: this does not check it.
         /// </summary>
-        public static IReadOnlyList<string> CorrectSegmentTable(byte[] image)
+        public static CorrectionResult CorrectSegmentTable(byte[] image)
         {
-            var messages = new List<string>();
+            var lines = new List<CorrectionLine>();
 
             const int  Segments     = 8;
 
@@ -42,7 +42,7 @@ namespace PcmSuite.Tuning.Core.Models
             {
                 if (!TryReadSegmentEntry(image, seg, out uint checksumAddr, out uint dataStart, out uint rawEnd))
                 {
-                    messages.Add($"Seg {seg}: address out of range, skipped.");
+                    lines.Add(new CorrectionLine($"Seg {seg}: address out of range, skipped.", CorrectionOutcome.Skipped));
                     continue;
                 }
 
@@ -54,11 +54,14 @@ namespace PcmSuite.Tuning.Core.Models
                 image[checksumAddr]     = (byte)(newCsum >> 8);
                 image[checksumAddr + 1] = (byte)(newCsum & 0xFF);
 
-                string verdict = oldCsum == newCsum ? "OK (unchanged)" : $"fixed 0x{oldCsum:X4} → 0x{newCsum:X4}";
-                messages.Add($"Seg {seg} @ 0x{checksumAddr:X5}: {verdict}");
+                bool changed = oldCsum != newCsum;
+                string verdict = changed ? $"fixed 0x{oldCsum:X4} → 0x{newCsum:X4}" : "OK (unchanged)";
+                lines.Add(new CorrectionLine(
+                    $"Seg {seg} @ 0x{checksumAddr:X5}: {verdict}",
+                    changed ? CorrectionOutcome.Fixed : CorrectionOutcome.Unchanged));
             }
 
-            return messages;
+            return new CorrectionResult(lines);
         }
 
         /// <summary>Returns true if the image looks like a P01 or P59 (512 KB, 0x4A/0xFC signatures).</summary>

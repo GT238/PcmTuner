@@ -30,29 +30,29 @@ namespace PcmSuite.Tuning.Core.Models
         private sealed record Sum(string Name, int Storage, Func<byte[], ushort?> Needed);
 
         /// <summary>P10 (512 KiB): five segments from the table at 0x546; the whole-image entry keeps its sum at 0x52A.</summary>
-        public static IReadOnlyList<string> CorrectP10(byte[] image) =>
+        public static CorrectionResult CorrectP10(byte[] image) =>
             Correct(image, SegmentTable(image, 0x546, new[] { "Operating System", "Engine Calibration", "Transmission Calibration", "System", "Speedometer" },
                 wholeImageSum: 0x52A, Skip.P10));
 
         /// <summary>BlackBox (512 KiB): seven segments from the table at 0x2000C, each with its sum in its first word.</summary>
-        public static IReadOnlyList<string> CorrectBlackBox(byte[] image) =>
+        public static CorrectionResult CorrectBlackBox(byte[] image) =>
             Correct(image, SegmentTable(image, 0x2000C,
                 new[] { "Operating System", "Engine Calibration", "Fuel System", "System", "Speedometer", "VIN", "Transmission Calibration" },
                 wholeImageSum: null, Skip.None));
 
         /// <summary>P11 (512 KiB): one word sum over the file, kept at 0x8000.</summary>
-        public static IReadOnlyList<string> CorrectP11(byte[] image) =>
+        public static CorrectionResult CorrectP11(byte[] image) =>
             Correct(image, new[] { Word("Whole File", 0, 0x7FFFB, 0x8000, Skip.P11) });
 
         /// <summary>
         /// P08 (512 KiB): one byte sum over the file, kept at 0x8004. Unlike the word sums it is stored as the sum itself, not its two's
         /// complement; the area 0x4000-0x800F, where it is kept, is left out.
         /// </summary>
-        public static IReadOnlyList<string> CorrectP08(byte[] image) =>
+        public static CorrectionResult CorrectP08(byte[] image) =>
             Correct(image, new[] { new Sum("Whole File", 0x8004, img => ByteSumP08(img, 0, 0x7FFFB)) });
 
         /// <summary>E54 (512 KiB): six word sums over fixed ranges, each kept in the word before its range.</summary>
-        public static IReadOnlyList<string> CorrectE54(byte[] image) =>
+        public static CorrectionResult CorrectE54(byte[] image) =>
             Correct(image, new[]
             {
                 Word("Operating System", 0x20002, 0x6FFFF, 0x20000, Skip.None),
@@ -67,7 +67,7 @@ namespace PcmSuite.Tuning.Core.Models
         /// P05c (1 MiB, marked by 00 01 23 80 at 0x20882): a word sum over the file kept at 0x20880 (leaving out 0x4000-0x1FFFF), and one over
         /// the engine calibration, 0x8002-0x1FFFF, kept at 0x8000.
         /// </summary>
-        public static IReadOnlyList<string> CorrectP05c(byte[] image) =>
+        public static CorrectionResult CorrectP05c(byte[] image) =>
             Correct(image, new[]
             {
                 Word("Operating System", 0, 0xFFFFF, 0x20880, Skip.FactoryArea),
@@ -78,16 +78,20 @@ namespace PcmSuite.Tuning.Core.Models
         public static bool IsP05cLayout(byte[] image) =>
             image.Length > 0x20885 && image[0x20882] == 0x00 && image[0x20883] == 0x01 && image[0x20884] == 0x23 && image[0x20885] == 0x80;
 
-        private static IReadOnlyList<string> Correct(byte[] image, IReadOnlyList<Sum>? sums)
+        private static CorrectionResult Correct(byte[] image, IReadOnlyList<Sum>? sums)
         {
             if (sums == null)
             {
-                return new[] { "Checksum table: not corrected, it points outside the image." };
+                return CorrectionResult.Of(new CorrectionLine(
+                    "Checksum table: not corrected, it points outside the image.",
+                    CorrectionOutcome.Failed));
             }
 
             if (sums.Any(s => s.Storage < 0 || s.Storage + 1 >= image.Length))
             {
-                return new[] { "Checksum table: not corrected, a checksum is stored outside the image." };
+                return CorrectionResult.Of(new CorrectionLine(
+                    "Checksum table: not corrected, a checksum is stored outside the image.",
+                    CorrectionOutcome.Failed));
             }
 
             byte[] before = (byte[])image.Clone();
@@ -101,7 +105,9 @@ namespace PcmSuite.Tuning.Core.Models
                     if (needed == null)
                     {
                         Array.Copy(before, image, image.Length);
-                        return new[] { $"{sum.Name}: not corrected, its range runs outside the image." };
+                        return CorrectionResult.Of(new CorrectionLine(
+                            $"{sum.Name}: not corrected, its range runs outside the image.",
+                            CorrectionOutcome.Failed));
                     }
 
                     if (ReadUInt16BE(image, sum.Storage) != needed)
@@ -121,17 +127,21 @@ namespace PcmSuite.Tuning.Core.Models
             if (wrong != null)
             {
                 Array.Copy(before, image, image.Length);
-                return new[] { $"{wrong.Name}: not corrected, its sum cannot be made right with the others." };
+                return CorrectionResult.Of(new CorrectionLine(
+                    $"{wrong.Name}: not corrected, its sum cannot be made right with the others.",
+                    CorrectionOutcome.Failed));
             }
 
-            return sums.Select(s =>
+            return new CorrectionResult(sums.Select(s =>
             {
                 ushort old = ReadUInt16BE(before, s.Storage);
                 ushort now = ReadUInt16BE(image, s.Storage);
-                return old == now
-                    ? $"{s.Name} @ 0x{s.Storage:X5}: OK (unchanged)"
-                    : $"{s.Name} @ 0x{s.Storage:X5}: fixed 0x{old:X4} → 0x{now:X4}";
-            }).ToList();
+                bool changed = old != now;
+                string text = changed
+                    ? $"{s.Name} @ 0x{s.Storage:X5}: fixed 0x{old:X4} → 0x{now:X4}"
+                    : $"{s.Name} @ 0x{s.Storage:X5}: OK (unchanged)";
+                return new CorrectionLine(text, changed ? CorrectionOutcome.Fixed : CorrectionOutcome.Unchanged);
+            }).ToList());
         }
 
         /// <summary>

@@ -37,7 +37,7 @@ public static class ChecksumService
     {
         PcmType type = new FileValidator(image, new CaptureLogger()).GetFileType();
 
-        IReadOnlyList<string>? messages = type switch
+        CorrectionResult? result = type switch
         {
             PcmType.P01 or PcmType.P59 => ChecksumCalculator.CorrectSegmentTable(image),
 
@@ -55,11 +55,11 @@ public static class ChecksumService
             _ => null,
         };
 
-        int corrected = messages?.Count(m => m.Contains("fixed")) ?? 0;
-        string? failure = messages?.FirstOrDefault(m => m.Contains("not corrected"));
+        int corrected = result?.FixedCount ?? 0;
+        string? failure = result?.Failure;
 
         ChecksumReport check = Validate(image);
-        string action = messages == null
+        string action = result == null
             ? $"No automatic correction exists here for {type}. "
             : failure != null
                 ? $"Could not correct: {failure} "

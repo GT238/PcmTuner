@@ -758,53 +758,93 @@ public partial class TuneViewModel : ObservableObject
 
             // Work on a copy: the checksum correction and the file write run off the UI thread, and the live BIN may be edited meanwhile.
             byte[] live = this.BinData;
+            string? sourcePath = this.BinPath;
             byte[] original = (byte[])live.Clone();
             byte[] data = (byte[])live.Clone();
             var saved = await Task.Run(() =>
             {
                 ChecksumReport result = ChecksumService.CorrectAndValidate(data);
-                File.WriteAllBytes(path, data);
+
+                // Write beside the destination and move it into place, so a failed write cannot leave a half-written BIN
+                // where the old one was. The temporary file is always removed.
+                string temp = path + ".tmp-" + Guid.NewGuid().ToString("N");
+                try
+                {
+                    File.WriteAllBytes(temp, data);
+                    File.Move(temp, path, overwrite: true);
+                }
+                finally
+                {
+                    if (File.Exists(temp))
+                    {
+                        try { File.Delete(temp); } catch { }
+                    }
+                }
+
                 return (result, GmCvn.Check(data, GmCvnReference.Default));
             });
             (ChecksumReport report, CvnReport? gm) = saved;
 
-            // Nothing changed while saving: the open BIN takes on the corrected checksums, as it always has.
-            // Otherwise the file is saved without the late edit, and the BIN stays unsaved.
-            bool editedMeanwhile = !live.AsSpan().SequenceEqual(original);
-            if (!editedMeanwhile)
-            {
-                Array.Copy(data, live, data.Length);
-            }
-
-            if (this.BinPath != null)
-            {
-                this.Notes.CopyNotes(this.BinPath, path);
-                this.AppendChangeLog("Saved as " + Path.GetFileName(path));
-                this.CopyChangeLog(this.BinPath, path);
-            }
-
-            this.BinPath = path;
-            this.BinName = Path.GetFileName(path);
-            this.IsDirty = editedMeanwhile;
-
-            // Only a file that PCMHammer's validator accepts is offered for flashing (and not one that lacks a late edit).
-            this.ReadyToFlashPath = report.Valid && !editedMeanwhile ? path : null;
-
-            // What GM's records say about the file as saved, so "not stock" is in view before it is sent to Flash.
-            this.GmCheck = gm;
-            this.Details = gm == null ? report.Details : report.Details + Environment.NewLine + gm.Describe();
-            string gmLine = gm == null ? string.Empty : $" GM check: {gm.Summary}.";
-            this.Status = editedMeanwhile
-                ? $"Saved as {this.BinName}, but you changed the BIN while it was saving, so that edit is not in the file. Save again."
-                : report.Valid
-                    ? $"Saved as {this.BinName}. {report.Summary}{gmLine}"
-                    : $"Saved as {this.BinName}, but {report.Summary} Do not flash it until that is fixed.";
-            this.ShowEditor(this.SelectedNode, true);
+            this.ApplySavedImage(live, original, data, path, sourcePath, report, gm);
         }
         catch (Exception ex)
         {
             this.Status = "Save failed: " + ex.Message;
         }
+    }
+
+    /// <summary>
+    /// Apply a finished save to the open BIN. Returns false, leaving the open BIN alone, when a different BIN was opened while the save
+    /// was running: its name, dirty state and ready-to-flash path are not this file's. The saved file's notes are still copied from
+    /// <paramref name="sourcePath"/>.
+    /// </summary>
+    internal bool ApplySavedImage(byte[] live, byte[] original, byte[] data, string path, string? sourcePath, ChecksumReport report, CvnReport? gm)
+    {
+        if (!ReferenceEquals(this.BinData, live))
+        {
+            if (sourcePath != null)
+            {
+                this.Notes.CopyNotes(sourcePath, path);
+                this.CopyChangeLog(sourcePath, path);
+            }
+
+            this.Status = $"Saved as {Path.GetFileName(path)}, but a different BIN was opened while it was saving, so the open BIN was left as it was.";
+            return false;
+        }
+
+        // Nothing changed while saving: the open BIN takes on the corrected checksums, as it always has.
+        // Otherwise the file is saved without the late edit, and the BIN stays unsaved.
+        bool editedMeanwhile = !live.AsSpan().SequenceEqual(original);
+        if (!editedMeanwhile)
+        {
+            Array.Copy(data, live, data.Length);
+        }
+
+        if (sourcePath != null)
+        {
+            this.Notes.CopyNotes(sourcePath, path);
+            this.AppendChangeLog("Saved as " + Path.GetFileName(path));
+            this.CopyChangeLog(sourcePath, path);
+        }
+
+        this.BinPath = path;
+        this.BinName = Path.GetFileName(path);
+        this.IsDirty = editedMeanwhile;
+
+        // Only a file that PCMHammer's validator accepts is offered for flashing (and not one that lacks a late edit).
+        this.ReadyToFlashPath = report.Valid && !editedMeanwhile ? path : null;
+
+        // What GM's records say about the file as saved, so "not stock" is in view before it is sent to Flash.
+        this.GmCheck = gm;
+        this.Details = gm == null ? report.Details : report.Details + Environment.NewLine + gm.Describe();
+        string gmLine = gm == null ? string.Empty : $" GM check: {gm.Summary}.";
+        this.Status = editedMeanwhile
+            ? $"Saved as {this.BinName}, but you changed the BIN while it was saving, so that edit is not in the file. Save again."
+            : report.Valid
+                ? $"Saved as {this.BinName}. {report.Summary}{gmLine}"
+                : $"Saved as {this.BinName}, but {report.Summary} Do not flash it until that is fixed.";
+        this.ShowEditor(this.SelectedNode, true);
+        return true;
     }
 
     /// <summary>Check the BIN as it is now, including unsaved edits, without changing it.</summary>

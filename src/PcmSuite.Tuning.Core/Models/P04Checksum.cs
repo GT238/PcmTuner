@@ -29,16 +29,20 @@ namespace PcmSuite.Tuning.Core.Models
         /// byte as it was. When the image cannot be corrected (wrong size, no checksum pointer found), nothing is changed and the line says
         /// "not corrected".
         /// </summary>
-        public static IReadOnlyList<string> Correct(byte[] image)
+        public static CorrectionResult Correct(byte[] image)
         {
             if (image.Length != Size256 && image.Length != Size512 && image.Length != Size1024)
             {
-                return new[] { $"Whole file: not corrected, a P04 image is 256 or 512 KiB (a P05 1 MiB) and this is {image.Length} bytes." };
+                return CorrectionResult.Of(new CorrectionLine(
+                    $"Whole file: not corrected, a P04 image is 256 or 512 KiB (a P05 1 MiB) and this is {image.Length} bytes.",
+                    CorrectionOutcome.Failed));
             }
 
             if (!TryFindSumAddress(image, out uint sumAddress))
             {
-                return new[] { "Whole file: not corrected, the checksum pointer was not found in the code." };
+                return CorrectionResult.Of(new CorrectionLine(
+                    "Whole file: not corrected, the checksum pointer was not found in the code.",
+                    CorrectionOutcome.Failed));
             }
 
             uint stored = ReadUInt32BE(image, sumAddress);
@@ -48,7 +52,7 @@ namespace PcmSuite.Tuning.Core.Models
             uint withParamBlock = image.Length == Size512 ? Sum(image, sumAddress, skipParamBlock: false) : withoutParamBlock;
             if (stored == withoutParamBlock || stored == withParamBlock)
             {
-                return new[] { $"Whole file @ 0x{sumAddress:X5}: OK (unchanged)" };
+                return CorrectionResult.Of(new CorrectionLine($"Whole file @ 0x{sumAddress:X5}: OK (unchanged)", CorrectionOutcome.Unchanged));
             }
 
             // Otherwise keep the file's own kind: leave out the parameter block when the file has one. PCM Hammer's own test: in a 1998 and
@@ -62,10 +66,14 @@ namespace PcmSuite.Tuning.Core.Models
             if (Sum(image, sumAddress, skipParamBlock) != needed)
             {
                 WriteUInt32BE(image, sumAddress, stored);
-                return new[] { $"Whole file @ 0x{sumAddress:X5}: not corrected, the checksum would cover its own bytes." };
+                return CorrectionResult.Of(new CorrectionLine(
+                    $"Whole file @ 0x{sumAddress:X5}: not corrected, the checksum would cover its own bytes.",
+                    CorrectionOutcome.Failed));
             }
 
-            return new[] { $"Whole file @ 0x{sumAddress:X5}: fixed 0x{stored:X8} → 0x{needed:X8}" };
+            return CorrectionResult.Of(new CorrectionLine(
+                $"Whole file @ 0x{sumAddress:X5}: fixed 0x{stored:X8} → 0x{needed:X8}",
+                CorrectionOutcome.Fixed));
         }
 
         /// <summary>Where the checksum is stored: the address the code that checks it reads from. The same pattern PCM Hammer searches for.</summary>
