@@ -28,6 +28,23 @@ public sealed class SwapHistory
         this.swaps.Push((string.Join(", ", segments.Select(s => s.Name)), backup));
     }
 
+    /// <summary>
+    /// Copy one saved range (a segment fragment) into the target and remember what it replaced, so it can be undone
+    /// like a segment swap.
+    /// </summary>
+    public void ApplyRange(byte[] target, long start, byte[] bytes, string description)
+    {
+        if (start < 0 || start + bytes.Length > target.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(start), "The range does not fit the image.");
+        }
+
+        byte[] before = new byte[bytes.Length];
+        Array.Copy(target, start, before, 0, bytes.Length);
+        this.swaps.Push((description, new List<(uint, byte[])> { ((uint)start, before) }));
+        Array.Copy(bytes, 0, target, start, bytes.Length);
+    }
+
     /// <summary>Put back what the newest swap overwrote. Returns the names of the segments restored, or null if there was nothing to undo.</summary>
     public string? Undo(byte[] target)
     {

@@ -92,6 +92,8 @@
                         <TextBlock Text="Tools" FontWeight="SemiBold" Opacity="0.7" Margin="0,10,0,0"/>
                         <Button Content="Swap segments..." Click="OnSwapSegments" HorizontalAlignment="Stretch"
                                 ToolTip.Tip="Copy whole calibration segments from another BIN into the open one"/>
+                        <Button Content="Segment files..." Click="OnSegmentFiles" HorizontalAlignment="Stretch"
+                                ToolTip.Tip="Save a calibration segment from the open BIN (P01/P59) as a file, or put a saved one back"/>
                         <Button Content="Undo segment swap" Click="OnUndoSwap" HorizontalAlignment="Stretch"
                                 IsVisible="{Binding CanUndoSwap}"/>
                         <Button Content="Logging profiles..." Click="OnProfiles" HorizontalAlignment="Stretch"

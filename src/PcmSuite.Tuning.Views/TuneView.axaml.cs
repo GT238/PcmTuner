@@ -1048,6 +1048,23 @@ public partial class TuneView : UserControl
         await this.ShowOverlayAsync(new SegmentSwapView(vm, model));
     }
 
+    private async void OnSegmentFiles(object? sender, RoutedEventArgs e)
+    {
+        TuneViewModel? vm = this.ViewModel;
+        if (vm?.BinData == null)
+        {
+            if (vm != null)
+            {
+                vm.Status = "Open a BIN first.";
+            }
+
+            return;
+        }
+
+        SegmentExportViewModel model = new(vm.BinName, vm.BinData);
+        await this.ShowOverlayAsync(new SegmentExportView(vm, model));
+    }
+
     private async void OnLogMap(object? sender, RoutedEventArgs e)
     {
         TuneViewModel? vm = this.ViewModel;

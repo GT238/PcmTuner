@@ -342,6 +342,58 @@ public partial class TuneViewModel : ObservableObject
                       (this.CanUndoSwap ? $" {this.swapHistory.Count} earlier swap(s) can still be undone." : string.Empty);
     }
 
+    // ---- Segment files: save a segment, or put a saved one back ----
+
+    /// <summary>
+    /// Put a saved segment fragment back into the open BIN, in memory. The sidecar has to match the open BIN's own
+    /// segment table and operating system; a fragment without one is refused. Save As then corrects the checksum.
+    /// </summary>
+    public async Task<bool> PlaceFragmentAsync(string path)
+    {
+        if (this.BinData == null)
+        {
+            this.Status = "Open a BIN first.";
+            return false;
+        }
+
+        byte[] fragment;
+        try
+        {
+            fragment = await File.ReadAllBytesAsync(path);
+        }
+        catch (Exception ex)
+        {
+            this.Status = "Could not read the segment file: " + ex.Message;
+            return false;
+        }
+
+        if (!SegmentFiles.TryReadSidecar(path, fragment, this.BinData, out FragmentSidecar? sidecar, out string problem))
+        {
+            this.Status = "Not put back: " + problem;
+            return false;
+        }
+
+        string? mine = SegmentSwapGuard.OperatingSystemId(this.BinData);
+        if (mine == null || sidecar!.SourceOs == null || !string.Equals(mine, sidecar.SourceOs, StringComparison.OrdinalIgnoreCase))
+        {
+            this.Status = $"Not put back: the saved segment came from OS {sidecar?.SourceOs ?? "unknown"} and the open BIN is " +
+                          $"{mine ?? "unknown"}. Put it into a BIN of the same operating system.";
+            return false;
+        }
+
+        this.swapHistory.ApplyRange(
+            this.BinData,
+            sidecar.SourceOffset,
+            fragment,
+            $"segment {sidecar.SegmentIndex} ({sidecar.SegmentName}) from {Path.GetFileName(path)}");
+        this.CanUndoSwap = true;
+        this.IsDirty = true;
+        this.AppendChangeLog($"Segment {sidecar.SegmentName} put back from {Path.GetFileName(path)}");
+        await this.AfterBytesChangedAsync();
+        this.Status = $"Put {sidecar.SegmentName} back from {Path.GetFileName(path)} (not saved yet). Save As corrects the checksum.";
+        return true;
+    }
+
     // ---- Compare workbench: copy tables from another BIN ----
 
     [ObservableProperty] private bool _canUndoCopyBack;

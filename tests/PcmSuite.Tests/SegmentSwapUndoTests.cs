@@ -35,6 +35,22 @@ public class SegmentSwapUndoTests
     }
 
     [Fact]
+    public void AFragmentPutBack_IsUndoneLikeASwap()
+    {
+        byte[] bin = Filled(0x11);
+        SwapHistory history = new();
+
+        history.ApplyRange(bin, 0x100, new byte[] { 0xAA, 0xBB }, "segment 2");
+        Assert.Equal(0xAA, bin[0x100]);
+        Assert.Equal(0xBB, bin[0x101]);
+        Assert.Equal(1, history.Count);
+
+        Assert.Equal("segment 2", history.Undo(bin));
+        Assert.Equal(0x11, bin[0x100]);
+        Assert.Equal(0x11, bin[0x101]);
+    }
+
+    [Fact]
     public void UndoWithNothingToUndo_ChangesNothing()
     {
         byte[] bin = Filled(0x22);

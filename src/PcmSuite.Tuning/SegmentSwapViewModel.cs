@@ -180,46 +180,4 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
                        "They are copied into the open BIN as an edit; use Save As to write a file with corrected checksums.";
     }
 
-    private sealed class SilentLogger : ILogger
-    {
-        public void AddUserMessage(string message)
-        {
-        }
-
-        public void AddDebugMessage(string message)
-        {
-        }
-
-        public void StatusUpdateActivity(string activity)
-        {
-        }
-
-        public void StatusUpdateTimeRemaining(string remaining)
-        {
-        }
-
-        public void StatusUpdatePercentDone(string percent)
-        {
-        }
-
-        public void StatusUpdateRetryCount(string retries)
-        {
-        }
-
-        public void StatusUpdateProgressBar(double completed, bool visible)
-        {
-        }
-
-        public void StatusUpdateKbps(string kbps)
-        {
-        }
-
-        public void StatusUpdateReset()
-        {
-        }
-
-        public void StatusUpdateReset(string unused)
-        {
-        }
-    }
 }
