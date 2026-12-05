@@ -159,8 +159,10 @@ public sealed partial class SegmentExportViewModel : ObservableObject
                 SegmentFragment fragment = SegmentFiles.Build(this.image, row.Segment, this.binName, this.osId, row.CvnInfo);
                 string path = UniquePath(folder, fragment.FileName);
                 string sidecar = Path.ChangeExtension(path, ".json");
-                await File.WriteAllBytesAsync(path, fragment.Bytes);
+                // The sidecar is written first: a .segment.bin left without its sidecar looks saved but can never be
+                // put back, while a .json left without its fragment is inert (no picker or restore ever opens one).
                 await File.WriteAllTextAsync(sidecar, fragment.SidecarJson);
+                await File.WriteAllBytesAsync(path, fragment.Bytes);
                 written.Add(Path.GetFileName(path));
             }
 

@@ -183,6 +183,24 @@ public class SegmentExportTests : IDisposable
         Assert.Equal(firstBins.Length * 2, Directory.GetFiles(this.scratch, "*.json").Length);
     }
 
+    [Fact]
+    public async Task Save_AFailingSidecarWriteLeavesNoFragmentBehind()
+    {
+        byte[] image = Image(out IReadOnlyList<SegmentInfo> segments);
+        SegmentExportViewModel model = new("stock.bin", image);
+        model.SelectAll();
+        SegmentFragment first = SegmentFiles.Build(image, segments[1], "stock.bin", "12212156", null);
+
+        // The first segment's sidecar name is taken by a directory, so writing the sidecar fails. A fragment left
+        // without its sidecar can never be put back, so none may be left on disk.
+        Directory.CreateDirectory(Path.Combine(this.scratch, Path.ChangeExtension(first.FileName, ".json")));
+
+        await model.SaveAsync(this.scratch);
+
+        Assert.StartsWith("Could not save the segments", model.Status);
+        Assert.False(File.Exists(Path.Combine(this.scratch, first.FileName)));
+    }
+
     private string Write(SegmentFragment fragment, int trim = 0)
     {
         string path = Path.Combine(this.scratch, fragment.FileName);

@@ -12,6 +12,8 @@ Each entry names where the feature lives and what it does.
   stored checksum, GM part number, CVN and GM verdict.
 - The sidecar says `"flashable": false`: a fragment is one segment, not a whole BIN, and cannot be flashed on its own.
 - Saves never overwrite an earlier export; a second save gets `(2)` before the suffix.
+- The sidecar is written before the fragment, so a save that fails part-way never leaves a `.segment.bin` that
+  cannot be put back.
 - The whole-image entry (segment 0) is not offered; use Save As for the BIN itself.
 
 **Put a saved segment back** - same screen, `Put a segment back...`
