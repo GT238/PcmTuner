@@ -1373,9 +1373,7 @@ public partial class TuneViewModel : ObservableObject
         this.OpenProject(project);
         if (project.FindBestBin() is { } bin)
         {
-            string note = this.Status;
             await this.OpenBinAsync(bin);
-            this.Status = $"Project '{project.DisplayName}': " + this.Status;
         }
         else
         {
@@ -2019,7 +2017,9 @@ public partial class TuneViewModel : ObservableObject
             this.allCategories = BuildTree(tables, patches);
             this.ApplyMeta();
             this.ApplyFilter(this.SearchText);
-            this.Status = $"Loaded {tables.Count} tables and {patches.Count} patches - {this.BinName}";
+            // No project or BIN name here: the BIN and XDF are shown at the top of the screen, the project in the
+            // host's status bar, and the status line is the one place that should not repeat them.
+            this.Status = $"Loaded {tables.Count} tables and {patches.Count} patches.";
             return true;
         }
         catch (Exception ex)
