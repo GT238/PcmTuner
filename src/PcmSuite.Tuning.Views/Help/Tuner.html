@@ -23,6 +23,7 @@
     <li><a target="_self" href="#profiles">Logging profiles</a></li>
     <li><a target="_self" href="#live">Live trace</a></li>
     <li><a target="_self" href="#patches">Patches and segment swap</a></li>
+    <li><a target="_self" href="#segment-files">Segment files: save and put back</a></li>
     <li><a target="_self" href="#drop">Drag and drop, command line</a></li>
     <li><a target="_self" href="#keys">Keyboard shortcuts</a></li>
     <li><a target="_self" href="#problems">When something goes wrong</a></li>
@@ -106,6 +107,7 @@
 <p>
     The menu has sections for <b>Project</b>, <b>Files</b> (Open Reference BINs folder, Open XDF, Auto-detect, recent BINs), <b>Tools</b> (Swap segments, Logging profiles, VE wizard, Log map, Compare workbench, Hex view),
     <b>Records</b> (Open change log, Export notes) and <b>Checks</b> (Check checksums, Compare with: a matching BIN, Compare with BIN).
+    Under <b>Tools</b> is also <b>Segment files...</b>, which saves a calibration segment as a file or puts one back.
 </p>
 
 <h3 id="grid">Editing a table</h3>
@@ -323,6 +325,21 @@
     <li>Before anything is copied, the Tuner compares the <b>operating system</b> of the two BINs (its part number, not the calibration's). Same OS is shown in green.
         If they <b>differ</b> (red), or one cannot be identified (amber), copying asks for an explicit confirmation: a calibration written for one operating system can stop
         the PCM from starting in another. The system segment, which holds the VIN and security data, always asks too.</li>
+</ul>
+
+<h3 id="segment-files">Segment files: save and put back</h3>
+<ul>
+    <li><b>Segment files...</b> (menu, Tools) saves calibration segments out of a <b>P01 or P59</b> BIN as separate files. It saves what is open, including
+        edits not saved yet, so a stock segment can be kept before a swap or shared with someone else.</li>
+    <li>Tick the segments, then <b>Save selected...</b>. Each becomes <code>&lt;bin&gt;.seg&lt;N&gt;-&lt;name&gt;.segment.bin</code> with a
+        <code>.segment.json</code> sidecar beside it. The sidecar records the source file, the operating system, the segment's index and name, its range and
+        length, its stored checksum, its GM part number and CVN, and the GM verdict. It also says <code>"flashable": false</code>: a fragment is one segment,
+        not a whole BIN, and cannot be flashed on its own.</li>
+    <li>A save never overwrites an earlier one; saving the same segment again adds <code>(2)</code> before the suffix.</li>
+    <li>The whole-image entry is not offered: use <b>Save As</b> for the BIN itself.</li>
+    <li><b>Put a segment back...</b> reads a <code>.segment.bin</code> and its sidecar. A fragment without a sidecar is refused, as is one whose length, range or
+        operating system does not match the open BIN. It is applied in memory, can be undone, and <b>Save As</b> then corrects the checksum.</li>
+    <li>Only P01 and P59 are supported for now; other families open and save as whole BINs.</li>
 </ul>
 
 <h3 id="drop">Drag and drop, command line</h3>
