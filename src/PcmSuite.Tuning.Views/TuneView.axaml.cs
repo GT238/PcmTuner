@@ -1077,7 +1077,13 @@ public partial class TuneView : UserControl
             return;
         }
 
-        SegmentSwapViewModel model = new(vm.BinName, vm.BinData);
+        // Creating the client does not connect: nothing goes over the network until the person switches the catalogue on and asks.
+        SegmentSwapViewModel model = new(
+            vm.BinName,
+            vm.BinData,
+            new PcmSuite.Tuning.Core.Catalogue.CatalogueClient(
+                PcmSuite.Tuning.Core.Catalogue.CatalogueClient.CreateHttpClient(), Path.Combine(AppPaths.DataFolder, "catalogue")),
+            vm.CatalogueUrl);
         await this.ShowOverlayAsync(new SegmentSwapView(vm, model));
     }
 

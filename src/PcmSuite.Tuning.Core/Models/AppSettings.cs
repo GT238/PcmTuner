@@ -18,6 +18,15 @@ namespace PcmSuite.Tuning.Core.Models
         /// <summary>Let the Tuner learn how to find tables from the BINs it opens with a working XDF (kept in its own library, see docs/SEEKER.md).</summary>
         public bool LearnFromBins { get; set; } = true;
 
+        /// <summary>
+        /// Allow the Tuner to read the Tuning Files archive over the internet (the segment swap's "From the catalogue"). Off until the person
+        /// switches it on; nothing else in the Tuner contacts the internet, and what is sent is only the address of a public file.
+        /// </summary>
+        public bool UseCatalogue { get; set; } = false;
+
+        /// <summary>The archive's index.json. Only https (or a loopback address) is accepted.</summary>
+        public string CatalogueUrl { get; set; } = "https://gt238.github.io/Tuning-Files/catalog/index.json";
+
         private static string FilePath =>
             Path.Combine(AppPaths.DataFolder, "settings.json");
 

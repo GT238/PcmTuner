@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using PcmHacking;
+using PcmSuite.Tuning.Core.Catalogue;
 using PcmSuite.Tuning.Core.Models;
 using PcmSuite.Tuning.Core.Parsers;
 
@@ -24,10 +25,104 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
     [ObservableProperty] private string _osVerdict = string.Empty;
     [ObservableProperty] private OsMatch _osMatch = OsMatch.Unknown;
 
-    public SegmentSwapViewModel(string targetName, byte[] target)
+    private readonly CatalogueClient? catalogue;
+    private readonly string catalogueUrl;
+    private CatalogueIndex? index;
+
+    [ObservableProperty] private string _catalogueStatus = string.Empty;
+    [ObservableProperty] private bool _hasCandidates;
+
+    /// <param name="catalogue">The reader for the Tuning Files archive, or null when there is none (the swap then only takes a BIN file).</param>
+    public SegmentSwapViewModel(string targetName, byte[] target, CatalogueClient? catalogue = null, string catalogueUrl = "")
     {
         this.TargetName = targetName;
         this.target = target;
+        this.catalogue = catalogue;
+        this.catalogueUrl = catalogueUrl;
+    }
+
+    public bool CanUseCatalogue => this.catalogue != null;
+
+    /// <summary>Catalogue segments that fit the open BIN, same operating system first.</summary>
+    public ObservableCollection<CatalogueRow> Candidates { get; } = new();
+
+    /// <summary>
+    /// Ask the catalogue which of its segments fit the open BIN. Contacts the internet; the caller must only call this after the person has
+    /// switched the catalogue on.
+    /// </summary>
+    public async Task LoadCatalogueAsync()
+    {
+        if (this.catalogue == null)
+        {
+            return;
+        }
+
+        this.CatalogueStatus = "Asking the catalogue...";
+        this.Candidates.Clear();
+        this.HasCandidates = false;
+        CatalogueLoad load = await this.catalogue.LoadIndexAsync(this.catalogueUrl);
+        if (load.Index == null)
+        {
+            this.CatalogueStatus = "Could not reach the catalogue: " + load.Problem;
+            return;
+        }
+
+        this.index = load.Index;
+        IReadOnlyList<CatalogueCandidate> found = CatalogueMatcher.Find(load.Index, this.target);
+        foreach (CatalogueCandidate c in found)
+        {
+            this.Candidates.Add(new CatalogueRow(c));
+        }
+
+        this.HasCandidates = this.Candidates.Count > 0;
+        int sameOs = found.Count(c => c.SameOs);
+        string source = load.FromCache ? $"Offline: using the copy from the last visit ({load.Problem})." : "From the catalogue.";
+        this.CatalogueStatus = found.Count == 0
+            ? $"{source} No catalogue segment fits this BIN yet."
+            : $"{source} {found.Count} segment(s) fit this BIN, {sameOs} from the same operating system.";
+    }
+
+    /// <summary>
+    /// Use a catalogue segment: get the archive BIN it was read from (checked against the catalogue's sha256), load that as the donor, and
+    /// tick the segment. Everything after that is the ordinary swap, with its operating-system check.
+    /// </summary>
+    public async Task UseCandidateAsync(CatalogueRow row)
+    {
+        if (this.catalogue == null || this.index == null)
+        {
+            return;
+        }
+
+        CatalogueCandidate c = row.Candidate;
+        string? os = OsIdDetector.HeaderOsId(this.target);
+        SeenIn? from = c.Segment.SeenIn.Where(x => this.index.Files.ContainsKey(x.Path)).OrderByDescending(x => x.OsId == os).FirstOrDefault();
+        if (from == null)
+        {
+            this.Status = "The catalogue lists this segment but not the file it came from.";
+            return;
+        }
+
+        try
+        {
+            this.Status = "Downloading " + this.index.Files[from.Path].Name + "...";
+            byte[] data = await this.catalogue.GetBinAsync(this.index.Files[from.Path], new Uri(this.catalogueUrl));
+            this.LoadDonorBytes(data, "Catalogue: " + this.index.Files[from.Path].Name);
+            foreach (SegmentInfo s in this.Segments)
+            {
+                s.IsSelected = s.Index == c.TableIndex && s.CanSwap && s.IsDifferent;
+            }
+
+            if (this.donor != null && !this.Segments.Any(s => s.IsSelected))
+            {
+                this.Status = c.IdenticalToOpen
+                    ? "The open BIN already holds exactly this segment."
+                    : "This segment could not be ticked in the downloaded BIN.";
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidDataException or IOException or TaskCanceledException)
+        {
+            this.Status = "Could not get the segment: " + ex.Message;
+        }
     }
 
     public string TargetName { get; }
@@ -50,6 +145,19 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
         try
         {
             byte[] data = await Task.Run(() => File.ReadAllBytes(path));
+            this.LoadDonorBytes(data, Path.GetFileName(path));
+        }
+        catch (Exception ex)
+        {
+            this.Status = "Could not read the donor: " + ex.Message;
+        }
+    }
+
+    /// <summary>Make these bytes the donor, whether they came from a file or from the catalogue. The same checks run either way.</summary>
+    public void LoadDonorBytes(byte[] data, string name)
+    {
+        try
+        {
             this.donor = null;
             this.Segments.Clear();
             this.HasSegments = false;
@@ -81,7 +189,7 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
             }
 
             this.donor = data;
-            this.DonorName = Path.GetFileName(path);
+            this.DonorName = name;
             this.targetOs = SegmentSwapGuard.OperatingSystemId(this.target);
             this.donorOs = SegmentSwapGuard.OperatingSystemId(data);
             this.OsMatch = SegmentSwapGuard.Compare(this.targetOs, this.donorOs);
@@ -180,4 +288,49 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
                        "They are copied into the open BIN as an edit; use Save As to write a file with corrected checksums.";
     }
 
+}
+
+/// <summary>One line of the catalogue list: a segment that fits the open BIN.</summary>
+public sealed class CatalogueRow
+{
+    private static readonly string[] Names =
+    {
+        "OS", "Engine Calibration", "Engine Diagnostics", "Transmission Calibration", "Transmission Diagnostics", "Fuel System", "System",
+        "Speedometer",
+    };
+
+    public CatalogueRow(CatalogueCandidate candidate) => this.Candidate = candidate;
+
+    public CatalogueCandidate Candidate { get; }
+
+    public string Title => $"{Names[Math.Min(this.Candidate.TableIndex, Names.Length - 1)]}  {this.Candidate.Segment.PartNumberDecimal}";
+
+    public string Detail
+    {
+        get
+        {
+            CatalogueSegment s = this.Candidate.Segment;
+            List<string> bits = new();
+            if (!string.IsNullOrEmpty(s.Engine))
+            {
+                bits.Add("engine " + s.Engine);
+            }
+
+            if (!string.IsNullOrEmpty(s.Transmission))
+            {
+                bits.Add("transmission " + s.Transmission);
+            }
+
+            bits.Add(s.GmRecord switch
+            {
+                "match" => "matches GM",
+                "modified" => "differs from GM's release",
+                _ => "no GM record",
+            });
+            bits.Add("seen with OS " + string.Join(", ", s.SeenIn.Select(x => x.OsId ?? "?").Distinct()));
+            return string.Join("  |  ", bits);
+        }
+    }
+
+    public string Badge => this.Candidate.IdenticalToOpen ? "same as open BIN" : this.Candidate.SameOs ? "same OS" : "different OS";
 }
