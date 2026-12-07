@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using PcmSuite.Tuning.Core.Models;
 using PcmSuite.Tuning.Core.Parsers;
+using PcmSuite.Tuning.Core.Seeker;
 using PcmSuite.Tuning.Core.Services;
 
 namespace PcmSuite.Tune;
@@ -1706,9 +1707,7 @@ public partial class TuneViewModel : ObservableObject
             return 0;
         }
 
-        List<TableDefinition> list = this.tablesByName.Values.ToList();
-        bool hadTables = list.Count > 0;
-        int added = 0;
+        List<TableDefinition> placed = new();
         foreach (TableMatch match in found.Result.Placed)
         {
             if (match.Kind == MatchKind.Inferred && !includeInferred)
@@ -1716,18 +1715,43 @@ public partial class TuneViewModel : ObservableObject
                 continue;
             }
 
-            if (this.tablesByName.ContainsKey(match.Source.Name))
+            placed.Add(MigrationResult.Place(match, found.XdfName));
+        }
+
+        int added = this.AddTables(placed, "Found by comparing with " + found.XdfName);
+        if (added == 0)
+        {
+            this.Status = "Nothing was added.";
+            return 0;
+        }
+
+        this.Status = $"Added {added} tables placed by comparing with {found.ReferenceName}. They were not checked by anyone: open a few and see that the numbers look right. " +
+                      "Use Save as my definition to keep them.";
+        return added;
+    }
+
+    /// <summary>
+    /// Adds tables to this session's definition, leaving alone any whose name it already has. When the session had no tables, the BIN stops being
+    /// "BIN only" and the definition is named <paramref name="sourceName"/>. Returns how many were added.
+    /// </summary>
+    private int AddTables(IEnumerable<TableDefinition> tables, string sourceName)
+    {
+        List<TableDefinition> list = this.tablesByName.Values.ToList();
+        bool hadTables = list.Count > 0;
+        int added = 0;
+        foreach (TableDefinition t in tables)
+        {
+            if (this.tablesByName.ContainsKey(t.Name) || list.Any(x => string.Equals(x.Name, t.Name, StringComparison.OrdinalIgnoreCase)))
             {
                 continue;
             }
 
-            list.Add(MigrationResult.Place(match, found.XdfName));
+            list.Add(t);
             added++;
         }
 
         if (added == 0)
         {
-            this.Status = "Nothing was added.";
             return 0;
         }
 
@@ -1741,7 +1765,7 @@ public partial class TuneViewModel : ObservableObject
         {
             this.IsBinOnly = false;
             this.XdfPath = null;
-            this.XdfName = "Found by comparing with " + found.XdfName;
+            this.XdfName = sourceName;
         }
 
         this.allCategories = BuildTree(list, this.loadedPatches);
@@ -1752,8 +1776,132 @@ public partial class TuneViewModel : ObservableObject
             _ = this.RecomputeChangesAsync();
         }
 
-        this.Status = $"Added {added} tables placed by comparing with {found.ReferenceName}. They were not checked by anyone: open a few and see that the numbers look right. " +
-                      "Use Save as my definition to keep them.";
+        return added;
+    }
+
+    /// <summary>Where signature libraries are kept: the ones that ship with the Tuner, and the user's own and shared ones next to the XDF library.</summary>
+    public static IReadOnlyList<string> SignatureFolders => new[]
+    {
+        Path.Combine(AppContext.BaseDirectory, "Data", "Signatures"),
+        Path.Combine(ProjectInfo.DefaultProjectsRoot, "Signatures"),
+    };
+
+    /// <summary>
+    /// Looks for the tables of the open BIN by the code that uses them, with no XDF and no similar BIN needed. Null when the BIN is not open
+    /// or no signature library applies to it. Nothing changes until <see cref="ApplySeek"/>.
+    /// </summary>
+    public async Task<SeekResult?> SeekTablesAsync(CancellationToken cancel = default)
+    {
+        byte[]? bin = this.BinData;
+        if (bin == null)
+        {
+            return null;
+        }
+
+        List<string> problems = new();
+        return await Task.Run(() =>
+        {
+            // The libraries that ship and the ones the Tuner learned from the user's BINs are one body of knowledge: the best-supported signature of each table.
+            List<SignatureLibrary> libraries = SignatureLibrary.LoadFolders(SignatureFolders, problems).Where(l => l.AppliesTo(bin)).ToList();
+            return libraries.Count == 0
+                ? null
+                : SignatureScanner.Scan(bin, SignatureLibrary.Combine(libraries), () => cancel.IsCancellationRequested);
+        }, cancel);
+    }
+
+    /// <summary>
+    /// The Tuner learning on its own: a BIN opened with an XDF that works teaches it the code that uses the XDF's tables, so a later BIN of the same family
+    /// can have its tables found without any XDF. It uses the other BINs of the family in the Reference BINs folder and the projects, kept in the user's
+    /// own library. Quiet when there is nothing to learn, and never in the way: any failure just means nothing was learned.
+    /// </summary>
+    private async Task LearnFromLoadedBinAsync(byte[] bin, IReadOnlyList<TableDefinition> tables, string xdfPath)
+    {
+        try
+        {
+            if (!this.settings.LearnFromBins || tables.Count < SignatureTrainer.MinimumTables ||
+                Environment.GetEnvironmentVariable("PCMSUITE_NO_LEARN") == "1")
+            {
+                return;
+            }
+
+            string? ownPath = this.BinPath;
+            TrainResult result = await Task.Run(() =>
+            {
+                string? osId = DefinitionStore.IdFromSource(bin, xdfPath) ?? OsIdDetector.PrimaryId(bin);
+                if (osId == null)
+                {
+                    return new TrainResult(0, 0, 0, "no OS ID");
+                }
+
+                // The OSs the shipped libraries were made from need no learning again.
+                string[] shipped = SignatureLibrary.LoadFolders(new[] { SignatureFolders[0] })
+                    .SelectMany(l => l.Source.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)).ToArray();
+
+                List<(string, byte[])> partners = new();
+                HashSet<string> ids = new() { osId };
+                foreach ((string path, _) in ReferenceFinder.Gather(ProjectInfo.DefaultProjectsRoot, ProjectInfo.XdfLibraryFolder))
+                {
+                    if (partners.Count >= 6)
+                    {
+                        break;
+                    }
+
+                    if (string.Equals(path, ownPath, StringComparison.OrdinalIgnoreCase) || new FileInfo(path).Length != bin.Length)
+                    {
+                        continue;
+                    }
+
+                    byte[] other = File.ReadAllBytes(path);
+                    string? id = OsIdDetector.PrimaryId(other);
+                    if (id != null && ids.Add(id))
+                    {
+                        partners.Add((id, other));
+                    }
+                }
+
+                return SignatureTrainer.Train(SignatureFolders[1], osId, bin, tables, partners, shipped);
+            });
+
+            if (result.Changed && this.Status.StartsWith("Loaded", StringComparison.Ordinal))
+            {
+                this.Status += $" Learned {result.Added + result.Improved} table signatures from this BIN for finding tables in other BINs.";
+            }
+        }
+        catch (Exception)
+        {
+            // Learning is a bonus: whatever went wrong, the BIN opened.
+        }
+    }
+
+    /// <summary>The share of a library's signatures that must place a table before the BIN is taken to be of its family.</summary>
+    public const double SeekMinimumCoverage = 0.2;
+
+    /// <summary>Adds the tables a seek placed to this session's definition (the BIN is not changed). Returns how many were added.</summary>
+    public int ApplySeek(SeekResult result)
+    {
+        if (this.BinData == null)
+        {
+            return 0;
+        }
+
+        if (result.Coverage < SeekMinimumCoverage)
+        {
+            this.Status = $"This BIN does not look like a {result.Library.Platform} BIN: only {result.Hits.Count} of {result.Library.Signatures.Count} known tables were found, " +
+                          "so none were added. Use Find tables from a similar BIN instead.";
+            return 0;
+        }
+
+        int added = this.AddTables(result.Hits.Select(h => h.Table), "Found from the code of this BIN (" + result.Library.Platform + ")");
+        if (added == 0)
+        {
+            this.Status = "Nothing was added.";
+            return 0;
+        }
+
+        int missing = result.Library.Signatures.Count - result.Hits.Count;
+        this.Status = $"Found {added} tables from the code of this BIN ({result.Coverage:P0} of the {result.Library.Signatures.Count} {result.Library.Platform} tables are known" +
+                      (missing > 0 ? $"; {missing} could not be placed in this OS" : string.Empty) + "). " +
+                      "They were not checked by anyone: open a few and see that the numbers look right. Use Save as my definition to keep them as an XDF.";
         return added;
     }
 
@@ -2020,6 +2168,7 @@ public partial class TuneViewModel : ObservableObject
             // No project or BIN name here: the BIN and XDF are shown at the top of the screen, the project in the
             // host's status bar, and the status line is the one place that should not repeat them.
             this.Status = $"Loaded {tables.Count} tables and {patches.Count} patches.";
+            _ = this.LearnFromLoadedBinAsync((byte[])data.Clone(), tables, xdf);
             return true;
         }
         catch (Exception ex)

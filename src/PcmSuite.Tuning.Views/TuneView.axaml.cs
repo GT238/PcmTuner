@@ -943,6 +943,39 @@ public partial class TuneView : UserControl
             () => this.PickFileAsync("Select the XDF for that BIN", "XDF files", "*.xdf", "*.XDF")));
     }
 
+    private async void OnSeekTables(object? sender, RoutedEventArgs e)
+    {
+        TuneViewModel? vm = this.ViewModel;
+        if (vm == null)
+        {
+            return;
+        }
+
+        if (vm.BinData == null)
+        {
+            vm.Status = "Open a BIN first, then its tables can be looked for.";
+            return;
+        }
+
+        vm.Status = "Looking for the tables in the code of this BIN...";
+        try
+        {
+            PcmSuite.Tuning.Core.Seeker.SeekResult? result = await vm.SeekTablesAsync();
+            if (result == null)
+            {
+                vm.Status = "No signature library applies to a BIN of this size, so its tables cannot be found from its code. " +
+                            "Use Find tables from a similar BIN instead.";
+                return;
+            }
+
+            vm.ApplySeek(result);
+        }
+        catch (Exception ex)
+        {
+            vm.Status = "The tables could not be looked for: " + ex.Message;
+        }
+    }
+
     private async void OnNewTable(object? sender, RoutedEventArgs e)
     {
         TuneViewModel? vm = this.ViewModel;

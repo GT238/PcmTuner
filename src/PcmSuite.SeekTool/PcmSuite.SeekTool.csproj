@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- seektool: builds and tests the signature libraries the Tuner uses to find a BIN's tables without a definition (see docs/SEEKER.md).
+       learn: signatures from BINs that have a definition. scan: tables of a BIN from a library. score: how well a library finds a known definition's tables. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PcmSuite.SeekTool</RootNamespace>
+    <AssemblyName>seektool</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PcmSuite.Tuning.Core\PcmSuite.Tuning.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -12,6 +12,8 @@ The PCM Tuner builds on the work of others. The page the app's **Credits** scree
   convention. No Universal Patcher source code is included. The GM CVN list the Tuner compares segments
   with, `src/PcmSuite.Tuning.Views/Data/gm-cvn-reference.csv`, is a copy of Universal Patcher's
   `XML/Reference-CVN.xml` (GPLv3), converted to CSV; its README there says what was changed. The P01/P59
-  segment layout and CVN method follow what Universal Patcher describes for those PCMs.
+  segment layout and CVN method follow what Universal Patcher describes for those PCMs. Finding a table from the code that loads its address
+  is the idea behind Universal Patcher's table search (TableSeek); the Tuner's seeker (`src/PcmSuite.Tuning.Core/Seeker`, `docs/SEEKER.md`) is written
+  from scratch with its own signature format, and none of Universal Patcher's source or signature files is used.
 - **TunerPro** (https://www.tunerpro.net/): the XDF definition format that the Tuner reads.
 - **Avalonia**, **FluentAvalonia**, **CommunityToolkit.Mvvm**, **DynamicExpresso**: UI and support libraries.

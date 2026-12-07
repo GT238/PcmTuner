@@ -24,5 +24,7 @@
     <!-- GM's CVN per segment part number (GPLv3 data from Universal Patcher), and its README with the licence and change notice. -->
     <Content Include="Data\gm-cvn-reference.csv" Link="Data\gm-cvn-reference.csv" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Data\gm-cvn-reference.README.md" Link="Data\gm-cvn-reference.README.md" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Signature libraries: the code each known table is found by (see docs/SEEKER.md). Folders of the same name next to the XDF library are read too. -->
+    <Content Include="Data\Signatures\*" Link="Data\Signatures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
