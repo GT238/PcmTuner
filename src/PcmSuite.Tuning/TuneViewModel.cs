@@ -1045,6 +1045,19 @@ public partial class TuneViewModel : ObservableObject
 
     private readonly AppSettings settings = AppSettings.Load();
 
+    /// <summary>Whether the person has allowed the Tuner to read the Tuning Files archive over the internet. Saved when changed.</summary>
+    public bool CatalogueEnabled
+    {
+        get => this.settings.UseCatalogue;
+        set
+        {
+            this.settings.UseCatalogue = value;
+            this.settings.Save();
+        }
+    }
+
+    public string CatalogueUrl => this.settings.CatalogueUrl;
+
     public ObservableCollection<string> RecentBins { get; } = new();
 
     /// <summary>Folder the file pickers should start in: where the last BIN came from.</summary>

@@ -325,6 +325,13 @@
     <li>Before anything is copied, the Tuner compares the <b>operating system</b> of the two BINs (its part number, not the calibration's). Same OS is shown in green.
         If they <b>differ</b> (red), or one cannot be identified (amber), copying asks for an explicit confirmation: a calibration written for one operating system can stop
         the PCM from starting in another. The system segment, which holds the VIN and security data, always asks too.</li>
+    <li><b>From the catalogue...</b> (in the swap page) lists the segments of the <a href="https://gt238.github.io/Tuning-Files/catalog/">Tuning Files archive</a> that fit the
+        open BIN: the same kind of segment, at the same place and size, in an image of the same size. Those seen with the same operating system come first;
+        stock segments only. <b>Use</b> downloads the archive BIN the segment came from, checks it against the archive's checksum, loads it as the donor and ticks the segment,
+        and then it is the ordinary swap with all the checks above.
+        <br/>This is the only part of the Tuner that uses the internet, and it is <b>off until you agree</b> (the first click asks). Only the addresses of public files are
+        requested: nothing about your BIN or you is sent. The list is kept for the next time you are offline. To switch it off again, set <code>UseCatalogue</code> to
+        <code>false</code> in <code>settings.json</code>.</li>
 </ul>
 
 <h3 id="segment-files">Segment files: save and put back</h3>

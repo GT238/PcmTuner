@@ -48,6 +48,37 @@ public partial class SegmentSwapView : OverlayPage
         }
     }
 
+    private async void OnFromCatalogue(object? sender, RoutedEventArgs e)
+    {
+        // The Tuner never contacts the internet on its own. The first time, the person is told exactly what this does and has to agree.
+        if (!this.tune.CatalogueEnabled)
+        {
+            if (this.Confirm == null ||
+                !await this.Confirm(
+                    "Connect to the catalogue?",
+                    "The catalogue is the Tuning Files archive on GitHub Pages. To list the segments that fit this BIN the Tuner will download " +
+                    "its public index, and the archive BIN a segment comes from when you pick one. Nothing about your BIN, your files or you is sent: " +
+                    "only the addresses of those public files are requested. Each download is checked against the archive's checksum. " +
+                    "This is the only thing in the Tuner that uses the internet, and you can turn it off again in settings.json (UseCatalogue).",
+                    "Connect"))
+            {
+                return;
+            }
+
+            this.tune.CatalogueEnabled = true;
+        }
+
+        await this.model.LoadCatalogueAsync();
+    }
+
+    private async void OnUseCandidate(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is CatalogueRow row)
+        {
+            await this.model.UseCandidateAsync(row);
+        }
+    }
+
     private void OnSelectDifferent(object? sender, RoutedEventArgs e) => this.model.SelectDifferent();
 
     private void OnSelectNone(object? sender, RoutedEventArgs e) => this.model.SelectNone();
