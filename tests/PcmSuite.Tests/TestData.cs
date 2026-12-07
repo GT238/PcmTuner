@@ -5,6 +5,10 @@ namespace PcmSuite.Tests;
 /// <summary>Where the real BIN and XDF files live, and a way to skip tests when they are not there.</summary>
 internal static class TestData
 {
+    /// <summary>Opening a BIN in a test must not teach the Tuner anything in the developer's own Documents folder (the trainer's tests call it directly).</summary>
+    [System.Runtime.CompilerServices.ModuleInitializer]
+    internal static void NoLearning() => Environment.SetEnvironmentVariable("PCMSUITE_NO_LEARN", "1");
+
     /// <summary>The repository root: the folder above "tests" that holds PcmTuner.sln.</summary>
     public static string Root { get; } = FindRoot();
 

@@ -15,6 +15,9 @@ namespace PcmSuite.Tuning.Core.Models
         /// <summary>The project folder that was open when the app last closed (opened again at the next start).</summary>
         public string LastProject { get; set; } = "";
 
+        /// <summary>Let the Tuner learn how to find tables from the BINs it opens with a working XDF (kept in its own library, see docs/SEEKER.md).</summary>
+        public bool LearnFromBins { get; set; } = true;
+
         private static string FilePath =>
             Path.Combine(AppPaths.DataFolder, "settings.json");
 
