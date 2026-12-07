@@ -130,6 +130,12 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
             this.Status = "Downloading " + this.index.Files[from.Path].Name + "...";
             byte[] data = await this.catalogue.GetBinAsync(this.index.Files[from.Path], new Uri(this.catalogueUrl));
             this.LoadDonorBytes(data, "Catalogue: " + this.index.Files[from.Path].Name);
+            if (this.donor != null)
+            {
+                // The donor's own segment list needs the room; pressing From the catalogue... again brings the list back.
+                this.HasCandidates = false;
+            }
+
             foreach (SegmentInfo s in this.Segments)
             {
                 s.IsSelected = s.Index == c.TableIndex && s.CanSwap && s.IsDifferent;

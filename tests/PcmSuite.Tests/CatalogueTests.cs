@@ -354,6 +354,7 @@ public class CatalogueTests : IDisposable
         Assert.NotNull(model.Donor);
         Assert.StartsWith("Catalogue: ", model.DonorName);
         Assert.Equal(new[] { 3 }, model.Selected.Select(s => s.Index).ToArray());
+        Assert.False(model.HasCandidates);   // the list gives way to the donor's segments
     }
 
     [Fact]

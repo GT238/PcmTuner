@@ -32,7 +32,7 @@
             <TextBlock Text="{Binding CatalogueStatus}" TextWrapping="Wrap" Opacity="0.8"/>
             <TextBlock Text="{Binding CurrentLine}" TextWrapping="Wrap" Opacity="0.8" FontSize="12"
                        IsVisible="{Binding CurrentLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-            <ScrollViewer MaxHeight="320" IsVisible="{Binding HasCandidates}">
+            <ScrollViewer MaxHeight="560" IsVisible="{Binding HasCandidates}">
                 <ItemsControl ItemsSource="{Binding Candidates}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="vm:CatalogueRow">
