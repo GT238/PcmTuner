@@ -32,6 +32,9 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
     [ObservableProperty] private string _catalogueStatus = string.Empty;
     [ObservableProperty] private bool _hasCandidates;
 
+    /// <summary>What the open BIN's engine and transmission calibrations are, when the catalogue recognises them. Labels are free text, so this is shown, not compared.</summary>
+    [ObservableProperty] private string _currentLine = string.Empty;
+
     /// <param name="catalogue">The reader for the Tuning Files archive, or null when there is none (the swap then only takes a BIN file).</param>
     public SegmentSwapViewModel(string targetName, byte[] target, CatalogueClient? catalogue = null, string catalogueUrl = "")
     {
@@ -68,6 +71,7 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
         }
 
         this.index = load.Index;
+        this.CurrentLine = DescribeCurrent(CatalogueMatcher.Identify(load.Index, this.target));
         IReadOnlyList<CatalogueCandidate> found = CatalogueMatcher.Find(load.Index, this.target);
         foreach (CatalogueCandidate c in found)
         {
@@ -80,6 +84,23 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
         this.CatalogueStatus = found.Count == 0
             ? $"{source} No catalogue segment fits this BIN yet."
             : $"{source} {found.Count} segment(s) fit this BIN, {sameOs} from the same operating system.";
+    }
+
+    /// <summary>"Your BIN: engine calibration 12587918 (5.7L V8), transmission calibration ... (6-speed manual)" from what the catalogue recognises.</summary>
+    public static string DescribeCurrent(IReadOnlyDictionary<int, CatalogueSegment> known)
+    {
+        static string One(IReadOnlyDictionary<int, CatalogueSegment> k, int index, string what, Func<CatalogueSegment, string?> label)
+        {
+            if (!k.TryGetValue(index, out CatalogueSegment? s))
+            {
+                return $"{what}: not in the catalogue";
+            }
+
+            string? text = label(s);
+            return $"{what} {s.PartNumberDecimal}" + (string.IsNullOrEmpty(text) ? " (no engine or transmission stated)" : $" ({text})");
+        }
+
+        return "Your BIN: " + One(known, 1, "engine calibration", s => s.Engine) + "; " + One(known, 3, "transmission calibration", s => s.Transmission) + ".";
     }
 
     /// <summary>

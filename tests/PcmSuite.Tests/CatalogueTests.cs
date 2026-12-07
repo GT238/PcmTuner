@@ -193,6 +193,20 @@ public class CatalogueTests : IDisposable
     }
 
     [Fact]
+    public void What_the_open_BIN_carries_is_recognised_by_its_bytes_and_unknown_parts_are_left_out()
+    {
+        byte[] open = Image(12587603, 1);
+        byte[] other = Image(12587603, 2);
+        object engine = Segment(open, 1, "EngineCal", "12587603", "GM/a/open.bin");   // the open BIN's own engine calibration is known
+        CatalogueIndex index = CatalogueIndex.Parse(Index(new[] { engine, Segment(other, 3, "TransCal", "12587603", "GM/a/o.bin") }, ("GM/a/open.bin", open), ("GM/a/o.bin", other)));
+
+        IReadOnlyDictionary<int, CatalogueSegment> known = CatalogueMatcher.Identify(index, open);
+
+        Assert.Equal(new[] { 1 }, known.Keys.ToArray());
+        Assert.Equal("Your BIN: engine calibration 12587918 (5.7L V8); transmission calibration: not in the catalogue.", SegmentSwapViewModel.DescribeCurrent(known));
+    }
+
+    [Fact]
     public void A_BIN_that_is_not_a_P01_P59_gets_no_candidates()
     {
         byte[] donor = Image(12587603, 2);
@@ -301,6 +315,7 @@ public class CatalogueTests : IDisposable
 
         await model.LoadCatalogueAsync();
         Assert.Single(model.Candidates);
+        Assert.Contains("Your BIN:", model.CurrentLine);
         Assert.Contains("1 from the same operating system", model.CatalogueStatus);
 
         await model.UseCandidateAsync(model.Candidates[0]);
