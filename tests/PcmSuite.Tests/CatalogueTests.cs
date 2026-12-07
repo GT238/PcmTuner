@@ -257,6 +257,37 @@ public class CatalogueTests : IDisposable
     }
 
     [Fact]
+    public async Task A_dropped_connection_is_tried_once_more()
+    {
+        byte[] donor = Image(12587603, 2);
+        string json = Index(new[] { Segment(donor, 1, "EngineCal", "12587603", "GM/a/d.bin") }, ("GM/a/d.bin", donor));
+        int calls = 0;
+        FakeHttp http = new(_ => ++calls == 1 ? throw new HttpRequestException("The SSL connection could not be established") : Ok(json));
+
+        CatalogueLoad load = await new CatalogueClient(new HttpClient(http), this.folder) { RetryDelay = TimeSpan.Zero }.LoadIndexAsync(IndexUrl);
+
+        Assert.NotNull(load.Index);
+        Assert.False(load.FromCache);
+        Assert.Equal(2, http.Requests.Count);
+    }
+
+    [Fact]
+    public async Task A_server_error_is_not_retried_and_the_reason_is_given_with_the_saved_copy()
+    {
+        byte[] donor = Image(12587603, 2);
+        string json = Index(new[] { Segment(donor, 1, "EngineCal", "12587603", "GM/a/d.bin") }, ("GM/a/d.bin", donor));
+        await new CatalogueClient(new HttpClient(new FakeHttp(_ => Ok(json))), this.folder).LoadIndexAsync(IndexUrl);
+
+        FakeHttp down = new(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+        CatalogueLoad load = await new CatalogueClient(new HttpClient(down), this.folder) { RetryDelay = TimeSpan.Zero }.LoadIndexAsync(IndexUrl);
+
+        Assert.Single(down.Requests);
+        Assert.True(load.FromCache);
+        Assert.NotNull(load.CachedAt);
+        Assert.Contains("503", load.Problem);
+    }
+
+    [Fact]
     public async Task A_garbled_index_is_not_cached_over_a_good_one()
     {
         byte[] donor = Image(12587603, 2);
@@ -329,7 +360,7 @@ public class CatalogueTests : IDisposable
     public async Task An_unreachable_catalogue_says_so_and_leaves_the_swap_usable()
     {
         FakeHttp http = new(_ => throw new HttpRequestException("no network"));
-        SegmentSwapViewModel model = new("open.bin", Image(12587603, 1), new CatalogueClient(new HttpClient(http), this.folder), IndexUrl);
+        SegmentSwapViewModel model = new("open.bin", Image(12587603, 1), new CatalogueClient(new HttpClient(http), this.folder) { RetryDelay = TimeSpan.Zero }, IndexUrl);
 
         await model.LoadCatalogueAsync();
 

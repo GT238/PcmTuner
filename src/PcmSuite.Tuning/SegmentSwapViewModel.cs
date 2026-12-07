@@ -80,7 +80,9 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
 
         this.HasCandidates = this.Candidates.Count > 0;
         int sameOs = found.Count(c => c.SameOs);
-        string source = load.FromCache ? $"Offline: using the copy from the last visit ({load.Problem})." : "From the catalogue.";
+        string source = load.FromCache
+            ? $"Could not reach the catalogue just now ({load.Problem}). Showing the copy saved {load.CachedAt:yyyy-MM-dd HH:mm}; press From the catalogue... to try again."
+            : "From the catalogue.";
         this.CatalogueStatus = found.Count == 0
             ? $"{source} No catalogue segment fits this BIN yet."
             : $"{source} {found.Count} segment(s) fit this BIN, {sameOs} from the same operating system.";
