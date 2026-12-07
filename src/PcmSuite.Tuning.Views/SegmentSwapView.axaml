@@ -30,7 +30,7 @@
 
         <StackPanel Grid.Row="2" Spacing="4" Margin="0,0,0,8" IsVisible="{Binding CatalogueStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <TextBlock Text="{Binding CatalogueStatus}" TextWrapping="Wrap" Opacity="0.8"/>
-            <ScrollViewer MaxHeight="190" IsVisible="{Binding HasCandidates}">
+            <ScrollViewer MaxHeight="320" IsVisible="{Binding HasCandidates}">
                 <ItemsControl ItemsSource="{Binding Candidates}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="vm:CatalogueRow">
