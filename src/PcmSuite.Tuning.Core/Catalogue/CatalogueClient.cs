@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace PcmSuite.Tuning.Core.Catalogue;
 
 /// <summary>The result of asking for the catalogue's index: the index (from the network or, failing that, the last good copy) or why not.</summary>
-public sealed record CatalogueLoad(CatalogueIndex? Index, bool FromCache, string? Problem);
+public sealed record CatalogueLoad(CatalogueIndex? Index, bool FromCache, string? Problem, DateTime? CachedAt = null);
 
 /// <summary>
 /// Reads the Tuning Files archive: its index.json and the BINs its segments come from. This is the only thing in the Tuner that
@@ -61,7 +61,9 @@ public sealed class CatalogueClient
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or InvalidDataException or IOException)
         {
-            problem = ex is TaskCanceledException ? "The catalogue did not answer in time." : ex.Message;
+            problem = ex is TaskCanceledException
+                ? "The catalogue did not answer in time"
+                : ex.Message.TrimEnd('.', ' ') + (ex.InnerException != null ? " (" + ex.InnerException.Message.TrimEnd('.', ' ') + ")" : string.Empty);
         }
 
         // Offline, or the site is down: the last copy that was read in full is better than nothing.
@@ -69,7 +71,8 @@ public sealed class CatalogueClient
         {
             if (File.Exists(this.IndexCache))
             {
-                return new CatalogueLoad(CatalogueIndex.Parse(File.ReadAllText(this.IndexCache, Encoding.UTF8)), true, problem);
+                return new CatalogueLoad(
+                    CatalogueIndex.Parse(File.ReadAllText(this.IndexCache, Encoding.UTF8)), true, problem, File.GetLastWriteTime(this.IndexCache));
             }
         }
         catch (Exception ex) when (ex is JsonException or IOException)
@@ -108,7 +111,27 @@ public sealed class CatalogueClient
         return data;
     }
 
+    /// <summary>
+    /// One more try when the connection itself fails (a dropped or refused connection, a failed TLS handshake: the kind of hiccup that is gone a
+    /// second later). An answer from the server, even an error, is final.
+    /// </summary>
     private async Task<byte[]> GetBytesAsync(Uri uri, CancellationToken cancel)
+    {
+        try
+        {
+            return await this.GetBytesOnceAsync(uri, cancel).ConfigureAwait(false);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == null)
+        {
+            await Task.Delay(this.RetryDelay, cancel).ConfigureAwait(false);
+            return await this.GetBytesOnceAsync(uri, cancel).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>The pause before the second try; short in a test.</summary>
+    public TimeSpan RetryDelay { get; init; } = TimeSpan.FromMilliseconds(800);
+
+    private async Task<byte[]> GetBytesOnceAsync(Uri uri, CancellationToken cancel)
     {
         using HttpResponseMessage response = await this.http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancel).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();

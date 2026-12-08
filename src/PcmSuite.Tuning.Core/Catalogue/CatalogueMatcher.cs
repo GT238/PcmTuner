@@ -67,4 +67,41 @@ public static class CatalogueMatcher
             .ThenBy(c => c.Segment.PartNumberDecimal, StringComparer.Ordinal)
             .ToList();
     }
+
+    /// <summary>
+    /// What the open BIN already carries, as far as the catalogue knows: for each table position whose bytes are exactly a catalogue segment,
+    /// that segment (with its engine or transmission). A segment the catalogue has never seen is simply absent.
+    /// </summary>
+    public static IReadOnlyDictionary<int, CatalogueSegment> Identify(CatalogueIndex index, byte[] open)
+    {
+        Dictionary<int, CatalogueSegment> known = new();
+        if (GmCvn.ReadP01P59Segments(open) == null)
+        {
+            return known;
+        }
+
+        Dictionary<string, CatalogueSegment> byId = new(StringComparer.Ordinal);
+        foreach (CatalogueSegment s in index.Segments.Where(x => x.ImageSize == open.Length))
+        {
+            byId.TryAdd(s.Id, s);
+        }
+
+        foreach (SegmentInfo info in ChecksumCalculator.ReadSegments(open, requireP01Signature: false).Where(t => t.Index > 0 && t.Index < Kinds.Length))
+        {
+            long start = info.ChecksumAddress;
+            long end = info.EndAddress;
+            if (end <= start || end >= open.Length)
+            {
+                continue;
+            }
+
+            string id = Convert.ToHexString(SHA256.HashData(open.AsSpan((int)start, (int)(end - start + 1)))).ToLowerInvariant();
+            if (byId.TryGetValue(id, out CatalogueSegment? seg))
+            {
+                known[info.Index] = seg;
+            }
+        }
+
+        return known;
+    }
 }

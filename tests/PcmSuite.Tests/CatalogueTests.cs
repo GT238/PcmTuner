@@ -193,6 +193,20 @@ public class CatalogueTests : IDisposable
     }
 
     [Fact]
+    public void What_the_open_BIN_carries_is_recognised_by_its_bytes_and_unknown_parts_are_left_out()
+    {
+        byte[] open = Image(12587603, 1);
+        byte[] other = Image(12587603, 2);
+        object engine = Segment(open, 1, "EngineCal", "12587603", "GM/a/open.bin");   // the open BIN's own engine calibration is known
+        CatalogueIndex index = CatalogueIndex.Parse(Index(new[] { engine, Segment(other, 3, "TransCal", "12587603", "GM/a/o.bin") }, ("GM/a/open.bin", open), ("GM/a/o.bin", other)));
+
+        IReadOnlyDictionary<int, CatalogueSegment> known = CatalogueMatcher.Identify(index, open);
+
+        Assert.Equal(new[] { 1 }, known.Keys.ToArray());
+        Assert.Equal("Your BIN: engine calibration 12587918 (5.7L V8); transmission calibration: not in the catalogue.", SegmentSwapViewModel.DescribeCurrent(known));
+    }
+
+    [Fact]
     public void A_BIN_that_is_not_a_P01_P59_gets_no_candidates()
     {
         byte[] donor = Image(12587603, 2);
@@ -240,6 +254,37 @@ public class CatalogueTests : IDisposable
         Assert.NotNull(second.Index);
         Assert.True(second.FromCache);
         Assert.Single(second.Index!.Segments);
+    }
+
+    [Fact]
+    public async Task A_dropped_connection_is_tried_once_more()
+    {
+        byte[] donor = Image(12587603, 2);
+        string json = Index(new[] { Segment(donor, 1, "EngineCal", "12587603", "GM/a/d.bin") }, ("GM/a/d.bin", donor));
+        int calls = 0;
+        FakeHttp http = new(_ => ++calls == 1 ? throw new HttpRequestException("The SSL connection could not be established") : Ok(json));
+
+        CatalogueLoad load = await new CatalogueClient(new HttpClient(http), this.folder) { RetryDelay = TimeSpan.Zero }.LoadIndexAsync(IndexUrl);
+
+        Assert.NotNull(load.Index);
+        Assert.False(load.FromCache);
+        Assert.Equal(2, http.Requests.Count);
+    }
+
+    [Fact]
+    public async Task A_server_error_is_not_retried_and_the_reason_is_given_with_the_saved_copy()
+    {
+        byte[] donor = Image(12587603, 2);
+        string json = Index(new[] { Segment(donor, 1, "EngineCal", "12587603", "GM/a/d.bin") }, ("GM/a/d.bin", donor));
+        await new CatalogueClient(new HttpClient(new FakeHttp(_ => Ok(json))), this.folder).LoadIndexAsync(IndexUrl);
+
+        FakeHttp down = new(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+        CatalogueLoad load = await new CatalogueClient(new HttpClient(down), this.folder) { RetryDelay = TimeSpan.Zero }.LoadIndexAsync(IndexUrl);
+
+        Assert.Single(down.Requests);
+        Assert.True(load.FromCache);
+        Assert.NotNull(load.CachedAt);
+        Assert.Contains("503", load.Problem);
     }
 
     [Fact]
@@ -301,6 +346,7 @@ public class CatalogueTests : IDisposable
 
         await model.LoadCatalogueAsync();
         Assert.Single(model.Candidates);
+        Assert.Contains("Your BIN:", model.CurrentLine);
         Assert.Contains("1 from the same operating system", model.CatalogueStatus);
 
         await model.UseCandidateAsync(model.Candidates[0]);
@@ -308,13 +354,14 @@ public class CatalogueTests : IDisposable
         Assert.NotNull(model.Donor);
         Assert.StartsWith("Catalogue: ", model.DonorName);
         Assert.Equal(new[] { 3 }, model.Selected.Select(s => s.Index).ToArray());
+        Assert.False(model.HasCandidates);   // the list gives way to the donor's segments
     }
 
     [Fact]
     public async Task An_unreachable_catalogue_says_so_and_leaves_the_swap_usable()
     {
         FakeHttp http = new(_ => throw new HttpRequestException("no network"));
-        SegmentSwapViewModel model = new("open.bin", Image(12587603, 1), new CatalogueClient(new HttpClient(http), this.folder), IndexUrl);
+        SegmentSwapViewModel model = new("open.bin", Image(12587603, 1), new CatalogueClient(new HttpClient(http), this.folder) { RetryDelay = TimeSpan.Zero }, IndexUrl);
 
         await model.LoadCatalogueAsync();
 
