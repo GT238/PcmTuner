@@ -71,7 +71,7 @@ public class CatalogueTests : IDisposable
         return Sha(image.AsSpan(start, end - start + 1).ToArray());
     }
 
-    private static object Segment(byte[] image, int tableIndex, string kind, string osId, string path, bool modified = false, bool needs = false, long? imageSize = null)
+    private static object Segment(byte[] image, int tableIndex, string kind, string osId, string path, bool modified = false, bool needs = false, long? imageSize = null, string engine = "5.7L V8")
     {
         int start = (int)Read32(image, 0x50C + 8 * tableIndex);
         int end = (int)Read32(image, 0x50C + 8 * tableIndex + 4);
@@ -86,7 +86,7 @@ public class CatalogueTests : IDisposable
             ranges = new[] { new[] { start, end } },
             length = end - start + 1,
             image_size = imageSize ?? image.Length,
-            engine = "5.7L V8",
+            engine,
             modified,
             needs_metadata = needs,
             checksum_ok = true,
@@ -204,6 +204,62 @@ public class CatalogueTests : IDisposable
 
         Assert.Equal(new[] { 1 }, known.Keys.ToArray());
         Assert.Equal("Your BIN: engine calibration 12587918 (5.7L V8); transmission calibration: not in the catalogue.", SegmentSwapViewModel.DescribeCurrent(known));
+    }
+
+    [Fact]
+    public async Task Segments_that_state_the_same_engine_as_the_open_BIN_come_first_and_nothing_is_hidden()
+    {
+        byte[] open = Image(12587603, 1);
+        byte[] a = Image(12587603, 2);
+        byte[] b = Image(12587603, 3);
+        byte[] c = Image(12587603, 4);
+        string json = Index(
+            new[]
+            {
+                Segment(open, 1, "EngineCal", "12587603", "GM/a/open.bin", engine: "LQ4 6.0L"),   // what the open BIN carries
+                Segment(a, 1, "EngineCal", "12587603", "GM/a/a.bin", engine: "LM7 5.3L"),          // another engine, listed first by part number
+                Segment(b, 1, "EngineCal", "12587603", "GM/a/b.bin", engine: "6.0L V8"),           // the same engine, worded differently
+                Segment(c, 1, "EngineCal", "12587603", "GM/a/c.bin", engine: "5.7L V8 (LS1/LS6)"),
+            },
+            ("GM/a/open.bin", open), ("GM/a/a.bin", a), ("GM/a/b.bin", b), ("GM/a/c.bin", c));
+        SegmentSwapViewModel model = new("open.bin", open, new CatalogueClient(new HttpClient(new FakeHttp(_ => Ok(json))), this.folder), IndexUrl);
+
+        await model.LoadCatalogueAsync();
+
+        Assert.Equal(4, model.Candidates.Count);                      // nothing hidden
+        CatalogueRow first = model.Candidates[0];
+        Assert.True(first.SameAsOpenBin);
+        Assert.Equal("6.0L V8", first.Candidate.Segment.Engine);
+        Assert.Contains("same engine", first.Badge);
+        Assert.Equal(2, model.Candidates.Count(r => !r.SameAsOpenBin));   // the 5.3L and the 5.7L
+    }
+
+    [Fact]
+    public void Labels_are_compared_by_what_they_state_and_agree_with_the_archives_shared_cases()
+    {
+        Assert.True(CatalogueLabels.Same("6.0L V8", "LQ4 6.0L"));
+        Assert.False(CatalogueLabels.Agree("LM7 5.3L", "L59 5.3L flex-fuel"));
+        Assert.False(CatalogueLabels.Same("", "6.0L"));          // nothing stated is not "the same"
+
+        string path = Path.GetFullPath(Path.Combine(TestData.Root, "..", "Tuning FIles", "spec", "labels.json"));
+        if (!File.Exists(path))
+        {
+            return;   // the archive checkout is not here: the cases above still ran
+        }
+
+        using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(path));
+        List<string> wrong = new();
+        foreach (JsonElement c in doc.RootElement.GetProperty("cases").EnumerateArray())
+        {
+            string a = c.GetProperty("a").GetString()!;
+            string b = c.GetProperty("b").GetString()!;
+            if (CatalogueLabels.Agree(a, b) != c.GetProperty("agree").GetBoolean())
+            {
+                wrong.Add($"'{a}' vs '{b}'");
+            }
+        }
+
+        Assert.True(wrong.Count == 0, "differs from spec/labels.json: " + string.Join("; ", wrong));
     }
 
     [Fact]
