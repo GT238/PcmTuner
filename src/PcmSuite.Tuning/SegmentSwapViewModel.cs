@@ -71,11 +71,15 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
         }
 
         this.index = load.Index;
-        this.CurrentLine = DescribeCurrent(CatalogueMatcher.Identify(load.Index, this.target));
+        IReadOnlyDictionary<int, CatalogueSegment> known = CatalogueMatcher.Identify(load.Index, this.target);
+        this.CurrentLine = DescribeCurrent(known);
         IReadOnlyList<CatalogueCandidate> found = CatalogueMatcher.Find(load.Index, this.target);
-        foreach (CatalogueCandidate c in found)
+        // Same operating system first (the matcher's order), and within that the ones that state the same engine or transmission as the open
+        // BIN's own calibration, when the catalogue recognises that. This only orders the list: nothing is hidden because a label differs.
+        foreach (CatalogueRow row in found.Select(c => new CatalogueRow(c, SameAsOpen(c, known)))
+                     .OrderByDescending(r => r.Candidate.SameOs).ThenByDescending(r => r.SameAsOpenBin).ThenBy(r => r.Candidate.TableIndex))
         {
-            this.Candidates.Add(new CatalogueRow(c));
+            this.Candidates.Add(row);
         }
 
         this.HasCandidates = this.Candidates.Count > 0;
@@ -86,6 +90,19 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
         this.CatalogueStatus = found.Count == 0
             ? $"{source} No catalogue segment fits this BIN yet."
             : $"{source} {found.Count} segment(s) fit this BIN, {sameOs} from the same operating system.";
+    }
+
+    /// <summary>True when the open BIN's own calibration of this kind is known and states the same engine (or transmission) as the candidate.</summary>
+    private static bool SameAsOpen(CatalogueCandidate c, IReadOnlyDictionary<int, CatalogueSegment> known)
+    {
+        // The engine calibration and diagnostics share an engine; the transmission pair share a transmission.
+        (int Own, Func<CatalogueSegment, string?> Label)? rule = c.TableIndex switch
+        {
+            1 or 2 => (1, s => s.Engine),
+            3 or 4 => (3, s => s.Transmission),
+            _ => null,
+        };
+        return rule is { } r && known.TryGetValue(r.Own, out CatalogueSegment? mine) && CatalogueLabels.Same(r.Label(mine), r.Label(c.Segment));
     }
 
     /// <summary>"Your BIN: engine calibration 12587918 (5.7L V8), transmission calibration ... (6-speed manual)" from what the catalogue recognises.</summary>
@@ -328,7 +345,14 @@ public sealed class CatalogueRow
         "Speedometer",
     };
 
-    public CatalogueRow(CatalogueCandidate candidate) => this.Candidate = candidate;
+    public CatalogueRow(CatalogueCandidate candidate, bool sameAsOpenBin = false)
+    {
+        this.Candidate = candidate;
+        this.SameAsOpenBin = sameAsOpenBin;
+    }
+
+    /// <summary>The open BIN's own calibration of this kind states the same engine or transmission as this one.</summary>
+    public bool SameAsOpenBin { get; }
 
     public CatalogueCandidate Candidate { get; }
 
@@ -361,5 +385,7 @@ public sealed class CatalogueRow
         }
     }
 
-    public string Badge => this.Candidate.IdenticalToOpen ? "same as open BIN" : this.Candidate.SameOs ? "same OS" : "different OS";
+    public string Badge =>
+        this.Candidate.IdenticalToOpen ? "same as open BIN"
+        : (this.Candidate.SameOs ? "same OS" : "different OS") + (this.SameAsOpenBin ? ", same " + (this.Candidate.TableIndex <= 2 ? "engine" : "transmission") : string.Empty);
 }
