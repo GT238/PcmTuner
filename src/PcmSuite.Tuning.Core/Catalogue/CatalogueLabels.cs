@@ -12,6 +12,7 @@ public static class CatalogueLabels
     private static readonly Regex Displacement = new(@"(?<![\d.])\d\.\d(?!\d)", RegexOptions.Compiled);
     private static readonly Regex EngineCode = new(@"\bL[A-Z]?\d{1,2}\b", RegexOptions.Compiled);
     private static readonly Regex TransmissionCode = new(@"\b\d[LR]\d{2}[A-Z]?\b", RegexOptions.Compiled);
+    private static readonly Regex Manual = new(@"\bMANUAL\b|\bM[56]\b", RegexOptions.Compiled);
 
     public static IReadOnlySet<string> Tokens(string? label)
     {
@@ -30,6 +31,11 @@ public static class CatalogueLabels
         foreach (Match m in TransmissionCode.Matches(text))
         {
             tokens.Add("trans:" + m.Value);
+        }
+
+        if (Manual.IsMatch(text))
+        {
+            tokens.Add("trans:MANUAL");
         }
 
         return tokens;
