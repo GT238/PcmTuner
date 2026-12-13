@@ -106,6 +106,7 @@ namespace PcmSuite.Tuning.Core.Models
             string[] columns = (header ?? "").Split(',').Select(c => c.Trim()).ToArray();
             int partColumn = Array.IndexOf(columns, "part_number");
             int cvnColumn = Array.IndexOf(columns, "cvn");
+            int sourceColumn = Array.IndexOf(columns, "source");
             if (partColumn < 0 || cvnColumn < 0)
             {
                 return new GmCvnReference(cvns);
@@ -115,6 +116,14 @@ namespace PcmSuite.Tuning.Core.Models
             {
                 string[] fields = line.Split(',');
                 if (fields.Length <= Math.Max(partColumn, cvnColumn) || !uint.TryParse(fields[partColumn].Trim(), out uint partNumber))
+                {
+                    continue;
+                }
+
+                // Rows whose source starts "candidate-" are CVNs seen in files believed to be stock, not confirmed by GM or a car
+                // (data/README.md in the Tuning Files archive). They must never make a file look genuine, or a changed one look wrong.
+                if (sourceColumn >= 0 && fields.Length > sourceColumn
+                    && fields[sourceColumn].Trim().StartsWith("candidate-", StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
                 }

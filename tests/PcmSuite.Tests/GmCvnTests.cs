@@ -173,6 +173,20 @@ public class GmCvnTests : IDisposable
     }
 
     [Fact]
+    public void Reference_IgnoresCandidateRows()
+    {
+        string path = Path.Combine(this.folder, "candidates.csv");
+        File.WriteAllText(path, "part_number,cvn,source\n12345678,1234,snapshot-2026-11\n12345678,5555,candidate-3-independent-bins\n23456789,7777,candidate-2-bins\n34567890,9999,read-someone-2026-12-01\n");
+
+        GmCvnReference reference = GmCvnReference.Load(path);
+
+        Assert.Equal(new[] { "1234" }, reference.Lookup(12345678));
+        Assert.Empty(reference.Lookup(23456789));
+        Assert.Equal(new[] { "9999" }, reference.Lookup(34567890));
+        Assert.Equal(2, reference.Count);
+    }
+
+    [Fact]
     public void Reference_AgreesOnLeadingZeros_AndKeepsEveryCvnOfAPart()
     {
         string path = Path.Combine(this.folder, "zeros.csv");
