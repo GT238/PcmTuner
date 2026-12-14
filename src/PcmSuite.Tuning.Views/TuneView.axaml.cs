@@ -50,6 +50,13 @@ public partial class TuneView : UserControl
             }
         };
 
+        // Alt+letter menu mnemonics only reach the menu when something in the window has the keyboard, so a click
+        // on empty space (or the first Alt after launch) hands focus to the view instead of leaving it nowhere.
+        this.Focusable = true;
+        this.AttachedToVisualTree += (_, _) => Dispatcher.UIThread.Post(this.FocusIfNothing, DispatcherPriority.Loaded);
+        this.AddHandler(PointerPressedEvent, (_, _) => Dispatcher.UIThread.Post(this.FocusIfNothing, DispatcherPriority.Input),
+            RoutingStrategies.Bubble, handledEventsToo: true);
+
         // The grid takes the keyboard (arrows, +/-, Ctrl+C/V/Z/Y) and the mouse (drag to select).
         this.GridHost.Focusable = true;
         this.GridHost.FocusAdorner = null;
@@ -480,6 +487,14 @@ public partial class TuneView : UserControl
     }
 
     private void OnGridPointerReleased(object? sender, PointerReleasedEventArgs e) => this.dragSelecting = false;
+
+    private void FocusIfNothing()
+    {
+        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() == null)
+        {
+            this.Focus();
+        }
+    }
 
     private async void OnGridKeyDown(object? sender, KeyEventArgs e)
     {
