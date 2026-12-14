@@ -24,6 +24,7 @@ public partial class SegmentSwapView : OverlayPage
         this.model = model;
         this.InitializeComponent();
         this.DataContext = model;
+        this.DetachedFromVisualTree += (_, _) => model.CancelCatalogue();
     }
 
     private async void OnChooseDonor(object? sender, RoutedEventArgs e)

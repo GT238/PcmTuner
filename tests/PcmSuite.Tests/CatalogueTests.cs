@@ -119,6 +119,33 @@ public class CatalogueTests : IDisposable
         }
     }
 
+    /// <summary>A server that never answers until the request is cancelled.</summary>
+    private sealed class HangingHttp : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
+        {
+            await Task.Delay(Timeout.Infinite, cancel);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }
+    }
+
+    [Fact]
+    public async Task Closing_the_swap_page_cancels_a_catalogue_request_that_is_still_waiting()
+    {
+        using HttpClient http = new(new HangingHttp());
+        CatalogueClient client = new(http, this.folder);
+        SegmentSwapViewModel model = new("target", new byte[16], client, IndexUrl);
+
+        Task load = model.LoadCatalogueAsync();
+        await Task.Delay(100);
+        Assert.False(load.IsCompleted);
+
+        model.CancelCatalogue();
+        Task finished = await Task.WhenAny(load, Task.Delay(TimeSpan.FromSeconds(5)));
+        Assert.Same(load, finished);
+        await load;
+    }
+
     private static HttpResponseMessage Ok(byte[] body) => new(HttpStatusCode.OK) { Content = new ByteArrayContent(body) };
 
     private static HttpResponseMessage Ok(string text) => Ok(Encoding.UTF8.GetBytes(text));
