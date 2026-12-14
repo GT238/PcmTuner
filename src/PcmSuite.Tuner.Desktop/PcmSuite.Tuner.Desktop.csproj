@@ -9,11 +9,11 @@
     <AssemblyName>PcmSuiteTuner</AssemblyName>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>..\..\assets\PcmSuite.ico</ApplicationIcon>
+    <ApplicationIcon>..\..\assets\PcmTuner.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="..\..\assets\PcmSuite.ico" Link="Assets\PcmSuite.ico" />
+    <AvaloniaResource Include="..\..\assets\PcmTuner.ico" Link="Assets\PcmTuner.ico" />
     <AvaloniaResource Include="..\..\assets\PcmTuner.png" Link="Assets\Tabs\Tune.png" />
   </ItemGroup>
 

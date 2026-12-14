@@ -110,6 +110,43 @@ public sealed partial class ValueEditorViewModel : ObservableObject
         return min > max ? (0, 0) : (min, max);
     }
 
+    /// <summary>
+    /// True for an options table: every value is a whole number and they are all the same, or two neighbours (0 and 1). Such a table is shown as
+    /// on/off cells, not as a heat map. A table of real values that merely stays within one unit, such as 0.85 to 1.05, is not.
+    /// </summary>
+    public bool IsFlagLike()
+    {
+        List<double> values = new();
+        for (int r = 0; r < this.Rows; r++)
+        {
+            for (int c = 0; c < this.Columns; c++)
+            {
+                values.Add(this.Scaled(r, c));
+            }
+        }
+
+        return IsFlagLike(values);
+    }
+
+    /// <summary>See <see cref="IsFlagLike()"/>.</summary>
+    public static bool IsFlagLike(IEnumerable<double> values)
+    {
+        double? min = null;
+        double? max = null;
+        foreach (double v in values)
+        {
+            if (double.IsNaN(v) || v != Math.Floor(v))
+            {
+                return false;
+            }
+
+            min = min == null ? v : Math.Min(min.Value, v);
+            max = max == null ? v : Math.Max(max.Value, v);
+        }
+
+        return min != null && max - min <= 1;
+    }
+
     /// <summary>Applies text typed into a cell. Returns true when the BIN changed.</summary>
     public bool TryCommit(int row, int column, string text, out string shown)
     {

@@ -59,18 +59,15 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                this.ShellStatus.Text = "Could not reopen the last project: " + ex.Message;
+                this.tune.Status = "Could not reopen the last project: " + ex.Message;
             }
         };
 
         // No Logger here: log files come from the project's logs folder, and there is no live source.
-        this.tune = new Tune.TuneViewModel
-        {
-            ProfilesFolderProvider = () => Tune.LogProfileCatalog.SharedFolder,
-        };
+        // Logging profiles belong to the host with the Logger (PCM Hammer or the full PcmSuite), so this
+        // app neither seeds nor offers them.
+        this.tune = new Tune.TuneViewModel();
         this.tune.LogFolderProvider = () => this.tune.CurrentProject?.LogsFolder;
-
-        Tune.LogProfileCatalog.Seed(Path.Combine(AppContext.BaseDirectory, "Profiles"), Tune.LogProfileCatalog.SharedFolder);
 
         this.tuneView = new Tune.TuneView { DataContext = this.tune };
         this.TuneHost.Content = this.tuneView;
@@ -95,13 +92,11 @@ public partial class MainWindow : Window
             this.Tabs.SelectedIndex = HelpTab;
         };
 
-        // The pieces that need the other apps: say where the file is instead.
+        // The pieces that need the other apps: say where the file is instead (in the Tuner's own status line).
         this.tune.SendToFlashRequested += path =>
-            this.ShellStatus.Text = $"Open {path} in PCM Hammer (or the full PcmSuite) to flash it.";
+            this.tune.Status = $"Open {path} in PCM Hammer (or the full PcmSuite) to flash it.";
         this.tune.FlashReadRequested += project =>
-            this.ShellStatus.Text = $"Read the PCM with PCM Hammer, then save the file in {project.ReadsFolder} and open it here.";
-        this.tune.UseProfileRequested += path =>
-            this.ShellStatus.Text = $"Open the logging profile {path} in PCM Logger (or the full PcmSuite).";
+            this.tune.Status = $"Read the PCM with PCM Hammer, then save the file in {project.ReadsFolder} and open it here.";
 
         // Closing must not lose unsaved edits.
         this.Closing += async (_, e) =>

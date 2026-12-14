@@ -5,117 +5,121 @@
         x:Class="PcmSuite.Tune.VeWizardView"
         x:DataType="vm:VeWizardViewModel">
 
-    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+    <!-- The action row is docked to the bottom so Apply and Close are always on screen, however far the
+         filters and results stretch; everything above scrolls as one page. -->
+    <DockPanel>
 
-        <StackPanel Spacing="4">
-            <TextBlock Text="Suggest corrections from a log" FontSize="16" FontWeight="SemiBold"/>
-            <TextBlock TextWrapping="Wrap"><Run Text="Table:"/> <Run Text="{Binding TableName}" FontWeight="SemiBold"/></TextBlock>
-            <TextBlock TextWrapping="Wrap" Opacity="0.7"
-                       Text="Each logged sample is placed in the nearest cell using the table's own axes. A cell's correction is the average over its samples. Only meaningful for driving where this table actually sets the fuelling (for example speed-density, or MAF failure), so treat the result as a suggestion to review."/>
-        </StackPanel>
-
-        <StackPanel Grid.Row="1" Spacing="8" Margin="0,10,0,10">
-            <WrapPanel>
-                <Button Content="Open log..." Click="OnOpenLog" Margin="0,0,8,6"/>
-                <Button Content="Newest Logger log" Click="OnNewestLog" Margin="0,0,8,6"
-                        ToolTip.Tip="The most recent PcmLog file in the Logger's log folder"/>
-                <TextBlock Text="{Binding LogName}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-            </WrapPanel>
-
-            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
-                <TextBlock Text="Engine speed" VerticalAlignment="Center"/>
-                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Headings}" SelectedIndex="{Binding RpmIndex}"/>
-                <TextBlock Grid.Row="1" Text="Load (MAP)" VerticalAlignment="Center"/>
-                <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Headings}" SelectedIndex="{Binding LoadIndex}"/>
-                <TextBlock Grid.Row="2" Text="Measurement" VerticalAlignment="Center"/>
-                <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Headings}" SelectedIndex="{Binding ValueIndex}"/>
-                <TextBlock Grid.Row="3" Text="Second trim" VerticalAlignment="Center"/>
-                <ComboBox Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HeadingsOptional}" SelectedIndex="{Binding TrimIndex}"/>
-                <TextBlock Grid.Row="4" Text="Measurement is" VerticalAlignment="Center"/>
-                <ComboBox Grid.Row="4" Grid.Column="1" HorizontalAlignment="Stretch" SelectedIndex="{Binding Mode}">
-                    <ComboBoxItem Content="Air/fuel ratio or lambda (divided by the target)"/>
-                    <ComboBoxItem Content="Fuel trim percent (added to the second trim, if chosen)"/>
-                </ComboBox>
-            </Grid>
-
-            <WrapPanel>
-                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,12,6" IsVisible="{Binding IsAfrMode}">
-                    <TextBlock Text="Target" VerticalAlignment="Center"/>
-                    <NumericUpDown Value="{Binding Target}" Increment="0.1" FormatString="0.0##" MinWidth="120"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,12,6">
-                    <TextBlock Text="Min samples per cell" VerticalAlignment="Center"/>
-                    <NumericUpDown Value="{Binding MinSamples}" Minimum="1" Maximum="1000" Increment="1" FormatString="0" MinWidth="110"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
-                    <TextBlock Text="Max change %" VerticalAlignment="Center"/>
-                    <NumericUpDown Value="{Binding MaxChange}" Minimum="1" Maximum="50" Increment="1" FormatString="0" MinWidth="110"/>
-                </StackPanel>
-            </WrapPanel>
-
-            <Expander Header="Leave out samples that cannot be trusted" IsExpanded="True" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                <StackPanel Spacing="6">
-                    <TextBlock TextWrapping="Wrap" Opacity="0.7"
-                               Text="A cold engine, a closed throttle (fuel cut) and a throttle that is moving all give readings that do not belong to the cell they landed in. Each rule works when its column is chosen; pick (none) to switch it off. After Calculate, the summary says how many samples each rule left out."/>
-                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
-                        <TextBlock Text="Coolant" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HeadingsOptional}" SelectedIndex="{Binding CoolantIndex}"/>
-                        <TextBlock Grid.Column="2" Text="at least" VerticalAlignment="Center"/>
-                        <NumericUpDown Grid.Column="3" Value="{Binding MinCoolant}" Increment="5" FormatString="0" MinWidth="120"
-                                       ToolTip.Tip="In the coolant column's own units. The log's temperature column decides whether this is Fahrenheit or Celsius"/>
-
-                        <TextBlock Grid.Row="1" Text="Throttle" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HeadingsOptional}" SelectedIndex="{Binding ThrottleIndex}"/>
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="moves under (% per s)" VerticalAlignment="Center"/>
-                        <NumericUpDown Grid.Row="1" Grid.Column="3" Value="{Binding MaxThrottleRate}" Minimum="1" Maximum="1000" Increment="10" FormatString="0" MinWidth="120"/>
-
-                        <TextBlock Grid.Row="2" Text="Fuel cut" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HeadingsOptional}" SelectedIndex="{Binding InjectorIndex}"
-                                  ToolTip.Tip="An injector pulse or duty column. A reading near zero means the fuel was cut (deceleration)"/>
-                    </Grid>
-                    <WrapPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,12,6">
-                            <TextBlock Text="Steady for (ms, 0 = off)" VerticalAlignment="Center"/>
-                            <NumericUpDown Value="{Binding SteadyMs}" Minimum="0" Maximum="10000" Increment="100" FormatString="0" MinWidth="120"
-                                           ToolTip.Tip="Engine speed and load must have stayed put for this long before a sample counts. Try 800"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,6" IsVisible="{Binding IsAfrMode}">
-                            <TextBlock Text="Wideband delay (ms, 0 = off)" VerticalAlignment="Center"/>
-                            <NumericUpDown Value="{Binding DelayMs}" Minimum="0" Maximum="3000" Increment="50" FormatString="0" MinWidth="120"
-                                           ToolTip.Tip="A wideband reads the exhaust a moment after the burn. Each sample is paired with the reading this much later"/>
-                        </StackPanel>
-                    </WrapPanel>
-                    <TextBlock Text="This log has no readable elapsed times, so the throttle, steady and delay settings will not work." Foreground="#E8A838" TextWrapping="Wrap"
-                               IsVisible="{Binding !HasTiming}"/>
-                </StackPanel>
-            </Expander>
-
-            <CheckBox Content="RPM runs along the table's columns (the top row)" IsChecked="{Binding RpmOnColumns}"/>
-            <Button Content="Calculate" Click="OnCalculate"/>
-        </StackPanel>
-
-        <ScrollViewer Grid.Row="2">
-            <ItemsControl ItemsSource="{Binding Results}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="vm:VeCellResult">
-                        <StackPanel Margin="0,4">
-                            <TextBlock Text="{Binding Where}" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace"/>
-                            <TextBlock Opacity="0.85" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace">
-                                <Run Text="{Binding Change}"/>  <Run Text="{Binding Samples}"/><Run Text=" samples"/>
-                            </TextBlock>
-                        </StackPanel>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
-
-        <TextBlock Grid.Row="3" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="#E8A838"/>
-
-        <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
             <TextBlock Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" Opacity="0.8"/>
             <Button Grid.Column="1" Content="Apply to table" Click="OnApply" IsEnabled="{Binding HasResults}" Margin="8,0,0,0"
                     ToolTip.Tip="Writes the proposed values into the open table as one edit you can undo"/>
             <Button Grid.Column="2" Content="Close" Click="OnClose" Margin="8,0,0,0"/>
         </Grid>
-    </Grid>
+
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="#E8A838"/>
+
+        <ScrollViewer>
+            <StackPanel>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Suggest corrections from a log" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock TextWrapping="Wrap"><Run Text="Table:"/> <Run Text="{Binding TableName}" FontWeight="SemiBold"/></TextBlock>
+                    <TextBlock TextWrapping="Wrap" Opacity="0.7"
+                               Text="Each logged sample is placed in the nearest cell using the table's own axes. A cell's correction is the average over its samples. Only meaningful for driving where this table actually sets the fuelling (for example speed-density, or MAF failure), so treat the result as a suggestion to review."/>
+                </StackPanel>
+
+                <StackPanel Spacing="8" Margin="0,10,0,10">
+                    <WrapPanel>
+                        <Button Content="Open log..." Click="OnOpenLog" Margin="0,0,8,6"/>
+                        <Button Content="Newest Logger log" Click="OnNewestLog" Margin="0,0,8,6"
+                                ToolTip.Tip="The most recent PcmLog file in the Logger's log folder"/>
+                        <TextBlock Text="{Binding LogName}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </WrapPanel>
+
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                        <TextBlock Text="Engine speed" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Headings}" SelectedIndex="{Binding RpmIndex}"/>
+                        <TextBlock Grid.Row="1" Text="Load (MAP)" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Headings}" SelectedIndex="{Binding LoadIndex}"/>
+                        <TextBlock Grid.Row="2" Text="Measurement" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Headings}" SelectedIndex="{Binding ValueIndex}"/>
+                        <TextBlock Grid.Row="3" Text="Second trim" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HeadingsOptional}" SelectedIndex="{Binding TrimIndex}"/>
+                        <TextBlock Grid.Row="4" Text="Measurement is" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="4" Grid.Column="1" HorizontalAlignment="Stretch" SelectedIndex="{Binding Mode}">
+                            <ComboBoxItem Content="Air/fuel ratio or lambda (divided by the target)"/>
+                            <ComboBoxItem Content="Fuel trim percent (added to the second trim, if chosen)"/>
+                        </ComboBox>
+                    </Grid>
+
+                    <WrapPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,12,6" IsVisible="{Binding IsAfrMode}">
+                            <TextBlock Text="Target" VerticalAlignment="Center"/>
+                            <NumericUpDown Value="{Binding Target}" Increment="0.1" FormatString="0.0##" MinWidth="120"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,12,6">
+                            <TextBlock Text="Min samples per cell" VerticalAlignment="Center"/>
+                            <NumericUpDown Value="{Binding MinSamples}" Minimum="1" Maximum="1000" Increment="1" FormatString="0" MinWidth="110"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+                            <TextBlock Text="Max change %" VerticalAlignment="Center"/>
+                            <NumericUpDown Value="{Binding MaxChange}" Minimum="1" Maximum="50" Increment="1" FormatString="0" MinWidth="110"/>
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <Expander Header="Leave out samples that cannot be trusted" IsExpanded="True" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <StackPanel Spacing="6">
+                            <TextBlock TextWrapping="Wrap" Opacity="0.7"
+                                       Text="A cold engine, a closed throttle (fuel cut) and a throttle that is moving all give readings that do not belong to the cell they landed in. Each rule works when its column is chosen; pick (none) to switch it off. After Calculate, the summary says how many samples each rule left out."/>
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                                <TextBlock Text="Coolant" VerticalAlignment="Center"/>
+                                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HeadingsOptional}" SelectedIndex="{Binding CoolantIndex}"/>
+                                <TextBlock Grid.Column="2" Text="at least" VerticalAlignment="Center"/>
+                                <NumericUpDown Grid.Column="3" Value="{Binding MinCoolant}" Increment="5" FormatString="0" MinWidth="120"
+                                               ToolTip.Tip="In the coolant column's own units. The log's temperature column decides whether this is Fahrenheit or Celsius"/>
+
+                                <TextBlock Grid.Row="1" Text="Throttle" VerticalAlignment="Center"/>
+                                <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HeadingsOptional}" SelectedIndex="{Binding ThrottleIndex}"/>
+                                <TextBlock Grid.Row="1" Grid.Column="2" Text="moves under (% per s)" VerticalAlignment="Center"/>
+                                <NumericUpDown Grid.Row="1" Grid.Column="3" Value="{Binding MaxThrottleRate}" Minimum="1" Maximum="1000" Increment="10" FormatString="0" MinWidth="120"/>
+
+                                <TextBlock Grid.Row="2" Text="Fuel cut" VerticalAlignment="Center"/>
+                                <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HeadingsOptional}" SelectedIndex="{Binding InjectorIndex}"
+                                          ToolTip.Tip="An injector pulse or duty column. A reading near zero means the fuel was cut (deceleration)"/>
+                            </Grid>
+                            <WrapPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,12,6">
+                                    <TextBlock Text="Steady for (ms, 0 = off)" VerticalAlignment="Center"/>
+                                    <NumericUpDown Value="{Binding SteadyMs}" Minimum="0" Maximum="10000" Increment="100" FormatString="0" MinWidth="120"
+                                                   ToolTip.Tip="Engine speed and load must have stayed put for this long before a sample counts. Try 800"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,6" IsVisible="{Binding IsAfrMode}">
+                                    <TextBlock Text="Wideband delay (ms, 0 = off)" VerticalAlignment="Center"/>
+                                    <NumericUpDown Value="{Binding DelayMs}" Minimum="0" Maximum="3000" Increment="50" FormatString="0" MinWidth="120"
+                                                   ToolTip.Tip="A wideband reads the exhaust a moment after the burn. Each sample is paired with the reading this much later"/>
+                                </StackPanel>
+                            </WrapPanel>
+                            <TextBlock Text="This log has no readable elapsed times, so the throttle, steady and delay settings will not work." Foreground="#E8A838" TextWrapping="Wrap"
+                                       IsVisible="{Binding !HasTiming}"/>
+                        </StackPanel>
+                    </Expander>
+
+                    <CheckBox Content="RPM runs along the table's columns (the top row)" IsChecked="{Binding RpmOnColumns}"/>
+                    <Button Content="Calculate" Click="OnCalculate"/>
+                </StackPanel>
+
+                <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding Results}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:VeCellResult">
+                            <StackPanel Margin="0,4">
+                                <TextBlock Text="{Binding Where}" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace"/>
+                                <TextBlock Opacity="0.85" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace">
+                                    <Run Text="{Binding Change}"/>  <Run Text="{Binding Samples}"/><Run Text=" samples"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </local:OverlayPage>

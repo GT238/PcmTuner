@@ -20,6 +20,9 @@ public abstract class OverlayPage : UserControl
     public virtual bool StretchHeight => true;
 
     protected void RequestClose() => this.CloseRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Ask the host to take the page down (the Esc shortcut uses this).</summary>
+    public void Close() => this.RequestClose();
 }
 
 /// <summary>A short question with two buttons.</summary>

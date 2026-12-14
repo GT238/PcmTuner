@@ -20,7 +20,6 @@
     <li><a target="_self" href="#records">Change log and notes export</a></li>
     <li><a target="_self" href="#ve-wizard">VE wizard</a></li>
     <li><a target="_self" href="#log-map">Log map</a></li>
-    <li><a target="_self" href="#profiles">Logging profiles</a></li>
     <li><a target="_self" href="#live">Live trace</a></li>
     <li><a target="_self" href="#patches">Patches and segment swap</a></li>
     <li><a target="_self" href="#segment-files">Segment files: save and put back</a></li>
@@ -97,7 +96,7 @@
 
 <h3 id="screen">The screen</h3>
 <ul>
-    <li><b>Top bar</b> - the menu, <b>Open BIN / Add BIN</b>, <b>Save As</b>, the open BIN and XDF, the project name, and a <b>MODIFIED</b> mark when there are unsaved edits.</li>
+    <li><b>Top bar</b> - the menu bar (<b>File</b>, <b>Definitions</b>, <b>Tools</b>, <b>Records</b>, <b>Checks</b>), <b>Add BIN</b>, <b>Save As</b>, the open BIN and XDF, the project name, and a <b>MODIFIED</b> mark when there are unsaved edits.</li>
     <li><b>Parameter list</b> (left) - every table and value in the XDF, grouped as the XDF groups them. Type in the search box to filter; the tag
         drop-down filters by tag. <b>Hide list</b> gives a big table the whole width. Pinned tables appear in a folder at the top.</li>
     <li><b>Editor</b> (right) - the open table, with its toolbar.</li>
@@ -105,9 +104,11 @@
     <li>On a narrow window (or a phone) the three areas become pages with buttons at the bottom.</li>
 </ul>
 <p>
-    The menu has sections for <b>Project</b>, <b>Files</b> (Open Reference BINs folder, Open XDF, Auto-detect, recent BINs), <b>Tools</b> (Swap segments, Logging profiles, VE wizard, Log map, Compare workbench, Hex view),
-    <b>Records</b> (Open change log, Export notes) and <b>Checks</b> (Check checksums, Compare with: a matching BIN, Compare with BIN).
-    Under <b>Tools</b> is also <b>Segment files...</b>, which saves a calibration segment as a file or puts one back.
+    The menu bar across the top has <b>File</b> (Add BIN, Save As, Send to Flash, Recent BINs, Projects, Reference BINs folder),
+    <b>Definitions</b> (Open XDF, Auto-detect, New table, Create definition from this BIN, Find tables from a similar BIN, Save as my definition),
+    <b>Tools</b> (Swap segments, Segment files, VE wizard, Log map, Compare workbench, Hex view),
+    <b>Records</b> (Open change log, Export notes) and <b>Checks</b> (Check checksums, Compare with a matching BIN, Compare with BIN).
+    Every menu entry carries the same icon as the command, and the menus open with the keyboard too (Alt+F for File, then the underlined letter).
 </p>
 
 <h3 id="grid">Editing a table</h3>
@@ -184,7 +185,7 @@
     <b>Stop comparing</b> turns it off.
 </p>
 <p id="reference">
-    <b>Reference BINs.</b> <b>Open Reference BINs folder</b> (menu, Files) opens a shared folder, next to your projects and the XDF library, for reference
+    <b>Reference BINs.</b> <b>Open Reference BINs folder</b> (File menu) opens a shared folder, next to your projects and the XDF library, for reference
     BINs, such as a file a friend sent or a read from another car. Put them there once. Every compare dialog (Compare with BIN, the workbench, the hex view and
     segment swap) opens in that folder when it holds any BINs. When you open a BIN, the Tuner also looks there for a file of the same size with the same
     GM part numbers (OS IDs) as the open one; if it finds one, <b>Compare with: &lt;file&gt;</b> appears under Checks and compares with a single click. The folder is yours to fill, so the file is not guaranteed to be a factory BIN: check its name.
@@ -297,20 +298,13 @@
     <li>If the map looks sideways, tick or untick <b>Engine speed runs along the table's columns</b>.</li>
 </ul>
 
-<h3 id="profiles">Logging profiles</h3>
-<p>
-    Menu, Tools, <b>Logging profiles...</b> lists ready-made lists of what to log (VE tuning, fuel trims, spark and knock, MAF check). They live in
-    <code>Documents\PcmSuite\Profiles</code>, shared with the Logger, so a profile you save from the Logger appears here too. <b>Use in Logger</b> switches to the Logger tab and puts the
-    file's path on the clipboard: press Connect, then Params, Open Profile, and paste it into the file name box.
-</p>
-
 <h3 id="live">Live trace</h3>
 <p>
     <b>Live</b> outlines, in blue, the cell the engine is in right now. It needs:
 </p>
 <ul>
     <li>the Logger connected and <b>logging</b> (it stays connected when you switch to the Tuner),</li>
-    <li>engine speed and MAP being logged (the VE Tuning profile does),</li>
+    <li>engine speed and MAP being logged (pick both in the Logger's Params list),</li>
     <li>a table with RPM on one axis and manifold pressure (kPa) on the other, with real axis values.</li>
 </ul>
 <p>
@@ -376,7 +370,7 @@
     <li><b>"No XDF found"</b> - the message lists the BIN's part numbers and the folders searched. Put an XDF with that number in its name in one of them, or use Open XDF.</li>
     <li><b>"Cannot be read ... protected"</b> - see Protected XDFs above; use an unprotected XDF.</li>
     <li><b>Values look wrong, or a warning mentions a table that "is not in this XDF"</b> - the XDF does not match this BIN, or an equation refers to a table the XDF lacks. Do not edit that table.</li>
-    <li><b>Live shows nothing</b> - the Logger must be connected and logging, with engine speed and MAP in the profile.</li>
+    <li><b>Live shows nothing</b> - the Logger must be connected and logging, with engine speed and MAP logged.</li>
     <li><b>Save As says the file is not valid</b> - do not flash it. Run <b>Check checksums</b> and read the details; compare with the base to see what changed.</li>
     <li><b>A dropped file does nothing</b> - the status bar at the bottom says what it expected.</li>
 </ul>
