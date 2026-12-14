@@ -498,6 +498,16 @@ namespace PcmSuite.Tuning.Core.Parsers
             catch (Exception) { return null; }
         }
 
+        private static bool TryReadTypeFlags(string? text, out long flags)
+        {
+            flags = 0;
+            if (string.IsNullOrWhiteSpace(text)) return false;
+            text = text.Trim();
+            return text.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+                ? long.TryParse(text[2..], System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out flags)
+                : long.TryParse(text, out flags);
+        }
+
         /// <summary>Parse an XDFCONSTANT or XDFFLAG as a 1×1 scalar TableDefinition.</summary>
         private static TableDefinition? ParseScalar(XElement xElem, Dictionary<int, string> categories,
             Dictionary<string, string>? uniqueIdToTitle = null)
@@ -519,8 +529,14 @@ namespace PcmSuite.Tuning.Core.Parsers
                 string? bits = embed.Attribute("mmedelementsizebits")?.Value;
                 if (bits != null && int.TryParse(bits, out int eb)) table.ElementBits = eb;
 
+                // mmedtypeflags (preferred): bit 0 = signed, bit 4 = little-endian; the legacy datatype tag is the fallback.
                 string? datatype = xElem.Elements().FirstOrDefault(x => x.Name.LocalName == "datatype")?.Value;
                 table.IsSigned = datatype == "1";
+                if (TryReadTypeFlags(embed.Attribute("mmedtypeflags")?.Value, out long scalarFlags))
+                {
+                    table.IsSigned    = (scalarFlags & 0x01) != 0;
+                    table.IsBigEndian = (scalarFlags & 0x10) == 0;
+                }
             }
 
             string? units  = xElem.Elements().FirstOrDefault(x => x.Name.LocalName == "units")?.Value;
@@ -607,7 +623,7 @@ namespace PcmSuite.Tuning.Core.Parsers
                     catch { }
                 }
 
-                // mmedtypeflags (preferred): bit 0 = signed, bit 4 = little-endian
+                // mmedtypeflags (preferred): bit 0 = signed, bit 2 = stored column by column, bit 4 = little-endian
                 // datatype (legacy fallback): "1" = signed
                 string? typeFlags = embed?.Attribute("mmedtypeflags")?.Value;
                 if (typeFlags != null)
@@ -618,6 +634,7 @@ namespace PcmSuite.Tuning.Core.Parsers
                             ? Convert.ToInt64(typeFlags, 16) : long.Parse(typeFlags);
                         table.IsSigned    = (flags & 0x01) != 0;
                         table.IsBigEndian = (flags & 0x10) == 0; // bit 4 set = little-endian
+                        table.ColumnMajor = (flags & 0x04) != 0; // bit 2 set = stored column by column
                     }
                     catch { }
                 }

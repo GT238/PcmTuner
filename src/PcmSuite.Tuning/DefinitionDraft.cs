@@ -249,6 +249,7 @@ public sealed class DefinitionDraft
             ScalingEquation = string.IsNullOrWhiteSpace(this.Equation) ? "X" : this.Equation.Trim(),
             Mask = mask,
             OutputType = this.original?.OutputType ?? 2,
+            ColumnMajor = this.original?.ColumnMajor ?? false,
             MajorStrideBits = this.original?.MajorStrideBits ?? 0,
             MinorStrideBits = this.original?.MinorStrideBits ?? 0,
             RowAddressOverrides = this.original?.RowAddressOverrides == null ? null : new Dictionary<int, uint>(this.original.RowAddressOverrides),
