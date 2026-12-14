@@ -28,7 +28,6 @@ public static class TunerHelp
         new("Keep a record of every edit", "The change log", "tuner", "records"),
         new("Write notes about a table", "Notes, pins and tags", "tuner", "meta"),
         new("Get VE table corrections from a log", "The VE wizard", "tuner", "ve-wizard"),
-        new("Choose what to log for tuning", "Ready-made logging profiles", "tuner", "profiles"),
         new("Watch which cell the engine is in", "Live trace", "tuner", "live"),
         new("Use a patch or swap segments", "Patches and segment swap", "tuner", "patches"),
         new("Open files by dragging them in", "Drag and drop and the command line", "tuner", "drop"),

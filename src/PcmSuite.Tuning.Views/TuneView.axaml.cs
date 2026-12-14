@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Avalonia;
+using Avalonia.Styling;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -26,12 +27,6 @@ public partial class TuneView : UserControl
         InitializeComponent();
         this.DataContextChanged += (_, _) => this.Attach();
 
-        // Menu items close the slide-out menu once used.
-        foreach (Button button in this.MenuPanel.Children.OfType<Button>())
-        {
-            button.Click += (_, _) => this.MenuToggle.IsChecked = false;
-        }
-
         // Right-click (or press and hold) on a table in the list shows its menu as one of the Tuner's own pages. Avalonia's pop-up menu
         // opened but was not drawn in this window, and a page works the same on every platform. Handled on the whole tree, so it works wherever in a row the click lands.
         this.NodeTree.AddHandler(ContextRequestedEvent, this.OnNodeContextRequested, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -44,6 +39,16 @@ public partial class TuneView : UserControl
         this.SizeChanged += (_, e) => this.ApplyLayout(e.NewSize.Width);
         this.AttachedToVisualTree += (_, _) => this.WatchForReads();
         this.EditorScroll.ScrollChanged += (_, _) => this.UpdateFrozenHeaders();
+
+        // The table refits itself when the pane around it changes size or reappears (3D view toggled off).
+        this.EditorScroll.SizeChanged += (_, _) => this.RefitTable();
+        this.EditorScroll.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == Visual.IsVisibleProperty)
+            {
+                Dispatcher.UIThread.Post(this.RefitTable, DispatcherPriority.Loaded);
+            }
+        };
 
         // The grid takes the keyboard (arrows, +/-, Ctrl+C/V/Z/Y) and the mouse (drag to select).
         this.GridHost.Focusable = true;
@@ -99,8 +104,8 @@ public partial class TuneView : UserControl
         if (this.wide)
         {
             bool hideList = this.ListToggle.IsChecked == true;
-            this.Body.ColumnDefinitions[0].Width = new GridLength(hideList ? 0 : 360);
-            this.Body.ColumnDefinitions[1].Width = new GridLength(hideList ? 0 : 8);
+            this.Body.ColumnDefinitions[0].Width = new GridLength(hideList ? 0 : 280);
+            this.Body.ColumnDefinitions[1].Width = new GridLength(hideList ? 0 : 6);
             this.Body.RowDefinitions[1].Height = GridLength.Auto;
             Grid.SetColumn(this.TreePane, 0);
             Grid.SetRowSpan(this.TreePane, 2);
@@ -598,6 +603,7 @@ public partial class TuneView : UserControl
         this.cells = null;
         this.columnHeaders.Clear();
         this.rowHeaders.Clear();
+        this.noteBlocks.Clear();
         this.GridHost.Content = null;
 
         ValueEditorViewModel? editor = this.ViewModel?.Editor;
@@ -680,6 +686,7 @@ public partial class TuneView : UserControl
                         VerticalAlignment = VerticalAlignment.Center,
                         Margin = new Thickness(10, 0, 0, 0),
                     };
+                    this.noteBlocks.Add(note);
                     Grid.SetRow(note, rowOffset + r);
                     Grid.SetColumn(note, colOffset + editor.Columns);
                     grid.Children.Add(note);
@@ -695,15 +702,21 @@ public partial class TuneView : UserControl
                 TextBox box = new()
                 {
                     Text = editor.CellText(r, c),
-                    MinWidth = 56,
+                    MinWidth = 44,
                     TextAlignment = TextAlignment.Center,
-                    Padding = new Thickness(2, 2),
-                    MinHeight = 28,   // the theme's default (32) is what made the rows 34 px apart
-                    Margin = new Thickness(1),
+                    Padding = new Thickness(2, 1),
+                    MinHeight = 22,   // RefitTable raises these to fill the editor pane
+                    Margin = new Thickness(0),
                     FontFamily = new FontFamily("Consolas, Menlo, DejaVu Sans Mono, monospace"),
                     IsReadOnly = true,   // typing starts only after a double click, Enter or a digit key
                     Tag = new CellTag(r, c),
                 };
+
+                // Cells keep their heat colour when hovered or focused (see CellTextBoxTheme above)
+                if (this.TryFindResource("CellTextBoxTheme", out object? theme) && theme is ControlTheme cellTheme)
+                {
+                    box.Theme = cellTheme;
+                }
                 box.AddHandler(InputElement.PointerPressedEvent, (_, e) => this.OnCellPressed(box, e), RoutingStrategies.Tunnel);
                 box.LostFocus += (_, _) =>
                 {
@@ -771,6 +784,7 @@ public partial class TuneView : UserControl
         }
         this.UpdateFrozenHeaders();
         this.StartLiveIfOn();
+        Dispatcher.UIThread.Post(this.RefitTable, DispatcherPriority.Loaded);
     }
 
     // Axis labels stay in view while the table scrolls: they are shifted by the scroll offset.
@@ -783,8 +797,8 @@ public partial class TuneView : UserControl
         {
             Text = text,
             FontWeight = FontWeight.SemiBold,
-            Margin = new Thickness(1),
-            Padding = new Thickness(5, 3),
+            Margin = new Thickness(0),
+            Padding = new Thickness(4, 2),
             TextAlignment = TextAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Stretch,
@@ -824,6 +838,81 @@ public partial class TuneView : UserControl
         }
     }
 
+    // ---- Fit-to-view: cells grow to fill the editor pane, so a table that fits shows whole without scrollbars ----
+
+    private const double MinCellWidth = 44;
+    private const double MinCellHeight = 22;
+    private const double MaxCellWidth = 72;
+    private const double MaxCellHeight = 32;
+
+    private readonly List<TextBlock> noteBlocks = new();
+
+    /// <summary>Size the cells so the table fills the editor pane, and centre it when smaller than the pane.</summary>
+    private void RefitTable()
+    {
+        if (this.cells == null || this.GridHost.Content is not Grid grid
+            || this.ViewModel?.Editor is not { } editor || editor.IsFlag
+            || !this.EditorScroll.IsVisible
+            || this.EditorScroll.Bounds.Width < 80 || this.EditorScroll.Bounds.Height < 80)
+        {
+            return;
+        }
+
+        // Axis labels and any trouble-code notes take room away from the cells.
+        double rowHeaderWidth = this.rowHeaders.Count > 0 ? this.rowHeaders[0].Bounds.Width : 0;
+        double colHeaderHeight = this.columnHeaders.Count > 0 ? this.columnHeaders[0].Bounds.Height : 0;
+        double notesWidth = this.noteBlocks.Count > 0 ? this.noteBlocks.Max(n => n.Bounds.Width) : 0;
+        double availableWidth = this.EditorScroll.Bounds.Width - rowHeaderWidth - notesWidth - 12;
+        double availableHeight = this.EditorScroll.Bounds.Height - colHeaderHeight - 8;
+
+        // The widest value must fit its cell: shrink the cell font (13 -> 11) before letting cells widen.
+        int maxChars = 3;
+        for (int r = 0; r < editor.Rows; r++)
+        {
+            for (int c = 0; c < editor.Columns; c++)
+            {
+                int len = (editor.CellText(r, c) ?? string.Empty).Length;
+                if (len > maxChars)
+                {
+                    maxChars = len;
+                }
+            }
+        }
+
+        // A table with few columns gets wide cells and keeps the normal font; a wide table shares the space,
+        // and there the widest value shrinks the cell font (13 -> 11) before cells fall below their minimum.
+        double maxWidth = editor.Columns <= 4 ? 160 : MaxCellWidth;
+        double cellWidth = Math.Clamp(availableWidth / editor.Columns, MinCellWidth, maxWidth);
+        double fontSize = 13;
+        while (fontSize > 11 && maxChars * 0.56 * fontSize + 6 > cellWidth)
+        {
+            fontSize -= 1;
+        }
+
+        double neededWidth = maxChars * 0.56 * fontSize + 6;
+        cellWidth = Math.Clamp(availableWidth / editor.Columns, Math.Max(MinCellWidth, neededWidth), maxWidth);
+        double cellHeight = Math.Clamp(availableHeight / editor.Rows, MinCellHeight, MaxCellHeight);
+
+        // A table smaller than the pane is centred; a bigger one sits top-left and scrolls.
+        grid.HorizontalAlignment = editor.Columns * cellWidth <= availableWidth
+            ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        grid.VerticalAlignment = editor.Rows * cellHeight <= availableHeight
+            ? VerticalAlignment.Center : VerticalAlignment.Top;
+
+        foreach (TextBox box in this.cells)
+        {
+            bool widthOff = double.IsNaN(box.Width) || Math.Abs(box.Width - cellWidth) > 0.5;
+            bool heightOff = double.IsNaN(box.Height) || Math.Abs(box.Height - cellHeight) > 0.5;
+            bool fontOff = box.FontSize != fontSize;
+            if (widthOff || heightOff || fontOff)
+            {
+                box.Width = cellWidth;
+                box.Height = cellHeight;
+                box.FontSize = fontSize;
+            }
+        }
+    }
+
     /// <summary>Tint each cell from blue (lowest) to red (highest) across the table.</summary>
     private static void Recolor(ValueEditorViewModel editor, TextBox[,] boxes)
     {
@@ -846,22 +935,58 @@ public partial class TuneView : UserControl
 
         (double min, double max) = editor.Range();
         double span = max - min;
+
+        if (editor.IsFlagLike())
+        {
+            // Options/on-off style tables (whole numbers, 0 and 1): a blue→red ramp here turns the sheet into an
+            // alarm board. Neutral for the base value, green for what differs, so the exceptions pop out.
+            Color off = Color.FromArgb(255, 43, 43, 43);
+            Color on = Color.FromArgb(255, 46, 139, 87);
+            for (int r = 0; r < editor.Rows; r++)
+            {
+                for (int c = 0; c < editor.Columns; c++)
+                {
+                    double t = span <= 0 ? 0 : (editor.Scaled(r, c) - min) / span;
+                    SetCellColor(boxes[r, c], Blend(off, on, Math.Clamp(t, 0, 1)));
+                }
+            }
+
+            return;
+        }
+
         for (int r = 0; r < editor.Rows; r++)
         {
             for (int c = 0; c < editor.Columns; c++)
             {
                 double t = span <= 0 ? 0.5 : (editor.Scaled(r, c) - min) / span;
-                boxes[r, c].Background = new SolidColorBrush(Heat(Math.Clamp(t, 0, 1)));
+                SetCellColor(boxes[r, c], Heat(Math.Clamp(t, 0, 1)));
             }
         }
     }
 
+    private static void SetCellColor(TextBox box, Color color)
+    {
+        box.Background = new SolidColorBrush(color);
+
+        // Vivid backgrounds need a text colour chosen per cell: dark on the bright greens,
+        // cyans and yellows, white on the deep blues and reds.
+        double luminance = (0.299 * color.R + 0.587 * color.G + 0.114 * color.B) / 255.0;
+        box.Foreground = luminance > 0.55 ? Brushes.Black : Brushes.White;
+    }
+
+    private static Color Blend(Color a, Color b, double t)
+    {
+        byte Lerp(byte x, byte y) => (byte)Math.Round(x + (y - x) * t);
+        return Color.FromArgb(255, Lerp(a.R, b.R), Lerp(a.G, b.G), Lerp(a.B, b.B));
+    }
+
     private static Color Heat(double t)
     {
-        // Hue 240 (blue) down to 0 (red), muted so text stays readable on dark and light themes.
+        // Hue 240 (blue) down to 0 (red), fully saturated and opaque (LibreTune-style); the per-cell
+        // text colour above keeps values readable on every stop of the ramp.
         double hue = (1 - t) * 240;
-        const double saturation = 0.55;
-        const double value = 0.60;
+        const double saturation = 0.85;
+        const double value = 0.90;
         double chroma = value * saturation;
         double x = chroma * (1 - Math.Abs(hue / 60 % 2 - 1));
         double m = value - chroma;
@@ -874,7 +999,7 @@ public partial class TuneView : UserControl
             _ => (x, 0.0, chroma),
         };
 
-        return Color.FromArgb(170, (byte)((r + m) * 255), (byte)((g + m) * 255), (byte)((b + m) * 255));
+        return Color.FromArgb(255, (byte)((r + m) * 255), (byte)((g + m) * 255), (byte)((b + m) * 255));
     }
 
     // ---- Buttons ----
@@ -1037,18 +1162,28 @@ public partial class TuneView : UserControl
 
     private void OnSendToFlash(object? sender, RoutedEventArgs e) => this.ViewModel?.RequestSendToFlash();
 
-    private async void OnOpenRecent(object? sender, SelectionChangedEventArgs e)
+    // The Recent BINs submenu is filled in when it opens, so the list is always current; a click opens that BIN.
+    private void OnRecentSubmenuOpened(object? sender, RoutedEventArgs e)
     {
-        if (sender is not ComboBox { SelectedItem: string path } combo)
+        if (sender is not MenuItem recent || this.ViewModel == null)
         {
             return;
         }
 
-        // The box is a menu, not a setting: put it back to its prompt so the same file can be picked again.
-        combo.SelectedItem = null;
-        if (this.ViewModel != null && await this.ConfirmDiscardAsync())
+        recent.Items.Clear();
+        foreach (string path in this.ViewModel.RecentBins)
         {
-            await this.ViewModel.OpenBinAsync(path);
+            string captured = path;
+            MenuItem item = new() { Header = Path.GetFileName(path) };
+            ToolTip.SetTip(item, path);
+            item.Click += async (_, _) =>
+            {
+                if (this.ViewModel != null && await this.ConfirmDiscardAsync())
+                {
+                    await this.ViewModel.OpenBinAsync(captured);
+                }
+            };
+            recent.Items.Add(item);
         }
     }
 
@@ -1433,18 +1568,6 @@ public partial class TuneView : UserControl
         }
     }
 
-    private async void OnProfiles(object? sender, RoutedEventArgs e)
-    {
-        TuneViewModel? vm = this.ViewModel;
-        if (vm == null)
-        {
-            return;
-        }
-
-        string folder = vm.ProfilesFolderProvider?.Invoke() ?? LogProfileCatalog.SharedFolder;
-        await this.ShowOverlayAsync(new ProfilesView(folder, vm.UseProfile));
-    }
-
     private async void OnUndoSwap(object? sender, RoutedEventArgs e)
     {
         if (this.ViewModel != null)
@@ -1576,8 +1699,6 @@ public partial class TuneView : UserControl
 
         // The dimmed backdrop also stops clicks reaching the screen underneath.
         Grid backdrop = new() { Background = new SolidColorBrush(Color.FromArgb(150, 0, 0, 0)), Children = { card } };
-        this.OverlayLayer.Children.Add(backdrop);
-        this.OverlayLayer.IsVisible = true;
 
         page.CloseRequested += (_, _) =>
         {
@@ -1585,6 +1706,20 @@ public partial class TuneView : UserControl
             this.OverlayLayer.IsVisible = this.OverlayLayer.Children.Count > 0;
             done.TrySetResult();
         };
+
+        // Escape closes the overlay: focus the page so keys reach it, then watch for Escape.
+        page.Focusable = true;
+        page.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape)
+            {
+                e.Handled = true;
+                page.Close();
+            }
+        };
+        this.OverlayLayer.Children.Add(backdrop);
+        this.OverlayLayer.IsVisible = true;
+        Dispatcher.UIThread.Post(() => page.Focus(), DispatcherPriority.Loaded);
 
         return done.Task;
     }

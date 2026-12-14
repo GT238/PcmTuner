@@ -6,82 +6,84 @@
         x:Class="PcmSuite.Tune.SegmentSwapView"
         x:DataType="vm:SegmentSwapViewModel">
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+    <!-- The action row is docked to the bottom so Copy and Close are always on screen, whatever the
+         catalogue and segment lists are doing; everything above scrolls as one page. -->
+    <DockPanel>
 
-        <StackPanel Spacing="4">
-            <TextBlock Text="Copy segments from another BIN into the open BIN" FontSize="16" FontWeight="SemiBold"
-                       TextWrapping="Wrap"/>
-            <TextBlock TextWrapping="Wrap"><Run Text="Open BIN:"/> <Run Text="{Binding TargetName}" FontWeight="SemiBold"/></TextBlock>
-            <TextBlock TextWrapping="Wrap"><Run Text="Donor BIN:"/> <Run Text="{Binding DonorName}" FontWeight="SemiBold"/></TextBlock>
-            <TextBlock Text="{Binding OsLine}" Opacity="0.75" TextWrapping="Wrap"/>
-            <TextBlock Text="{Binding OsVerdict}" TextWrapping="Wrap" FontWeight="SemiBold"
-                       Foreground="{Binding OsMatch, Converter={x:Static local:OsMatchBrushConverter.Instance}}"/>
-            <TextBlock Text="{x:Static vm:SegmentSwapGuard.GmCheckNote}" Opacity="0.75" FontSize="12" TextWrapping="Wrap"/>
-        </StackPanel>
-
-        <WrapPanel Grid.Row="1" Margin="0,10,0,10">
-            <Button Content="Choose donor BIN..." Click="OnChooseDonor" Margin="0,0,8,6"/>
-            <Button Content="From the catalogue..." Click="OnFromCatalogue" IsVisible="{Binding CanUseCatalogue}" Margin="0,0,8,6"
-                    ToolTip.Tip="Segments from the Tuning Files archive that fit this BIN. Connects to the internet, and only after you agree."/>
-            <Button Content="Tick the differing ones" Click="OnSelectDifferent" IsEnabled="{Binding HasSegments}" Margin="0,0,8,6"
-                    ToolTip.Tip="Ticks every segment that differs, except the system segment"/>
-            <Button Content="Clear" Click="OnSelectNone" IsEnabled="{Binding HasSegments}" Margin="0,0,0,6"/>
-        </WrapPanel>
-
-        <StackPanel Grid.Row="2" Spacing="4" Margin="0,0,0,8" IsVisible="{Binding CatalogueStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-            <TextBlock Text="{Binding CatalogueStatus}" TextWrapping="Wrap" Opacity="0.8"/>
-            <TextBlock Text="{Binding CurrentLine}" TextWrapping="Wrap" Opacity="0.8" FontSize="12"
-                       IsVisible="{Binding CurrentLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-            <ScrollViewer MaxHeight="560" IsVisible="{Binding HasCandidates}">
-                <ItemsControl ItemsSource="{Binding Candidates}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="vm:CatalogueRow">
-                            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlElevationBorderBrush}" Padding="4,6">
-                                <Grid ColumnDefinitions="*,Auto,Auto">
-                                    <StackPanel Spacing="2">
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding Detail}" Opacity="0.7" FontSize="12" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="1" Text="{Binding Badge}" Opacity="0.8" Margin="8,0" VerticalAlignment="Center"/>
-                                    <Button Grid.Column="2" Content="Use" Click="OnUseCandidate" VerticalAlignment="Center"/>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
-        </StackPanel>
-
-        <ScrollViewer Grid.Row="3">
-            <ItemsControl ItemsSource="{Binding Segments}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="core:SegmentInfo">
-                        <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlElevationBorderBrush}" Padding="4,8">
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSwap}"
-                                          VerticalAlignment="Top" MinWidth="32"/>
-                                <StackPanel Grid.Column="1" Spacing="2">
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{Binding Note}" Opacity="0.75" TextWrapping="Wrap"/>
-                                    <TextBlock Opacity="0.6" FontSize="12" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace">
-                                        <Run Text="Checksum"/> <Run Text="{Binding TargetChecksum}"/> <Run Text="→"/> <Run Text="{Binding DonorChecksum}"/>
-                                    </TextBlock>
-                                </StackPanel>
-                                <TextBlock Grid.Column="2" Text="{Binding SizeText}" Opacity="0.7" VerticalAlignment="Top"/>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
-
-        <TextBlock Grid.Row="4" Text="{Binding Preview}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="#E8A838"/>
-
-        <Grid Grid.Row="5" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
             <TextBlock Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" Opacity="0.8"/>
             <Button Grid.Column="1" Content="Copy into open BIN" Click="OnApply" Margin="8,0,0,0"
                     IsEnabled="{Binding HasSegments}"/>
             <Button Grid.Column="2" Content="Close" Click="OnClose" Margin="8,0,0,0"/>
         </Grid>
-    </Grid>
+
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Preview}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="#E8A838"/>
+
+        <ScrollViewer>
+            <StackPanel>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Copy segments from another BIN into the open BIN" FontSize="16" FontWeight="SemiBold"
+                               TextWrapping="Wrap"/>
+                    <TextBlock TextWrapping="Wrap"><Run Text="Open BIN:"/> <Run Text="{Binding TargetName}" FontWeight="SemiBold"/></TextBlock>
+                    <TextBlock TextWrapping="Wrap"><Run Text="Donor BIN:"/> <Run Text="{Binding DonorName}" FontWeight="SemiBold"/></TextBlock>
+                    <TextBlock Text="{Binding OsLine}" Opacity="0.75" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding OsVerdict}" TextWrapping="Wrap" FontWeight="SemiBold"
+                               Foreground="{Binding OsMatch, Converter={x:Static local:OsMatchBrushConverter.Instance}}"/>
+                    <TextBlock Text="{x:Static vm:SegmentSwapGuard.GmCheckNote}" Opacity="0.75" FontSize="12" TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <WrapPanel Margin="0,10,0,10">
+                    <Button Content="Choose donor BIN..." Click="OnChooseDonor" Margin="0,0,8,6"/>
+                    <Button Content="From the catalogue..." Click="OnFromCatalogue" IsVisible="{Binding CanUseCatalogue}" Margin="0,0,8,6"
+                            ToolTip.Tip="Segments from the Tuning Files archive that fit this BIN. Connects to the internet, and only after you agree."/>
+                    <Button Content="Tick the differing ones" Click="OnSelectDifferent" IsEnabled="{Binding HasSegments}" Margin="0,0,8,6"
+                            ToolTip.Tip="Ticks every segment that differs, except the system segment"/>
+                    <Button Content="Clear" Click="OnSelectNone" IsEnabled="{Binding HasSegments}" Margin="0,0,0,6"/>
+                </WrapPanel>
+
+                <StackPanel Spacing="4" Margin="0,0,0,8" IsVisible="{Binding CatalogueStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Text="{Binding CatalogueStatus}" TextWrapping="Wrap" Opacity="0.8"/>
+                    <TextBlock Text="{Binding CurrentLine}" TextWrapping="Wrap" Opacity="0.8" FontSize="12"
+                               IsVisible="{Binding CurrentLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                    <ItemsControl ItemsSource="{Binding Candidates}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:CatalogueRow">
+                                <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlElevationBorderBrush}" Padding="4,6">
+                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Detail}" Opacity="0.7" FontSize="12" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Badge}" Opacity="0.8" Margin="8,0" VerticalAlignment="Center"/>
+                                        <Button Grid.Column="2" Content="Use" Click="OnUseCandidate" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <ItemsControl ItemsSource="{Binding Segments}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="core:SegmentInfo">
+                            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlElevationBorderBrush}" Padding="4,8">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSwap}"
+                                              VerticalAlignment="Top" MinWidth="32"/>
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Note}" Opacity="0.75" TextWrapping="Wrap"/>
+                                        <TextBlock Opacity="0.6" FontSize="12" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace">
+                                            <Run Text="Checksum"/> <Run Text="{Binding TargetChecksum}"/> <Run Text="→"/> <Run Text="{Binding DonorChecksum}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding SizeText}" Opacity="0.7" VerticalAlignment="Top"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </local:OverlayPage>
