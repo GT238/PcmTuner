@@ -862,8 +862,8 @@ public partial class TuneView : UserControl
         double rowHeaderWidth = this.rowHeaders.Count > 0 ? this.rowHeaders[0].Bounds.Width : 0;
         double colHeaderHeight = this.columnHeaders.Count > 0 ? this.columnHeaders[0].Bounds.Height : 0;
         double notesWidth = this.noteBlocks.Count > 0 ? this.noteBlocks.Max(n => n.Bounds.Width) : 0;
-        double availableWidth = this.EditorScroll.Bounds.Width - rowHeaderWidth - notesWidth - 12;
-        double availableHeight = this.EditorScroll.Bounds.Height - colHeaderHeight - 8;
+        double availableWidth = this.EditorScroll.Bounds.Width - rowHeaderWidth - notesWidth - 28;
+        double availableHeight = this.EditorScroll.Bounds.Height - colHeaderHeight - 24;
 
         // The widest value must fit its cell: shrink the cell font (13 -> 11) before letting cells widen.
         int maxChars = 3;
@@ -894,9 +894,9 @@ public partial class TuneView : UserControl
         double cellHeight = Math.Clamp(availableHeight / editor.Rows, MinCellHeight, MaxCellHeight);
 
         // A table smaller than the pane is centred; a bigger one sits top-left and scrolls.
-        grid.HorizontalAlignment = editor.Columns * cellWidth <= availableWidth
+        this.GridHost.HorizontalAlignment = editor.Columns * cellWidth <= availableWidth
             ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-        grid.VerticalAlignment = editor.Rows * cellHeight <= availableHeight
+        this.GridHost.VerticalAlignment = editor.Rows * cellHeight <= availableHeight
             ? VerticalAlignment.Center : VerticalAlignment.Top;
 
         foreach (TextBox box in this.cells)
@@ -1165,7 +1165,9 @@ public partial class TuneView : UserControl
     // The Recent BINs submenu is filled in when it opens, so the list is always current; a click opens that BIN.
     private void OnRecentSubmenuOpened(object? sender, RoutedEventArgs e)
     {
-        if (sender is not MenuItem recent || this.ViewModel == null)
+        // The File menu raises this as it opens (an empty submenu never opens itself), so fill the Recent item.
+        MenuItem recent = this.RecentMenu;
+        if (this.ViewModel == null)
         {
             return;
         }

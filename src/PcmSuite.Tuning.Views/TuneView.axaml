@@ -57,7 +57,7 @@
         <!-- Top bar: menu, the two everyday actions, and what is loaded -->
         <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,*,Auto" Margin="0,0,0,6">
             <Menu Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
-                <MenuItem Header="_File">
+                <MenuItem Header="_File" SubmenuOpened="OnRecentSubmenuOpened">
                     <MenuItem Header="Add BIN..." Click="OnOpenBin"
                               ToolTip.Tip="Open a BIN. In a project, a file from elsewhere is copied into the project's reads folder first">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}"/></MenuItem.Icon>
@@ -70,7 +70,7 @@
                               IsVisible="{Binding ReadyToFlashPath, Converter={x:Static ObjectConverters.IsNotNull}}"
                               ToolTip.Tip="Switch to the Flash tab to write the file you just saved (its checksums are valid). The GM check says whether it is stock."/>
                     <Separator/>
-                    <MenuItem x:Name="RecentMenu" Header="Recent BINs" SubmenuOpened="OnRecentSubmenuOpened"
+                    <MenuItem x:Name="RecentMenu" Header="Recent BINs"
                               IsVisible="{Binding RecentBins.Count}"/>
                     <Separator/>
                     <MenuItem Header="Projects..." Click="OnProjects" IsVisible="{Binding ShowProjectControls}"
@@ -124,7 +124,7 @@
                     <MenuItem Header="Undo segment swap" Click="OnUndoSwap" IsVisible="{Binding CanUndoSwap}">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Undo}"/></MenuItem.Icon>
                     </MenuItem>
-                    <MenuItem Header="VE wizard..." Click="OnVeWizard"
+                    <MenuItem Header="VE wizard..." Click="OnVeWizard" IsEnabled="{Binding CanVeWizard}"
                               ToolTip.Tip="Suggest corrections for the open table from a Logger log file">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Chart}"/></MenuItem.Icon>
                     </MenuItem>
