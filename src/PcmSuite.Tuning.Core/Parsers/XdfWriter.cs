@@ -175,7 +175,7 @@ namespace PcmSuite.Tuning.Core.Parsers
 
             embed.Add(new XAttribute("mmedmajorstridebits", Math.Max(0, t.MajorStrideBits)),
                       new XAttribute("mmedminorstridebits", Math.Max(0, t.MinorStrideBits)));
-            int flags = (t.IsSigned ? 0x01 : 0) | (t.IsBigEndian ? 0 : 0x10);
+            int flags = (t.IsSigned ? 0x01 : 0) | (t.ColumnMajor ? 0x04 : 0) | (t.IsBigEndian ? 0 : 0x10);
             if (flags != 0)
             {
                 embed.Add(new XAttribute("mmedtypeflags", "0x" + flags.ToString("X")));

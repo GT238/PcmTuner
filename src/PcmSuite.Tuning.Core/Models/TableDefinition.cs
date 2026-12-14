@@ -23,6 +23,8 @@ namespace PcmSuite.Tuning.Core.Models
         public int    SizeInBytes     => ElementBits / 8;
         public bool   IsSigned        { get; set; } = false;
         public bool   IsBigEndian     { get; set; } = true;
+        /// <summary>True when the values are stored column by column (the XDF's type flag 0x04): down the first column, then the next. Otherwise they are stored row by row.</summary>
+        public bool   ColumnMajor     { get; set; } = false;
         public string ZUnits          { get; set; } = "";
         public int    DecimalPlaces   { get; set; } = 2;
         public string ScalingEquation { get; set; } = "X";
@@ -134,6 +136,13 @@ namespace PcmSuite.Tuning.Core.Models
                 // Column-major storage with minor-stride alignment.
                 int colStrideBytes = (int)Math.Ceiling((double)(Rows * ElementBits) / MinorStrideBits)
                                      * MinorStrideBits / 8;
+                return (int)Address + col * colStrideBytes + row * sz;
+            }
+
+            if (ColumnMajor)
+            {
+                // Stored column by column: each column's values are together, the distance between columns is the major stride if given.
+                int colStrideBytes = MajorStrideBits > 0 ? MajorStrideBits / 8 : Rows * sz;
                 return (int)Address + col * colStrideBytes + row * sz;
             }
 
