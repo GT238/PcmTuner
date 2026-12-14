@@ -486,8 +486,12 @@ public partial class TuneViewModel : ObservableObject
     public static IReadOnlyList<string> TagFilterChoices { get; } =
         new[] { "All tags" }.Concat(TuneNotesStore.AllTags.Skip(1)).ToArray();
 
+    /// <summary>True when the open table is a real map the VE wizard can correct (not a flag, a single value or a 1-D list).</summary>
+    public bool CanVeWizard => this.Editor is { Is2D: true } e && !e.IsFlagLike();
+
     partial void OnEditorChanged(ValueEditorViewModel? value)
     {
+        this.OnPropertyChanged(nameof(this.CanVeWizard));
         if (value is not { Is2D: true })
         {
             this.ShowSurface = false;
