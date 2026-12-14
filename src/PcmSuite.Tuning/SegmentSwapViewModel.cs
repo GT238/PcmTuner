@@ -28,6 +28,10 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
     private readonly CatalogueClient? catalogue;
     private readonly string catalogueUrl;
     private CatalogueIndex? index;
+    private readonly CancellationTokenSource catalogueCancel = new();
+
+    /// <summary>Stop any catalogue request still waiting (the window or page is closing), so nothing hangs on a slow network.</summary>
+    public void CancelCatalogue() => this.catalogueCancel.Cancel();
 
     [ObservableProperty] private string _catalogueStatus = string.Empty;
     [ObservableProperty] private bool _hasCandidates;
@@ -63,7 +67,12 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
         this.CatalogueStatus = "Asking the catalogue...";
         this.Candidates.Clear();
         this.HasCandidates = false;
-        CatalogueLoad load = await this.catalogue.LoadIndexAsync(this.catalogueUrl);
+        CatalogueLoad load = await this.catalogue.LoadIndexAsync(this.catalogueUrl, this.catalogueCancel.Token);
+        if (this.catalogueCancel.IsCancellationRequested)
+        {
+            return;
+        }
+
         if (load.Index == null)
         {
             this.CatalogueStatus = "Could not reach the catalogue: " + load.Problem;
@@ -145,7 +154,7 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
         try
         {
             this.Status = "Downloading " + this.index.Files[from.Path].Name + "...";
-            byte[] data = await this.catalogue.GetBinAsync(this.index.Files[from.Path], new Uri(this.catalogueUrl));
+            byte[] data = await this.catalogue.GetBinAsync(this.index.Files[from.Path], new Uri(this.catalogueUrl), this.catalogueCancel.Token);
             this.LoadDonorBytes(data, "Catalogue: " + this.index.Files[from.Path].Name);
             if (this.donor != null)
             {
@@ -165,7 +174,7 @@ public sealed partial class SegmentSwapViewModel : ObservableObject
                     : "This segment could not be ticked in the downloaded BIN.";
             }
         }
-        catch (Exception ex) when (ex is HttpRequestException or InvalidDataException or IOException or TaskCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException or InvalidDataException or IOException or OperationCanceledException)
         {
             this.Status = "Could not get the segment: " + ex.Message;
         }
