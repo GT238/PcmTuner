@@ -3,6 +3,12 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23
+
+**More table tools** (from a look at LibreTune's table editor)
+
+- Buttons for **Set equal**, **Across**, **Down** (each selected row or column blended between its ends) and **Add** (an amount added to the selection, or the whole table when one cell is selected). Each is one undo step. Tests: `TableToolsTests`.
+
 ## 2026-12-22
 
 **More interface polish**
