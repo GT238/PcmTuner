@@ -15,7 +15,7 @@ public partial class App : global::Avalonia.Application
             "dark" => global::Avalonia.Styling.ThemeVariant.Dark,
             _ => RequestedThemeVariant,
         };
-        WebViewGuard.Install("PcmSuiteTuner");
+        WebViewGuard.Install("PcmTuner");
     }
 
     public override void OnFrameworkInitializationCompleted()

@@ -28,26 +28,26 @@ jobs:
 
       # Self-contained, so a tester needs nothing installed. Debug symbols are left out to keep the download small.
       - name: Publish the standalone Tuner
-        run: dotnet publish src/PcmSuite.Tuner.Desktop --configuration Release -r win-x64 --self-contained -p:DebugType=none -p:DebugSymbols=false -o publish/PcmSuiteTuner
+        run: dotnet publish src/PcmSuite.Tuner.Desktop --configuration Release -r win-x64 --self-contained -p:DebugType=none -p:DebugSymbols=false -o publish/PcmTuner
 
       - name: Add the licence and the testing guide
         shell: pwsh
         run: |
-          Copy-Item LICENSE publish/PcmSuiteTuner/LICENSE.txt
-          Copy-Item docs/TESTING.md publish/PcmSuiteTuner/TESTING.txt
+          Copy-Item LICENSE publish/PcmTuner/LICENSE.txt
+          Copy-Item docs/TESTING.md publish/PcmTuner/TESTING.txt
           # The graphics libraries bring their own debug symbols (about 100 MB); testers do not need them.
-          Get-ChildItem publish/PcmSuiteTuner -Recurse -Filter *.pdb | Remove-Item
+          Get-ChildItem publish/PcmTuner -Recurse -Filter *.pdb | Remove-Item
 
       - name: Zip
         shell: pwsh
-        run: Compress-Archive -Path publish/PcmSuiteTuner/* -DestinationPath "PcmSuiteTuner-${{ github.ref_name }}-win-x64.zip"
+        run: Compress-Archive -Path publish/PcmTuner/* -DestinationPath "PcmTuner-${{ github.ref_name }}-win-x64.zip"
 
       - name: Create the pre-release
         uses: softprops/action-gh-release@v2
         with:
-          files: PcmSuiteTuner-${{ github.ref_name }}-win-x64.zip
+          files: PcmTuner-${{ github.ref_name }}-win-x64.zip
           prerelease: true
           generate_release_notes: true
           body: |
-            Prototype of the standalone Tuner for Windows (no adapter, no kernels, cannot talk to a PCM). Unzip and run `PcmSuiteTuner.exe`.
+            Prototype of the standalone Tuner for Windows (no adapter, no kernels, cannot talk to a PCM). Unzip and run `PcmTuner.exe`.
             Read `TESTING.txt` in the zip first. Source: this repository, built from the commit this tag points at.

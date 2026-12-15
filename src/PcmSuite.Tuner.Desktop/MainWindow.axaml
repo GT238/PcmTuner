@@ -1,14 +1,14 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="PcmSuite.MainWindow"
-        Icon="avares://PcmSuiteTuner/Assets/PcmTuner.ico"
+        Icon="avares://PcmTuner/Assets/PcmTuner.ico"
         Title="PCM Tuner" Width="1440" Height="900" MinWidth="720" MinHeight="480"
         FontSize="13" WindowStartupLocation="CenterScreen">
     <TabControl x:Name="Tabs">
         <TabItem>
             <TabItem.Header>
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Source="avares://PcmSuiteTuner/Assets/Tabs/Tune.png" Width="18" Height="18"/>
+                    <Image Source="avares://PcmTuner/Assets/Tabs/Tune.png" Width="18" Height="18"/>
                     <TextBlock Text="Tuner" VerticalAlignment="Center"/>
                 </StackPanel>
             </TabItem.Header>

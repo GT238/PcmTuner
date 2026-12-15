@@ -20,7 +20,7 @@ Table positions in a BIN without its own XDF are **derived from other BINs, not 
 
 ## Starting
 
-1. Unzip anywhere and run `PcmSuiteTuner.exe`.
+1. Unzip anywhere and run `PcmTuner.exe`.
 2. Use the **File** menu: **Projects...** to make a project for a vehicle, or **Add BIN...** (or the **Open BIN...** button) to open one.
 3. Put your XDFs in `Documents\PcmSuite Projects\XDFs`. The Tuner picks the one whose file name carries the BIN's operating system number.
    **Use unprotected XDFs.** Some XDFs (including many downloaded for TunerPro) are protected: the author has scrambled the file, so only TunerPro can
