@@ -1035,6 +1035,25 @@ public partial class TuneViewModel : ObservableObject
         return notes.Count;
     }
 
+    // ---- Data export ----
+
+    /// <summary>Write every value the loaded definition reads from the open BIN to a text file. Returns how many entries were written.</summary>
+    public async Task<int> ExportDataAsync(string path)
+    {
+        if (this.BinData == null)
+        {
+            this.Status = "Open a BIN first.";
+            return 0;
+        }
+
+        List<TableDefinition> tables = this.tablesByName.Values.ToList();
+        string text = DataExport.Build(tables, this.BinData, this.ResolveTableReference,
+            this.BinName, Path.GetFileName(this.XdfPath ?? "(no definition)"));
+        await File.WriteAllTextAsync(path, text);
+        this.Status = $"Exported {tables.Count:N0} entries to {Path.GetFileName(path)}.";
+        return tables.Count;
+    }
+
     // ---- Recent files ----
 
     private readonly AppSettings settings = AppSettings.Load();

@@ -151,6 +151,10 @@
                               ToolTip.Tip="Every edit to this BIN, with the time, the table and the old and new values (a .changes file beside the BIN)">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Clock}"/></MenuItem.Icon>
                     </MenuItem>
+                    <MenuItem Header="Export data to text file..." Click="OnExportData"
+                              ToolTip.Tip="Save every value this definition reads from the open BIN to a text file, laid out like TunerPro's export so the two can be compared">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Export}"/></MenuItem.Icon>
+                    </MenuItem>
                     <MenuItem Header="Export notes..." Click="OnExportNotes"
                               ToolTip.Tip="Save all the notes you wrote for this BIN to a text file">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Export}"/></MenuItem.Icon>
