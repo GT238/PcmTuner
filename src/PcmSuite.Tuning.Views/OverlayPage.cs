@@ -296,3 +296,68 @@ public sealed class DefinitionCheckPage : OverlayPage
 
     public override bool StretchHeight => false;
 }
+
+/// <summary>What the checks found in the BIN about to be saved. The person has to tick that they have read it before saving a file that needs review.</summary>
+public sealed class SaveReviewPage : OverlayPage
+{
+    public SaveReviewPage(PcmSuite.Tune.SaveReviewResult review)
+    {
+        bool stop = review.Level == PcmSuite.Tune.ReviewLevel.Stop;
+        StackPanel list = new() { Spacing = 6 };
+        foreach (PcmSuite.Tune.ReviewFinding f in review.Findings.OrderByDescending(f => f.Level))
+        {
+            string tag = f.Level switch
+            {
+                PcmSuite.Tune.ReviewLevel.Stop => "STOP  ",
+                PcmSuite.Tune.ReviewLevel.Review => "REVIEW",
+                _ => "info  ",
+            };
+            list.Children.Add(new TextBlock
+            {
+                Text = tag + "  " + f.Text,
+                TextWrapping = TextWrapping.Wrap,
+                FontFamily = new FontFamily("Consolas, Menlo, monospace"),
+                Foreground = f.Level == PcmSuite.Tune.ReviewLevel.Stop ? Brushes.IndianRed : f.Level == PcmSuite.Tune.ReviewLevel.Review ? Brushes.Orange : null,
+            });
+        }
+
+        CheckBox understood = new()
+        {
+            Content = stop ? "I understand this file must not be flashed" : "I have read these and will check the file before using it",
+        };
+        Button save = new() { Content = stop ? "Save, but never flash" : "Save", IsEnabled = false };
+        Button cancel = new() { Content = "Cancel", IsDefault = true };
+        understood.IsCheckedChanged += (_, _) => save.IsEnabled = understood.IsChecked == true;
+        save.Click += (_, _) =>
+        {
+            this.Proceed = true;
+            this.RequestClose();
+        };
+        cancel.Click += (_, _) => this.RequestClose();
+
+        this.Content = new StackPanel
+        {
+            Spacing = 10,
+            Children =
+            {
+                new TextBlock { Text = stop ? "Do not flash this file" : "Check before saving", FontSize = 16, FontWeight = FontWeight.SemiBold, Foreground = stop ? Brushes.IndianRed : Brushes.Orange },
+                new TextBlock { Text = review.Headline, TextWrapping = TextWrapping.Wrap },
+                new ScrollViewer { MaxHeight = 320, Content = list },
+                new TextBlock
+                {
+                    Text = stop
+                        ? "The file can still be saved to look at or keep, but it will not be offered for flashing, and this warning goes into the change log."
+                        : "Nothing here proves the file is wrong, and nothing proves it is right. Never write a file to a vehicle that you have not checked yourself.",
+                    TextWrapping = TextWrapping.Wrap, Opacity = 0.8,
+                },
+                understood,
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { save, cancel } },
+            },
+        };
+    }
+
+    /// <summary>True when the person chose to save.</summary>
+    public bool Proceed { get; private set; }
+
+    public override bool StretchHeight => false;
+}
