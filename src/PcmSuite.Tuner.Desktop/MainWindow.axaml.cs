@@ -93,8 +93,7 @@ public partial class MainWindow : Window
         };
 
         // The pieces that need the other apps: say where the file is instead (in the Tuner's own status line).
-        this.tune.SendToFlashRequested += path =>
-            this.tune.Status = $"Open {path} in PCM Hammer (or the full PcmSuite) to flash it.";
+        // There is no Send to Flash here: it is shown only where TuneViewModel.FlashAvailable is set, which the PcmSuite host does.
         this.tune.FlashReadRequested += project =>
             this.tune.Status = $"Read the PCM with PCM Hammer, then save the file in {project.ReadsFolder} and open it here.";
 

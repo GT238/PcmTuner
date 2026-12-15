@@ -312,13 +312,19 @@ public sealed class SaveReviewPage : OverlayPage
                 PcmSuite.Tune.ReviewLevel.Review => "REVIEW",
                 _ => "info  ",
             };
-            list.Children.Add(new TextBlock
+            TextBlock line = new()
             {
                 Text = tag + "  " + f.Text,
                 TextWrapping = TextWrapping.Wrap,
                 FontFamily = new FontFamily("Consolas, Menlo, monospace"),
-                Foreground = f.Level == PcmSuite.Tune.ReviewLevel.Stop ? Brushes.IndianRed : f.Level == PcmSuite.Tune.ReviewLevel.Review ? Brushes.Orange : null,
-            });
+            };
+            // An explicit null brush would hide the text on a dark theme; leave the theme's colour for information lines.
+            if (f.Level != PcmSuite.Tune.ReviewLevel.Info)
+            {
+                line.Foreground = f.Level == PcmSuite.Tune.ReviewLevel.Stop ? Brushes.IndianRed : Brushes.Orange;
+            }
+
+            list.Children.Add(line);
         }
 
         CheckBox understood = new()
@@ -346,7 +352,7 @@ public sealed class SaveReviewPage : OverlayPage
                 new TextBlock
                 {
                     Text = stop
-                        ? "The file can still be saved to look at or keep, but it will not be offered for flashing, and this warning goes into the change log."
+                        ? "The file can still be saved to look at or keep, but it is marked do not flash (the full PcmSuite will not offer it to the Flash tab), and this warning goes into the change log."
                         : "Nothing here proves the file is wrong, and nothing proves it is right. Never write a file to a vehicle that you have not checked yourself.",
                     TextWrapping = TextWrapping.Wrap, Opacity = 0.8,
                 },
