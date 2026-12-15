@@ -244,7 +244,9 @@ public sealed class DefinitionCheckPage : OverlayPage
         List<string> lines = new();
         foreach (PcmSuite.Tune.MovedTable m in result.Moved.Take(60))
         {
-            lines.Add($"{m.Table.Name}: definition 0x{m.Table.Address:X}, code 0x{m.CodeAddress:X} ({(m.Delta >= 0 ? "+" : "-")}0x{Math.Abs(m.Delta):X})");
+            lines.Add(m.AxesOnly
+                ? $"{m.Table.Name}: data at 0x{m.Table.Address:X} is right, an axis is somewhere else"
+                : $"{m.Table.Name}: definition 0x{m.Table.Address:X}, code 0x{m.CodeAddress:X} ({(m.Delta >= 0 ? "+" : "-")}0x{Math.Abs(m.Delta):X})");
         }
 
         if (result.Moved.Count > 60)
