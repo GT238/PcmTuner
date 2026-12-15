@@ -10,7 +10,7 @@
     <DockPanel>
 
         <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
-            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" Opacity="0.8"/>
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" Opacity="0.92"/>
             <Button Grid.Column="1" Content="Apply to table" Click="OnApply" IsEnabled="{Binding HasResults}" Margin="8,0,0,0"
                     ToolTip.Tip="Writes the proposed values into the open table as one edit you can undo"/>
             <Button Grid.Column="2" Content="Close" Click="OnClose" Margin="8,0,0,0"/>
@@ -23,7 +23,7 @@
                 <StackPanel Spacing="4">
                     <TextBlock Text="Suggest corrections from a log" FontSize="16" FontWeight="SemiBold"/>
                     <TextBlock TextWrapping="Wrap"><Run Text="Table:"/> <Run Text="{Binding TableName}" FontWeight="SemiBold"/></TextBlock>
-                    <TextBlock TextWrapping="Wrap" Opacity="0.7"
+                    <TextBlock TextWrapping="Wrap" Opacity="0.92"
                                Text="Each logged sample is placed in the nearest cell using the table's own axes. A cell's correction is the average over its samples. Only meaningful for driving where this table actually sets the fuelling (for example speed-density, or MAF failure), so treat the result as a suggestion to review."/>
                 </StackPanel>
 
@@ -68,7 +68,7 @@
 
                     <Expander Header="Leave out samples that cannot be trusted" IsExpanded="True" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="6">
-                            <TextBlock TextWrapping="Wrap" Opacity="0.7"
+                            <TextBlock TextWrapping="Wrap" Opacity="0.92"
                                        Text="A cold engine, a closed throttle (fuel cut) and a throttle that is moving all give readings that do not belong to the cell they landed in. Each rule works when its column is chosen; pick (none) to switch it off. After Calculate, the summary says how many samples each rule left out."/>
                             <Grid ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
                                 <TextBlock Text="Coolant" VerticalAlignment="Center"/>
@@ -112,7 +112,7 @@
                         <DataTemplate DataType="vm:VeCellResult">
                             <StackPanel Margin="0,4">
                                 <TextBlock Text="{Binding Where}" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace"/>
-                                <TextBlock Opacity="0.85" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace">
+                                <TextBlock Opacity="0.92" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace">
                                     <Run Text="{Binding Change}"/>  <Run Text="{Binding Samples}"/><Run Text=" samples"/>
                                 </TextBlock>
                             </StackPanel>

@@ -246,20 +246,20 @@
             <Grid Grid.Column="3" Margin="10,0,0,0" VerticalAlignment="Center" RowDefinitions="Auto,Auto">
                 <Grid x:Name="NameRow" ColumnDefinitions="2*,*">
                     <TextBlock Text="{Binding BinName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding BinName}"/>
-                    <TextBlock Grid.Column="1" Text="{Binding XdfName}" Opacity="0.7" Margin="10,0,0,0"
+                    <TextBlock Grid.Column="1" Text="{Binding XdfName}" Opacity="0.92" Margin="10,0,0,0"
                                TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding XdfName}"/>
                 </Grid>
                 <Grid Grid.Row="1" ColumnDefinitions="2*,*" Margin="0,1,0,0">
                     <StackPanel>
                         <!-- What GM's records say about the BIN when it was opened, saved or last checked: in orange when it is not stock. -->
-                        <TextBlock Text="{Binding GmCheckSummary}" FontSize="12" TextTrimming="CharacterEllipsis" Opacity="0.7"
+                        <TextBlock Text="{Binding GmCheckSummary}" FontSize="12" TextTrimming="CharacterEllipsis" Opacity="0.92"
                                    IsVisible="{Binding IsStockOrNoRecord}"
                                    ToolTip.Tip="Each segment's CVN compared with GM's record for its part number. Check checksums shows the segment table."/>
                         <TextBlock Text="{Binding GmCheckSummary}" FontSize="12" TextTrimming="CharacterEllipsis"
                                    Foreground="#E8A838" FontWeight="SemiBold" IsVisible="{Binding IsNotStock}"
                                    ToolTip.Tip="At least one segment differs from what GM released under its part number: expected for a tune, a warning for a file sold or filed as stock. Check checksums shows which."/>
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Opacity="0.7" FontSize="12" Margin="10,0,0,0"
+                    <TextBlock Grid.Column="1" Opacity="0.92" FontSize="12" Margin="10,0,0,0"
                                TextTrimming="CharacterEllipsis" IsVisible="{Binding HasProject}">
                         <Run Text="Project:"/> <Run Text="{Binding ProjectTitle}" FontWeight="SemiBold"/>
                     </TextBlock>
@@ -352,10 +352,10 @@
                                     <DataTemplate DataType="vm:PatchEntryRow">
                                         <StackPanel Margin="0,0,0,8">
                                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                            <TextBlock FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace" Opacity="0.8">
+                                            <TextBlock FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace" Opacity="0.92">
                                                 <Run Text="{Binding Address}"/> <Run Text="{Binding Size}"/>
                                             </TextBlock>
-                                            <TextBlock Text="{Binding Data}" TextWrapping="Wrap" Opacity="0.7"
+                                            <TextBlock Text="{Binding Data}" TextWrapping="Wrap" Opacity="0.92"
                                                        FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace"/>
                                         </StackPanel>
                                     </DataTemplate>
@@ -368,7 +368,7 @@
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Editor.Name}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="SelectionText" VerticalAlignment="Center" FontSize="12" Opacity="0.8"
+                                <TextBlock x:Name="SelectionText" VerticalAlignment="Center" FontSize="12" Opacity="0.92"
                                            ToolTip.Tip="Click a cell, drag or Shift+click for a block; click a heading for a row or column. Type to edit, Enter to commit (Shift+Enter fills the block), +/- nudge, Ctrl+C/V/Z/Y"/>
                                 <TextBlock x:Name="LiveStatus" VerticalAlignment="Center" IsVisible="False" Foreground="#4FC3F7" FontSize="12"/>
                             </StackPanel>
@@ -389,7 +389,7 @@
                                     <TextBlock Text="Pin" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </ToggleButton>
-                            <TextBlock Text="Tag" VerticalAlignment="Center" Opacity="0.7"/>
+                            <TextBlock Text="Tag" VerticalAlignment="Center" Opacity="0.92"/>
                             <ComboBox ItemsSource="{x:Static vm:TuneViewModel.TagChoices}"
                                       SelectedItem="{Binding SelectedTag}" MinWidth="130"/>
                             <Button Content="Copy" Click="OnCopyTable" IsVisible="{Binding !Editor.IsFlag}"
@@ -415,7 +415,7 @@
                             </StackPanel>
 <StackPanel Orientation="Horizontal" Spacing="14" IsVisible="{Binding !Editor.IsFlag}">
                             <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding !Editor.IsFlag}">
-                                <TextBlock Text="Scale ×" VerticalAlignment="Center" Opacity="0.7"/>
+                                <TextBlock Text="Scale ×" VerticalAlignment="Center" Opacity="0.92"/>
                                 <NumericUpDown x:Name="ScaleBox" Value="1.05" Increment="0.01" Minimum="0.01" Maximum="10"
                                                FormatString="0.0##" MinWidth="130"
                                                ToolTip.Tip="Factor to multiply by, for example 1.05 for +5%"/>
@@ -423,7 +423,7 @@
                                         ToolTip.Tip="Multiply the selected cells (or the whole table when only one cell is selected) by this factor"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding !Editor.IsFlag}">
-                                <TextBlock Text="Add" VerticalAlignment="Center" Opacity="0.7"/>
+                                <TextBlock Text="Add" VerticalAlignment="Center" Opacity="0.92"/>
                                 <NumericUpDown x:Name="AddBox" Value="1" Increment="0.5" Minimum="-100000" Maximum="100000"
                                                FormatString="0.0##" MinWidth="130"
                                                ToolTip.Tip="An amount to add, in the table's own units (negative to subtract)"/>
@@ -447,9 +447,9 @@
                         </ScrollViewer>
                         <StackPanel Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6" MaxWidth="460"
                                     IsHitTestVisible="False" IsVisible="{Binding !HasSelectedTable}">
-                            <TextBlock Text="Choose a table" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Opacity="0.85"/>
-                            <TextBlock Text="Pick one from the list on the left, or type in the search box above it." HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Opacity="0.6"/>
-                            <TextBlock Text="Click a cell, drag or Shift+click to select a block. Type to edit, Ctrl+Z to undo. Nothing is written to a file until you use Save As." HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Opacity="0.5" FontSize="12"/>
+                            <TextBlock Text="Choose a table" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Opacity="0.92"/>
+                            <TextBlock Text="Pick one from the list on the left, or type in the search box above it." HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Opacity="0.8"/>
+                            <TextBlock Text="Click a cell, drag or Shift+click to select a block. Type to edit, Ctrl+Z to undo. Nothing is written to a file until you use Save As." HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Opacity="0.8" FontSize="12"/>
                         </StackPanel>
                     </Grid>
                     </Grid>
@@ -465,7 +465,7 @@
                                      MinHeight="56" MaxHeight="110" PlaceholderText="Notes for this table (kept per BIN)..."
                                      Text="{Binding SelectedNote}" IsVisible="{Binding HasSelectedTable}"/>
                             <ScrollViewer MaxHeight="170" VerticalScrollBarVisibility="Auto">
-                                <SelectableTextBlock Text="{Binding Details}" TextWrapping="Wrap" Opacity="0.8"
+                                <SelectableTextBlock Text="{Binding Details}" TextWrapping="Wrap" Opacity="0.92"
                                                      FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace"/>
                             </ScrollViewer>
                         </StackPanel>
