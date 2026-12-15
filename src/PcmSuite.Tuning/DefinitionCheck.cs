@@ -4,9 +4,12 @@ using PcmSuite.Tuning.Core.Seeker;
 namespace PcmSuite.Tune;
 
 /// <summary>A table whose address the BIN's code disagrees with: the definition says <see cref="Table"/>.Address, the code points at <see cref="CodeAddress"/>.</summary>
-public sealed record MovedTable(TableDefinition Table, uint CodeAddress, string Signature)
+public sealed record MovedTable(TableDefinition Table, uint CodeAddress, string Signature, TableDefinition? Found = null)
 {
     public long Delta => (long)this.CodeAddress - this.Table.Address;
+
+    /// <summary>The data is where the code says, but an axis stored in the BIN is not.</summary>
+    public bool AxesOnly => this.Delta == 0;
 }
 
 /// <summary>The outcome of <see cref="DefinitionCheck.Run"/>.</summary>
@@ -80,13 +83,15 @@ public static class DefinitionCheck
                 continue;
             }
 
-            if (match.Address == found.Address)
+            bool axesDiffer = SameShape(match, found) && match.RowAddressOverrides == null &&
+                              (AxisAt(match.XAxis, found.XAxis) || AxisAt(match.YAxis, found.YAxis));
+            if (match.Address == found.Address && !axesDiffer)
             {
                 confirmed.Add(match);
             }
             else if (SameShape(match, found) && match.RowAddressOverrides == null)
             {
-                moved.Add(new MovedTable(match, found.Address, hit.Signature.Pattern));
+                moved.Add(new MovedTable(match, found.Address, hit.Signature.Pattern, found));
             }
             else
             {
@@ -94,7 +99,7 @@ public static class DefinitionCheck
             }
         }
 
-        (long, int) common = moved.GroupBy(m => m.Delta).OrderByDescending(g => g.Count()).Select(g => (g.Key, g.Count())).FirstOrDefault();
+        (long, int) common = moved.Where(m => !m.AxesOnly).GroupBy(m => m.Delta).OrderByDescending(g => g.Count()).Select(g => (g.Key, g.Count())).FirstOrDefault();
         return new DefinitionCheckResult
         {
             Confirmed = confirmed,
@@ -113,6 +118,9 @@ public static class DefinitionCheck
     private static string NameKey(string name) =>
         SignatureLearner.Key(System.Text.RegularExpressions.Regex.Replace(name, @"\s*\((0x[0-9A-Fa-f]+|[^()]{1,12})\)(\s*#\d+)?\s*$", string.Empty));
 
+    /// <summary>Both have an axis stored in the BIN and the code puts it somewhere else.</summary>
+    private static bool AxisAt(AxisSource? mine, AxisSource? code) => mine != null && code != null && mine.Address != code.Address;
+
     private static bool SameShape(TableDefinition a, TableDefinition b) =>
         a.Rows == b.Rows && a.Columns == b.Columns && a.ElementBits == b.ElementBits;
 
@@ -126,14 +134,27 @@ public static class DefinitionCheck
     /// <summary>The definitions with each given table's address set to what the code says. Everything else is copied as it is.</summary>
     public static List<TableDefinition> Correct(IReadOnlyList<TableDefinition> tables, IEnumerable<MovedTable> fixes)
     {
-        Dictionary<TableDefinition, uint> to = fixes.ToDictionary(f => f.Table, f => f.CodeAddress);
+        Dictionary<TableDefinition, MovedTable> to = fixes.ToDictionary(f => f.Table);
         List<TableDefinition> result = new(tables.Count);
         foreach (TableDefinition t in tables)
         {
             TableDefinition copy = t.Clone();
-            if (to.TryGetValue(t, out uint address))
+            if (to.TryGetValue(t, out MovedTable? fix))
             {
-                copy.Address = address;
+                copy.Address = fix.CodeAddress;
+                // An axis stored in the BIN goes where the code says it is, when the code says; otherwise it stays.
+                if (fix.Found != null)
+                {
+                    if (copy.XAxis != null && fix.Found.XAxis != null)
+                    {
+                        copy.XAxis.Address = fix.Found.XAxis.Address;
+                    }
+
+                    if (copy.YAxis != null && fix.Found.YAxis != null)
+                    {
+                        copy.YAxis.Address = fix.Found.YAxis.Address;
+                    }
+                }
             }
 
             result.Add(copy);

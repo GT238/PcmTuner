@@ -89,4 +89,49 @@ public class DefinitionCheckTests
         Assert.Empty(r.Moved);
         Assert.Single(r.Confirmed);
     }
+
+    private static TableDefinition WithAxes(TableDefinition t, uint x, uint y)
+    {
+        t.XAxis = new AxisSource { Address = x, Count = t.Columns };
+        t.YAxis = new AxisSource { Address = y, Count = t.Rows };
+        return t;
+    }
+
+    [Fact]
+    public void A_moved_table_takes_its_axes_to_the_addresses_the_code_gives()
+    {
+        var mine = WithAxes(T("Spark", 0x1000, 4, 3), 0x0F00, 0x0F20);
+        var code = WithAxes(T("Spark", 0x1100, 4, 3), 0x1000, 0x1030);
+        var r = DefinitionCheck.Run(new[] { mine }, Seek(code));
+        var fixedList = DefinitionCheck.Correct(new[] { mine }, r.Moved);
+        Assert.Equal(0x1100u, fixedList[0].Address);
+        Assert.Equal(0x1000u, fixedList[0].XAxis!.Address);
+        Assert.Equal(0x1030u, fixedList[0].YAxis!.Address);
+        Assert.Equal(0x0F00u, mine.XAxis!.Address);
+    }
+
+    [Fact]
+    public void A_table_whose_data_is_right_but_axis_is_elsewhere_is_reported_as_axes_only()
+    {
+        var mine = WithAxes(T("Spark", 0x1000, 4, 3), 0x0F00, 0x0F20);
+        var code = WithAxes(T("Spark", 0x1000, 4, 3), 0x0F10, 0x0F20);
+        var r = DefinitionCheck.Run(new[] { mine }, Seek(code));
+        MovedTable m = Assert.Single(r.Moved);
+        Assert.True(m.AxesOnly);
+        Assert.Empty(r.Confirmed);
+        Assert.Equal(0x1000u, DefinitionCheck.Correct(new[] { mine }, r.Moved)[0].Address);
+        Assert.Equal(0x0F10u, DefinitionCheck.Correct(new[] { mine }, r.Moved)[0].XAxis!.Address);
+        Assert.Equal(0, r.CommonShift.Count);
+    }
+
+    [Fact]
+    public void An_axis_the_code_says_nothing_about_stays_where_it_is()
+    {
+        var mine = WithAxes(T("Spark", 0x1000, 4, 3), 0x0F00, 0x0F20);
+        var code = T("Spark", 0x1100, 4, 3);
+        var r = DefinitionCheck.Run(new[] { mine }, Seek(code));
+        var fixedList = DefinitionCheck.Correct(new[] { mine }, r.Moved);
+        Assert.Equal(0x1100u, fixedList[0].Address);
+        Assert.Equal(0x0F00u, fixedList[0].XAxis!.Address);
+    }
 }
