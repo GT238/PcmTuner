@@ -301,7 +301,7 @@ public partial class TuneView : UserControl
         bool selected = editor.Selection is { } range && range.Contains(row, column);
         bool changed = editor.IsChanged(row, column);
         TextBox box = this.cells[row, column];
-        box.BorderBrush = live ? Brushes.DeepSkyBlue : selected ? Brushes.White : changed ? Brushes.Orange : null;
+        box.BorderBrush = live ? Brushes.DeepSkyBlue : selected ? (this.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light ? Brushes.Black : Brushes.White) : changed ? Brushes.Orange : null;
         box.BorderThickness = live ? new Thickness(3) : selected || changed ? new Thickness(2) : new Thickness(1);
     }
 

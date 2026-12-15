@@ -3,6 +3,14 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-21
+
+**Light and dark look checked**
+
+- The tables, menus, definition check, hex view, segment swap, segment files, compare workbench and patch screens were looked at in both themes; no further layout fixes were needed.
+- The selected cell's border is black in the light theme (white on a light page was invisible).
+- `PCMSUITE_THEME=light` or `dark` (environment variable) overrides the Windows theme when the Tuner starts, for checking both looks.
+
 ## 2026-12-20
 
 **Interface polish**
