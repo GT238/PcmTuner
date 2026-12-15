@@ -371,6 +371,13 @@ namespace PcmSuite.Tuning.Core.Models
             return ev.Apply(rawX);
         }
 
+        /// <summary>
+        /// The expression engine follows C#, where 1000/256 is whole-number division (3). XDF equations mean ordinary
+        /// arithmetic, as TunerPro does, so whole-number literals are made decimal: 1000/256 stays 3.90625.
+        /// </summary>
+        public static string PromoteIntegerLiterals(string equation) =>
+            Regex.Replace(equation, @"(?<![\w.])(\d+)(?![\w.])", "$1.0");
+
         // ── Cached evaluators ─────────────────────────────────────────
         // Parsing an equation (regexes, or building a DynamicExpresso interpreter) is far costlier than
         // evaluating it, and a table edit re-reads every cell several times.
@@ -445,7 +452,7 @@ namespace PcmSuite.Tuning.Core.Models
             {
                 var interp = new Interpreter();
                 Func<double, double, double> compiled =
-                    interp.ParseAsDelegate<Func<double, double, double>>(equation, "X", "x");
+                    interp.ParseAsDelegate<Func<double, double, double>>(PromoteIntegerLiterals(equation), "X", "x");
                 return new Evaluator(equation, false, 0, 0, compiled);
             }
             catch
