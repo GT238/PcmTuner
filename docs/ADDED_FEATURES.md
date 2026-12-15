@@ -3,6 +3,14 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-14
+
+**Export every value to a text file** - `Tune > Records > Export data to text file...`
+
+- Writes each single value as a `SCALAR:` line and each table as a `TABLE:` block (axis headings, then every row) for the open BIN and definition.
+- The layout follows TunerPro's "Export Data To Text File", so the two programs' exports of the same BIN and definition can be compared.
+- Found while doing that comparison on the 12587603 BIN: whole-number division in equations and the low-byte-first flag (`0x02`) were read differently from TunerPro; both are fixed.
+
 ## 2026-12-04
 
 **Save a calibration segment as a file** - `Tune > Tools > Segment files...`

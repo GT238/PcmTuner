@@ -1661,6 +1661,42 @@ public partial class TuneView : UserControl
         }
     }
 
+    private async void OnExportData(object? sender, RoutedEventArgs e)
+    {
+        TopLevel? top = TopLevel.GetTopLevel(this);
+        if (top == null || this.ViewModel == null)
+        {
+            return;
+        }
+
+        if (this.ViewModel.BinPath == null)
+        {
+            this.ViewModel.Status = "Open a BIN first.";
+            return;
+        }
+
+        string baseName = Path.GetFileNameWithoutExtension(this.ViewModel.BinPath);
+        IStorageFile? file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Export data to text file",
+            SuggestedFileName = baseName + "_data.txt",
+            DefaultExtension = "txt",
+            FileTypeChoices = new[] { new FilePickerFileType("Text files") { Patterns = new[] { "*.txt" } } },
+        });
+
+        if (file?.TryGetLocalPath() is { } path)
+        {
+            try
+            {
+                await this.ViewModel.ExportDataAsync(path);
+            }
+            catch (Exception ex)
+            {
+                this.ViewModel.Status = "Could not export the data: " + ex.Message;
+            }
+        }
+    }
+
     private async void OnCheckChecksums(object? sender, RoutedEventArgs e)
     {
         if (this.ViewModel != null)
