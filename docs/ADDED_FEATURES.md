@@ -3,6 +3,18 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-15 (later)
+
+**Check definition against this BIN** - `Tune > Definitions > Check definition against this BIN...`
+
+- The code of a PCM loads each table's address, and the seeker's signature libraries say how to find that code, so the address the code holds is
+  evidence of where a table really is. The check compares every table of the loaded definition with it: *confirmed*, *somewhere else* (same name
+  and shape, different address), or *cannot be checked* (no signature speaks about it).
+- When many tables are off by one distance it says so, which is what a variant OS looks like. On the 12587603 and 12212156 sample BINs a
+  definition moved by +0x20 was found as 1,100+ tables each 0x20 away.
+- *Move N tables* sets those addresses to the code's in this session's copy (one step, `Undo definition change` takes it back; the XDF that was
+  opened is not changed). Tables the code puts at another size are listed as notes and never moved.
+
 ## 2026-12-15
 
 **Export definitions to CSV** - `Tune > Definitions > Export definitions to CSV...`

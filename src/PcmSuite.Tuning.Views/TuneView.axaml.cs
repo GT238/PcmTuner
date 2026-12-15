@@ -1218,6 +1218,47 @@ public partial class TuneView : UserControl
         }
     }
 
+    private async void OnCheckDefinition(object? sender, RoutedEventArgs e)
+    {
+        TuneViewModel? vm = this.ViewModel;
+        if (vm == null)
+        {
+            return;
+        }
+
+        if (vm.BinData == null)
+        {
+            vm.Status = "Open a BIN first, then its definition can be checked against it.";
+            return;
+        }
+
+        vm.Status = "Checking the definition against the code of this BIN...";
+        PcmSuite.Tune.DefinitionCheckResult? result;
+        try
+        {
+            result = await vm.CheckDefinitionAsync();
+        }
+        catch (Exception ex)
+        {
+            vm.Status = "The definition could not be checked: " + ex.Message;
+            return;
+        }
+
+        if (result == null)
+        {
+            vm.Status = "No signature library applies to a BIN of this size, so its tables cannot be checked against its code.";
+            return;
+        }
+
+        vm.Status = PcmSuite.Tune.DefinitionCheck.Summary(result);
+        DefinitionCheckPage page = new(result);
+        await this.ShowOverlayAsync(page);
+        if (page.Apply && result.Moved.Count > 0)
+        {
+            vm.ApplyDefinitionCorrections(result.Moved);
+        }
+    }
+
     private async void OnBulkEdit(object? sender, RoutedEventArgs e)
     {
         TuneViewModel? vm = this.ViewModel;

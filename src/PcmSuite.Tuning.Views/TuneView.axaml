@@ -123,6 +123,10 @@
                               ToolTip.Tip="Save every table and value of this definition to a CSV file (name, address, size, rows, columns, units, equation...) that opens in a spreadsheet and can be imported again">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Export}"/></MenuItem.Icon>
                     </MenuItem>
+                    <MenuItem Header="Check definition against this BIN..." Click="OnCheckDefinition"
+                              ToolTip.Tip="Compare each table's address with the address the BIN's own code holds for it: which are confirmed, which are somewhere else, and move the ones that are">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Scan}"/></MenuItem.Icon>
+                    </MenuItem>
                     <MenuItem Header="Bulk edit..." Click="OnBulkEdit"
                               ToolTip.Tip="Change the sign, the byte order or every address of the whole definition at once, for example to move an XDF to a variant whose tables sit a fixed distance away">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Table}"/></MenuItem.Icon>
