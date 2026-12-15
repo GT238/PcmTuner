@@ -3,6 +3,14 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-17
+
+**Wider P59 signature library** - `src/PcmSuite.Tuning.Views/Data/Signatures/p59.json`
+
+- Learned from ten OSs instead of three (1,267 signatures, up from 1,161). On the more distant OSs about 200 more tables per BIN are placed (12593058 66% to 77%, 12592618 66% to 77%).
+- Where the shipped library and one built without that OS both place a table, they agree on about 99.5% of them. The disagreements favour the new library (the old one landed on 0xFFFF/0x0000 or in the code area).
+- The new placements are derived, not verified: review the Check dialog's moved list before applying it. P01 is unchanged.
+
 ## 2026-12-16
 
 **Save edits into an XDF file** - `Tune > Definitions > Save edits into an XDF file...`
