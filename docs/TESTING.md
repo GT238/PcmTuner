@@ -13,21 +13,30 @@ A file this program saves is a suggestion. If you flash one with PCM Hammer or a
 Keep your original read, use a stable power supply, and only flash a file that Save As reported as valid. The checksum fixing has been
 tested on real P01 files; P59 uses the same code but has had much less testing.
 
+Save As now **checks the file first** and shows a review page. A *Stop* result (the checksums are not valid, the size changed, the operating
+system code changed, or you edited a table the code reads elsewhere) means the file must not be flashed. A *Review* result lists what to look at
+(bytes outside any table, a table's maximum more than tripled, a table the Tuner could not confirm). Read it before you use the file.
+Table positions in a BIN without its own XDF are **derived from other BINs, not verified**: check them against a known-good source.
+
 ## Starting
 
 1. Unzip anywhere and run `PcmSuiteTuner.exe`.
-2. Menu (the button at the top left), then **Projects...** to make a project for a vehicle, or **Add BIN...** to open one.
+2. Use the **File** menu: **Projects...** to make a project for a vehicle, or **Add BIN...** (or the **Open BIN...** button) to open one.
 3. Put your XDFs in `Documents\PcmSuite Projects\XDFs`. The Tuner picks the one whose file name carries the BIN's operating system number.
    **Use unprotected XDFs.** Some XDFs (including many downloaded for TunerPro) are protected: the author has scrambled the file, so only TunerPro can
    open it, and this program says it cannot. The BIN still opens without tables, but you need an unprotected copy of that XDF to edit it.
 4. Optional: put other BINs (factory files, a friend's tune) in `Documents\PcmSuite Projects\Reference BINs`.
 
-Your files are never uploaded or sent anywhere: the program has no code that contacts a server. A link in Help or Credits opens your web browser only if you click it.
+Your files are never uploaded or sent anywhere. The only use of the internet is the optional **From the catalogue...** list in the segment swap
+page, which is **off until you agree** and only downloads public files (nothing about your BIN or you is sent). A link in Help or Credits
+opens your web browser only if you click it.
 
 ## What to try (and what we most want to hear about)
 
 - Open a BIN that has an XDF, and one that does not (it should still open for the hex view).
-- Edit a table, undo it, save with **Save As**, and check that the result is reported valid.
+- Edit a table, undo it, save with **Save As**, read the review page, and check that the result is reported valid. Try the table tools
+  (**Set equal**, **Across**, **Down**, **Add**, **Interpolate**, **Smooth**).
+- Look at the light and dark looks (they follow the Windows setting) and a small window: does anything look cramped, faint or cut off?
 - **Compare with BIN...**, the **compare workbench**, and copying a table from one BIN into another (with undo).
 - With a Logger CSV log from a real drive: the **log map** and the **VE wizard**. These have never been tried on a real vehicle log, so
   this is the most useful test. Do the suggested corrections look sensible for your engine? (A log from a real drive, with the engine running,
@@ -48,6 +57,7 @@ file paths (so your user name), but never the contents of your BIN files.
 ## Where things are kept
 
 - Projects, XDFs and Reference BINs: `Documents\PcmSuite Projects`
+- BINs saved outside a project: `Documents\PcmSuite Tuner Saves` (Save As will not write into a Tuning Files catalogue clone)
 - Settings and crash logs: `%APPDATA%\PcmSuite`
 
 To remove the program, delete its folder. Your projects stay where they are.
