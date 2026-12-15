@@ -181,7 +181,7 @@ public class ReferenceFinderTests : IDisposable
     [Fact]
     public void RealFiles_ForTheTruckBin_TheTahoeRanksFirst()
     {
-        string projects = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PcmSuite Projects");
+        string projects = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), TestData.RealProjectsFolderName);
         string library = Path.Combine(projects, "XDFs");
         string? truck = Directory.Exists(projects)
             ? Directory.GetFiles(projects, "pcm_read_20260408_140451.bin", SearchOption.AllDirectories).FirstOrDefault()

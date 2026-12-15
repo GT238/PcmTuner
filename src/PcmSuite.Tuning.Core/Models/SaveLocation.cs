@@ -10,7 +10,7 @@ namespace PcmSuite.Tuning.Core.Models
         /// <summary>Where Save As starts outside a project: a folder of its own, created when needed.</summary>
         public static string DefaultFolder()
         {
-            string folder = Path.Combine(AppPaths.DocumentsFolder, "PcmSuite Tuner Saves");
+            string folder = Path.Combine(AppPaths.DocumentsFolder, "PcmTuner Saves");
             try
             {
                 Directory.CreateDirectory(folder);

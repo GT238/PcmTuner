@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace PcmSuite.Tuning.Core.Models;
 
 /// <summary>
-/// Short descriptions of the standard (generic) trouble codes, written for PcmSuite from the published SAE J2012 meanings.
+/// Short descriptions of the standard (generic) trouble codes, written for the Tuner from the published SAE J2012 meanings.
 /// Only codes whose meaning is the same on every make are listed; GM-specific P1xxx codes are deliberately left out because
 /// their meaning varies by model.
 /// </summary>

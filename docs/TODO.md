@@ -11,7 +11,7 @@ P12/P12b (`P04Checksum.cs`, `SimpleChecksums.cs`, `E38Checksum.cs` and `P12Check
 
 **How:** keep the rule the P01/P59 code follows: mirror PCM Hammer's `FileValidator` (in `extern/PcmHammer/Apps/PcmLibrary/Misc/`)
 for each family, then run the validator on the result. That way fixing and flash-time checking always agree. Do not ship joukoy's
-TunerPro checksum plugins: they are Windows DLLs with no source in their repository, and PcmSuite runs beyond Windows.
+TunerPro checksum plugins: they are Windows DLLs with no source in their repository, and the Tuner is meant to run beyond Windows.
 
 Families, roughly in order of how often people tune them (see `FileValidator.cs` around lines 250-380 for each type's layout):
 - [x] P04 / P04 early (V6: Impala 3400, Grand Am, Monte Carlo, Venture). Tested on made-up images of each layout and on PCM Hammer's

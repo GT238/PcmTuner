@@ -8,20 +8,20 @@ namespace PcmSuite.Tests;
 public sealed class DefinitionBulkEditTests : IDisposable
 {
     private readonly string scratch = Path.Combine(Path.GetTempPath(), "pcmsuite-bulk-" + Guid.NewGuid().ToString("N"));
-    private readonly string? oldData = Environment.GetEnvironmentVariable("PCMSUITE_DATA");
-    private readonly string? oldDocs = Environment.GetEnvironmentVariable("PCMSUITE_DOCS");
+    private readonly string? oldData = Environment.GetEnvironmentVariable("PCMTUNER_DATA");
+    private readonly string? oldDocs = Environment.GetEnvironmentVariable("PCMTUNER_DOCS");
 
     public DefinitionBulkEditTests()
     {
         Directory.CreateDirectory(this.scratch);
-        Environment.SetEnvironmentVariable("PCMSUITE_DATA", this.scratch);
-        Environment.SetEnvironmentVariable("PCMSUITE_DOCS", this.scratch);
+        Environment.SetEnvironmentVariable("PCMTUNER_DATA", this.scratch);
+        Environment.SetEnvironmentVariable("PCMTUNER_DOCS", this.scratch);
     }
 
     public void Dispose()
     {
-        Environment.SetEnvironmentVariable("PCMSUITE_DATA", this.oldData);
-        Environment.SetEnvironmentVariable("PCMSUITE_DOCS", this.oldDocs);
+        Environment.SetEnvironmentVariable("PCMTUNER_DATA", this.oldData);
+        Environment.SetEnvironmentVariable("PCMTUNER_DOCS", this.oldDocs);
         try { Directory.Delete(this.scratch, true); } catch { }
     }
 

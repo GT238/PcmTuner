@@ -118,18 +118,18 @@ public class SavePathTests
     {
         string scratch = Path.Combine(Path.GetTempPath(), "pcmsuite-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(scratch);
-        string? oldData = Environment.GetEnvironmentVariable("PCMSUITE_DATA");
-        string? oldDocs = Environment.GetEnvironmentVariable("PCMSUITE_DOCS");
-        Environment.SetEnvironmentVariable("PCMSUITE_DATA", scratch);
-        Environment.SetEnvironmentVariable("PCMSUITE_DOCS", scratch);
+        string? oldData = Environment.GetEnvironmentVariable("PCMTUNER_DATA");
+        string? oldDocs = Environment.GetEnvironmentVariable("PCMTUNER_DOCS");
+        Environment.SetEnvironmentVariable("PCMTUNER_DATA", scratch);
+        Environment.SetEnvironmentVariable("PCMTUNER_DOCS", scratch);
         try
         {
             await body(scratch);
         }
         finally
         {
-            Environment.SetEnvironmentVariable("PCMSUITE_DATA", oldData);
-            Environment.SetEnvironmentVariable("PCMSUITE_DOCS", oldDocs);
+            Environment.SetEnvironmentVariable("PCMTUNER_DATA", oldData);
+            Environment.SetEnvironmentVariable("PCMTUNER_DOCS", oldDocs);
             try { Directory.Delete(scratch, true); } catch { }
         }
     }

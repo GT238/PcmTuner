@@ -10,7 +10,7 @@ namespace PcmSuite.Tests;
 /// The golden vectors of the Tuning Files archive (spec/SEGMENTS.md there): the correct answer, for each of its real P01/P59 BINs, to
 /// "which segments, what part numbers, what CVNs, are the checksums right, what does GM's record say". The Tuner's code must give exactly
 /// those answers, so the Tuner, the archive and PcmForge cannot drift apart. A vector holds no bytes: it names a BIN by sha256, and
-/// the BIN is looked for in the archive checkout next to this repository, or in the folders of PCMSUITE_VECTOR_BINS.
+/// the BIN is looked for in the archive checkout next to this repository, or in the folders of PCMTUNER_VECTOR_BINS.
 /// </summary>
 public class VectorConformanceTests
 {
@@ -19,14 +19,14 @@ public class VectorConformanceTests
         "OS", "EngineCal", "EngineDiag", "TransCal", "TransDiag", "Fuel", "System", "Speedometer",
     };
 
-    /// <summary>The vectors folder: PCMSUITE_VECTORS, else the archive checkout next to this repository.</summary>
+    /// <summary>The vectors folder: PCMTUNER_VECTORS, else the archive checkout next to this repository.</summary>
     private static string VectorFolder =>
-        Environment.GetEnvironmentVariable("PCMSUITE_VECTORS")
+        Environment.GetEnvironmentVariable("PCMTUNER_VECTORS")
         ?? Path.GetFullPath(Path.Combine(TestData.Root, "..", "Tuning FIles", "spec", "vectors"));
 
     private static IEnumerable<string> BinFolders()
     {
-        string? extra = Environment.GetEnvironmentVariable("PCMSUITE_VECTOR_BINS");
+        string? extra = Environment.GetEnvironmentVariable("PCMTUNER_VECTOR_BINS");
         if (!string.IsNullOrEmpty(extra))
         {
             foreach (string folder in extra.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
@@ -240,11 +240,11 @@ public class VectorConformanceTests
         {
             if (!Directory.Exists(VectorFolder))
             {
-                this.Skip = $"No vectors folder at {VectorFolder} (set PCMSUITE_VECTORS, or check out the Tuning Files archive next to this repository)";
+                this.Skip = $"No vectors folder at {VectorFolder} (set PCMTUNER_VECTORS, or check out the Tuning Files archive next to this repository)";
             }
             else if (!Vectors().Any(v => BinsBySha.Value.ContainsKey(v.GetProperty("sha256").GetString()!)))
             {
-                this.Skip = "The vectors are here but none of their BINs are (set PCMSUITE_VECTOR_BINS)";
+                this.Skip = "The vectors are here but none of their BINs are (set PCMTUNER_VECTOR_BINS)";
             }
         }
     }

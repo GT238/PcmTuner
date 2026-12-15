@@ -27,10 +27,10 @@ Table positions in a BIN without its own XDF are **derived from other BINs, not 
      by GitHub from this repository's code, but it is new and unsigned. If your software removes a file (usually `PcmTunerApp.dll`) or blocks the
      program, tell us which software and what it said, and allow the folder you unzipped into. Please do not turn your protection off.
 2. Use the **File** menu: **Projects...** to make a project for a vehicle, or **Add BIN...** (or the **Open BIN...** button) to open one.
-3. Put your XDFs in `Documents\PcmSuite Projects\XDFs`. The Tuner picks the one whose file name carries the BIN's operating system number.
+3. Put your XDFs in `Documents\PcmTuner Projects\XDFs`. The Tuner picks the one whose file name carries the BIN's operating system number.
    **Use unprotected XDFs.** Some XDFs (including many downloaded for TunerPro) are protected: the author has scrambled the file, so only TunerPro can
    open it, and this program says it cannot. The BIN still opens without tables, but you need an unprotected copy of that XDF to edit it.
-4. Optional: put other BINs (factory files, a friend's tune) in `Documents\PcmSuite Projects\Reference BINs`.
+4. Optional: put other BINs (factory files, a friend's tune) in `Documents\PcmTuner Projects\Reference BINs`.
 
 Your files are never uploaded or sent anywhere. The only use of the internet is the optional **From the catalogue...** list in the segment swap
 page, which is **off until you agree** and only downloads public files (nothing about your BIN or you is sent). A link in Help or Credits
@@ -61,8 +61,8 @@ file paths (so your user name), but never the contents of your BIN files.
 
 ## Where things are kept
 
-- Projects, XDFs and Reference BINs: `Documents\PcmSuite Projects`
-- BINs saved outside a project: `Documents\PcmSuite Tuner Saves` (Save As will not write into a Tuning Files catalogue clone)
-- Settings and crash logs: `%APPDATA%\PcmSuite`
+- Projects, XDFs and Reference BINs: `Documents\PcmTuner Projects`
+- BINs saved outside a project: `Documents\PcmTuner Saves` (Save As will not write into a Tuning Files catalogue clone)
+- Settings and crash logs: `%APPDATA%\PcmTuner`
 
 To remove the program, delete its folder. Your projects stay where they are.

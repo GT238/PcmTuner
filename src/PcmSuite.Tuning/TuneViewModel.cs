@@ -2234,7 +2234,7 @@ public partial class TuneViewModel : ObservableObject
         try
         {
             if (!this.settings.LearnFromBins || tables.Count < SignatureTrainer.MinimumTables ||
-                Environment.GetEnvironmentVariable("PCMSUITE_NO_LEARN") == "1")
+                Environment.GetEnvironmentVariable("PCMTUNER_NO_LEARN") == "1")
             {
                 return;
             }

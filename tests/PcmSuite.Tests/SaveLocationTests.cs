@@ -63,10 +63,10 @@ public class SaveLocationTests
     public void The_tuners_own_catalogue_cache_is_refused_and_the_default_folder_is_not()
     {
         string root = Scratch();
-        string? oldData = Environment.GetEnvironmentVariable("PCMSUITE_DATA");
-        string? oldDocs = Environment.GetEnvironmentVariable("PCMSUITE_DOCS");
-        Environment.SetEnvironmentVariable("PCMSUITE_DATA", root);
-        Environment.SetEnvironmentVariable("PCMSUITE_DOCS", root);
+        string? oldData = Environment.GetEnvironmentVariable("PCMTUNER_DATA");
+        string? oldDocs = Environment.GetEnvironmentVariable("PCMTUNER_DOCS");
+        Environment.SetEnvironmentVariable("PCMTUNER_DATA", root);
+        Environment.SetEnvironmentVariable("PCMTUNER_DOCS", root);
         try
         {
             Assert.NotNull(SaveLocation.WhyNot(Path.Combine(root, "catalogue", "bins", "a.bin")));
@@ -77,8 +77,8 @@ public class SaveLocationTests
         }
         finally
         {
-            Environment.SetEnvironmentVariable("PCMSUITE_DATA", oldData);
-            Environment.SetEnvironmentVariable("PCMSUITE_DOCS", oldDocs);
+            Environment.SetEnvironmentVariable("PCMTUNER_DATA", oldData);
+            Environment.SetEnvironmentVariable("PCMTUNER_DOCS", oldDocs);
             try { Directory.Delete(root, true); } catch { }
         }
     }

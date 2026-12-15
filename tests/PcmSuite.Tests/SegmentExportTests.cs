@@ -235,10 +235,10 @@ public class SegmentPlaceTests : IDisposable
     [Fact]
     public async Task ASavedSegment_IsPutBackIntoTheSameBin_AndCanBeUndone()
     {
-        string? oldData = Environment.GetEnvironmentVariable("PCMSUITE_DATA");
-        string? oldDocs = Environment.GetEnvironmentVariable("PCMSUITE_DOCS");
-        Environment.SetEnvironmentVariable("PCMSUITE_DATA", this.scratch);
-        Environment.SetEnvironmentVariable("PCMSUITE_DOCS", this.scratch);
+        string? oldData = Environment.GetEnvironmentVariable("PCMTUNER_DATA");
+        string? oldDocs = Environment.GetEnvironmentVariable("PCMTUNER_DOCS");
+        Environment.SetEnvironmentVariable("PCMTUNER_DATA", this.scratch);
+        Environment.SetEnvironmentVariable("PCMTUNER_DOCS", this.scratch);
         try
         {
             byte[] image = SyntheticPcm.Stock(SyntheticPcm.P01Size, 12212156, 4);
@@ -277,8 +277,8 @@ public class SegmentPlaceTests : IDisposable
         }
         finally
         {
-            Environment.SetEnvironmentVariable("PCMSUITE_DATA", oldData);
-            Environment.SetEnvironmentVariable("PCMSUITE_DOCS", oldDocs);
+            Environment.SetEnvironmentVariable("PCMTUNER_DATA", oldData);
+            Environment.SetEnvironmentVariable("PCMTUNER_DOCS", oldDocs);
         }
     }
 }

@@ -96,7 +96,7 @@ public sealed class HtmlPageView : UserControl
 
             // Load the page from a temporary file instead of a data: address. The web view reports an empty address for a data: page
             // after it loads (which used to close the program) and some Linux web views will not draw one.
-            string folder = Path.Combine(Path.GetTempPath(), "PcmSuite-pages");
+            string folder = Path.Combine(Path.GetTempPath(), "PcmTuner-pages");
             Directory.CreateDirectory(folder);
             string path = Path.Combine(folder, $"{this.title}-{++this.pageNumber}.html");
             File.WriteAllText(path, pageHtml);
@@ -131,7 +131,7 @@ public sealed class HtmlPageView : UserControl
     {
         try
         {
-            string folder = Path.Combine(Path.GetTempPath(), "PcmSuite-pages");
+            string folder = Path.Combine(Path.GetTempPath(), "PcmTuner-pages");
             Directory.CreateDirectory(folder);
             string path = Path.Combine(folder, this.title + "-to-open.html");
             File.WriteAllText(path, this.html);

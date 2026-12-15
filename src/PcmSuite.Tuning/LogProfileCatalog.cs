@@ -28,10 +28,10 @@ public static class LogProfileCatalog
 {
     /// <summary>The shared folder, in the user's Documents.</summary>
     public static string SharedFolder => System.IO.Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PcmSuite", "Profiles");
+        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PcmTuner", "Profiles");
 
     /// <summary>
-    /// Copies the profiles that ship with PcmSuite into the shared folder. A file that is already there is never
+    /// Copies the profiles that ship with the Tuner into the shared folder. A file that is already there is never
     /// overwritten, so the user's edits to a shipped profile survive an update.
     /// </summary>
     public static void Seed(string bundledFolder, string sharedFolder)
