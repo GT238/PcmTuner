@@ -1033,6 +1033,54 @@ public partial class TuneView : UserControl
         }
     }
 
+    private async void OnImportSRecord(object? sender, RoutedEventArgs e)
+    {
+        TopLevel? top = TopLevel.GetTopLevel(this);
+        if (top == null || this.ViewModel == null || !await this.ConfirmDiscardAsync())
+        {
+            return;
+        }
+
+        string? source = await this.PickFileAsync("Open S-record file", "S-record files", "*.s19", "*.S19", "*.srec", "*.mot", "*.s28", "*.s37", "*.txt");
+        if (source == null)
+        {
+            return;
+        }
+
+        IStorageFile? file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Save the converted BIN as",
+            SuggestedFileName = Path.GetFileNameWithoutExtension(source) + ".bin",
+            DefaultExtension = "bin",
+            FileTypeChoices = new[] { new FilePickerFileType("BIN files") { Patterns = new[] { "*.bin" } } },
+        });
+
+        if (file?.TryGetLocalPath() is { } binPath && this.ViewModel.ConvertSRecordToBin(source, binPath) != null)
+        {
+            await this.OpenBinAskingAsync(binPath);
+        }
+    }
+
+    private async void OnPatchSRecord(object? sender, RoutedEventArgs e)
+    {
+        if (this.ViewModel == null)
+        {
+            return;
+        }
+
+        if (this.ViewModel.BinPath == null)
+        {
+            this.ViewModel.Status = "Open a BIN first.";
+            return;
+        }
+
+        string? source = await this.PickFileAsync("Open S-record file", "S-record files", "*.s19", "*.S19", "*.srec", "*.mot", "*.s28", "*.s37", "*.txt");
+        if (source != null)
+        {
+            await this.ViewModel.PatchFromSRecordAsync(source);
+        }
+    }
+
     private async void OnOpenXdf(object? sender, RoutedEventArgs e)
     {
         // Loading an XDF re-reads the BIN, so unsaved edits would be lost.

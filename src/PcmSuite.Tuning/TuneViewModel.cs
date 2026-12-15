@@ -1035,6 +1035,81 @@ public partial class TuneViewModel : ObservableObject
         return notes.Count;
     }
 
+    // ---- S-record files ----
+
+    /// <summary>
+    /// Write the data in an S-record file into the open BIN, in memory, as one step that "Undo segment swap" takes back.
+    /// Nothing is written unless every line is valid and fits the BIN. Save As then corrects the checksums.
+    /// </summary>
+    public async Task<bool> PatchFromSRecordAsync(string path)
+    {
+        if (this.BinData == null)
+        {
+            this.Status = "Open a BIN first.";
+            return false;
+        }
+
+        SRecordFile file;
+        try
+        {
+            file = SRecordFile.Load(path);
+        }
+        catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException)
+        {
+            this.Status = $"Could not read {Path.GetFileName(path)}: {ex.Message}";
+            return false;
+        }
+
+        if (file.EndAddress > this.BinData.Length)
+        {
+            this.Status = $"{Path.GetFileName(path)} writes up to 0x{file.EndAddress:X}, but the open BIN is only 0x{this.BinData.Length:X} bytes. Nothing was changed.";
+            return false;
+        }
+
+        IReadOnlyList<(uint Address, byte[] Bytes)> ranges = file.Ranges();
+        long changed = 0;
+        foreach ((uint address, byte[] bytes) in ranges)
+        {
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                if (this.BinData[address + i] != bytes[i])
+                {
+                    changed++;
+                }
+            }
+        }
+
+        string name = Path.GetFileName(path);
+        this.swapHistory.ApplyRanges(this.BinData, ranges, "patch from " + name);
+        this.CanUndoSwap = true;
+        this.IsDirty = true;
+        this.AppendChangeLog($"Patched from S-record {name}: {ranges.Count} range(s), {changed:N0} byte(s) changed");
+        await this.AfterBytesChangedAsync();
+        this.Status = $"Wrote {ranges.Count} range(s) from {name} into the open BIN; {changed:N0} byte(s) changed (not saved yet). " +
+                      "Use Save As to write it with corrected checksums, or Undo segment swap to take it back.";
+        return true;
+    }
+
+    /// <summary>
+    /// Turn an S-record file into a BIN file (addresses it does not mention are 0xFF, as in erased flash) so it can be opened.
+    /// Returns the BIN's path, or null with the reason in Status.
+    /// </summary>
+    public string? ConvertSRecordToBin(string srecPath, string binPath)
+    {
+        try
+        {
+            SRecordFile file = SRecordFile.Load(srecPath);
+            File.WriteAllBytes(binPath, file.ToImage());
+            this.Status = $"Converted {Path.GetFileName(srecPath)} ({file.ByteCount:N0} bytes of data) to {Path.GetFileName(binPath)}.";
+            return binPath;
+        }
+        catch (Exception ex) when (ex is FormatException or InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            this.Status = $"Could not import {Path.GetFileName(srecPath)}: {ex.Message}";
+            return null;
+        }
+    }
+
     // ---- Data export ----
 
     /// <summary>Write every value the loaded definition reads from the open BIN to a text file. Returns how many entries were written.</summary>
