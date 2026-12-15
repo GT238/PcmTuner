@@ -3,6 +3,14 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-20
+
+**Interface polish**
+
+- Menu icons are coloured by menu (File blue, Definitions green, Tools amber, Records violet, Checks teal); Check definition has its own shield icon.
+- Table colours use a softer six-colour ramp (blue, teal, green, yellow, orange, red) in place of the fully saturated hue sweep; a table whose values are all equal is a calm grey. On/off tables keep their grey and green scheme.
+- Cell values are centred vertically. The parameter tree no longer scrolls sideways: long names are trimmed with an ellipsis (the full name is the tooltip), so the expand arrows are never cut off.
+
 ## 2026-12-19
 
 **Saves cannot go into the catalogue** - `SaveLocation.cs`

@@ -60,19 +60,19 @@
                 <MenuItem Header="_File" SubmenuOpened="OnRecentSubmenuOpened">
                     <MenuItem Header="Add BIN..." Click="OnOpenBin"
                               ToolTip.Tip="Open a BIN. In a project, a file from elsewhere is copied into the project's reads folder first">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}" Foreground="#5AA9F0"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Import BIN from S-record or Intel HEX..." Click="OnImportSRecord"
                               ToolTip.Tip="Turn an S-record (S19, S28, S37) or Intel HEX file into a BIN file and open it. Addresses the file does not mention are filled with FF">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}" Foreground="#5AA9F0"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Patch BIN from S-record or Intel HEX..." Click="OnPatchSRecord"
                               ToolTip.Tip="Write the data in an S-record or Intel HEX file into the open BIN. Nothing is saved until you use Save As, and Undo segment swap takes it back">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}" Foreground="#5AA9F0"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Save As..." Click="OnSaveAs" IsEnabled="{Binding IsDirty}"
                               ToolTip.Tip="Write the edited BIN to a new file, correcting its checksums">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Save}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Save}" Foreground="#5AA9F0"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Send to Flash" Click="OnSendToFlash"
                               IsVisible="{Binding ShowSendToFlash}"
@@ -83,129 +83,129 @@
                     <Separator/>
                     <MenuItem Header="Projects..." Click="OnProjects" IsVisible="{Binding ShowProjectControls}"
                               ToolTip.Tip="One folder per vehicle for its reads, saved tunes, logs, change log and notes">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Folder}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Folder}" Foreground="#5AA9F0"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Open current project folder" Click="OnOpenProjectFolder" IsVisible="{Binding HasProject}"
                               ToolTip.Tip="Show this project's folder in your file manager">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.OpenExternal}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.OpenExternal}" Foreground="#5AA9F0"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Reference BINs folder" Click="OnOpenStockFolder"
                               ToolTip.Tip="Keep factory (stock) BINs here. Compare starts in this folder, and a BIN you open is matched to a file here by its part numbers.">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Folder}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Folder}" Foreground="#5AA9F0"/></MenuItem.Icon>
                     </MenuItem>
                 </MenuItem>
                 <MenuItem Header="_Definitions">
                     <MenuItem Header="Open XDF..." Click="OnOpenXdf">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Auto-detect XDF" Click="OnAutoXdf"
                               ToolTip.Tip="Forget a manually chosen XDF and pick one from the OS ID of the BIN">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Wand}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Wand}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
                     <Separator/>
                     <MenuItem Header="New table..." Click="OnNewTable"
                               ToolTip.Tip="Describe a table that the XDF does not have: its address, size, scaling and headings">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Table}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Table}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Create definition from this BIN" Click="OnSeekTables"
                               ToolTip.Tip="For a BIN with no XDF: the Tuner looks for the code that uses each known table and reads the table's place from it (P01, P59)">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Scan}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Scan}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Find tables from a similar BIN..." Click="OnFindTables"
                               ToolTip.Tip="Pick a similar BIN that has an XDF, and the Tuner works out where its tables are in this BIN">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.DocSearch}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.DocSearch}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Import definitions from CSV..." Click="OnImportDefinitions"
                               ToolTip.Tip="Add tables and values to this session's definition from a text file, one per line: name, address, size, rows, columns, units, equation">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Table}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Table}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Export definitions to CSV..." Click="OnExportDefinitions"
                               ToolTip.Tip="Save every table and value of this definition to a CSV file (name, address, size, rows, columns, units, equation...) that opens in a spreadsheet and can be imported again">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Export}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Export}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Check definition against this BIN..." Click="OnCheckDefinition"
                               ToolTip.Tip="Compare each table's address with the address the BIN's own code holds for it: which are confirmed, which are somewhere else, and move the ones that are">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Scan}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Shield}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Bulk edit..." Click="OnBulkEdit"
                               ToolTip.Tip="Change the sign, the byte order or every address of the whole definition at once, for example to move an XDF to a variant whose tables sit a fixed distance away">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Table}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Table}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Undo definition change" Click="OnUndoBulkEdit" IsVisible="{Binding CanUndoBulkEdit}">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Undo}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Undo}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Save edits into an XDF file..." Click="OnSaveXdfEdits"
                               ToolTip.Tip="Write the changes you made (names, addresses, sign, byte order, units, decimals, equations) into a copy of the XDF these definitions were read from. Nothing else in the file is touched, and a file you replace is kept as .bak">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Export}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Export}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Save as my definition" Click="OnSaveDefinition"
                               ToolTip.Tip="Keep the tables on screen as this OS's definition in the XDF library, so any BIN with the same OS ID opens with them">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Save}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Save}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
                 </MenuItem>
                 <MenuItem Header="_Tools">
                     <MenuItem Header="Swap segments..." Click="OnSwapSegments"
                               ToolTip.Tip="Copy whole calibration segments from another BIN into the open one">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Swap}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Swap}" Foreground="#F0A93B"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Segment files..." Click="OnSegmentFiles"
                               ToolTip.Tip="Save a calibration segment from the open BIN (P01/P59) as a file, or put a saved one back">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}" Foreground="#F0A93B"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Undo segment swap" Click="OnUndoSwap" IsVisible="{Binding CanUndoSwap}">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Undo}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Undo}" Foreground="#F0A93B"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="VE wizard..." Click="OnVeWizard" IsEnabled="{Binding CanVeWizard}"
                               ToolTip.Tip="Suggest corrections for the open table from a Logger log file">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Chart}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Chart}" Foreground="#F0A93B"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Log map..." Click="OnLogMap"
                               ToolTip.Tip="Show where a logged drive went on the open table: samples per cell, or the average, lowest or highest of a channel">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Dots}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Dots}" Foreground="#F0A93B"/></MenuItem.Icon>
                     </MenuItem>
                     <Separator/>
                     <MenuItem Header="Compare workbench..." Click="OnCompareWorkbench"
                               ToolTip.Tip="List every table that differs from another BIN, see the changed cells, and copy chosen tables into the open BIN">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Compare}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Compare}" Foreground="#F0A93B"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Undo table copy" Click="OnUndoCopyBack" IsVisible="{Binding CanUndoCopyBack}">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Undo}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Undo}" Foreground="#F0A93B"/></MenuItem.Icon>
                     </MenuItem>
                     <Separator/>
                     <MenuItem Header="Hex view..." Click="OnHexView"
                               ToolTip.Tip="Browse the BIN byte by byte, search it, and list every difference from another BIN">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Grid}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Grid}" Foreground="#F0A93B"/></MenuItem.Icon>
                     </MenuItem>
                 </MenuItem>
                 <MenuItem Header="_Records">
                     <MenuItem Header="Open change log" Click="OnOpenChangeLog"
                               ToolTip.Tip="Every edit to this BIN, with the time, the table and the old and new values (a .changes file beside the BIN)">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Clock}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Clock}" Foreground="#A98BEA"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Export data to text file..." Click="OnExportData"
                               ToolTip.Tip="Save every value this definition reads from the open BIN to a text file, laid out like TunerPro's export so the two can be compared">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Export}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Export}" Foreground="#A98BEA"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Export notes..." Click="OnExportNotes"
                               ToolTip.Tip="Save all the notes you wrote for this BIN to a text file">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Export}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Export}" Foreground="#A98BEA"/></MenuItem.Icon>
                     </MenuItem>
                 </MenuItem>
                 <MenuItem Header="_Checks">
                     <MenuItem Header="Check checksums" Click="OnCheckChecksums"
                               ToolTip.Tip="Check the BIN, including unsaved edits, with PCMHammer's own validator">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Shield}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Shield}" Foreground="#2EC4B6"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="{Binding StockBinLabel}" Click="OnCompareStock" IsVisible="{Binding CanOfferStock}"
                               ToolTip.Tip="A BIN in your Reference BINs folder has the same part numbers as the open one. It may not be a factory file, so check the name.">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Compare}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Compare}" Foreground="#2EC4B6"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Compare with BIN..." Click="OnCompare" IsVisible="{Binding !IsComparing}"
                               ToolTip.Tip="Mark every table and cell that differs from another BIN, such as the stock file">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Compare}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Compare}" Foreground="#2EC4B6"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Stop comparing" Click="OnClearCompare" IsVisible="{Binding IsComparing}">
-                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Stop}"/></MenuItem.Icon>
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Stop}" Foreground="#2EC4B6"/></MenuItem.Icon>
                     </MenuItem>
                 </MenuItem>
             </Menu>
@@ -263,22 +263,23 @@
                         </Grid>
                         <CheckBox Grid.Row="1" Margin="8,0,0,4" Content="Changed tables only"
                                   IsVisible="{Binding IsComparing}" IsChecked="{Binding ChangedOnly}"/>
-                        <TreeView x:Name="NodeTree" Grid.Row="2" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedNode}">
+                        <TreeView x:Name="NodeTree" Grid.Row="2" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedNode}">
                             <TreeView.ItemTemplate>
                                 <TreeDataTemplate DataType="core:ParameterNode" ItemsSource="{Binding Children}">
-                                    <StackPanel Orientation="Horizontal" Spacing="5" MinHeight="24" Background="Transparent">
-                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
-                                        <TextBlock Text="●" Foreground="Orange" VerticalAlignment="Center"
+                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" MinHeight="24" Background="Transparent">
+                                        <TextBlock Grid.Column="0" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                   ToolTip.Tip="{Binding Name}"/>
+                                        <TextBlock Grid.Column="1" Margin="5,0,0,0" Text="●" Foreground="Orange" VerticalAlignment="Center"
                                                    IsVisible="{Binding HasChanges}"/>
-                                        <TextBlock Text="⭐" FontSize="11" VerticalAlignment="Center"
+                                        <TextBlock Grid.Column="2" Margin="5,0,0,0" Text="⭐" FontSize="11" VerticalAlignment="Center"
                                                    IsVisible="{Binding IsPinned}"/>
-                                        <TextBlock Text="📝" FontSize="11" VerticalAlignment="Center"
+                                        <TextBlock Grid.Column="3" Margin="5,0,0,0" Text="📝" FontSize="11" VerticalAlignment="Center"
                                                    IsVisible="{Binding HasNote}"/>
-                                        <Border CornerRadius="3" Padding="5,0" VerticalAlignment="Center"
+                                        <Border Grid.Column="4" Margin="5,0,0,0" CornerRadius="3" Padding="5,0" VerticalAlignment="Center"
                                                 Background="{Binding TagColor}" IsVisible="{Binding HasTag}">
                                             <TextBlock Text="{Binding Tag}" FontSize="10" Foreground="White"/>
                                         </Border>
-                                    </StackPanel>
+                                    </Grid>
                                 </TreeDataTemplate>
                             </TreeView.ItemTemplate>
                         </TreeView>
