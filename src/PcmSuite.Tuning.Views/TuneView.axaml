@@ -62,12 +62,12 @@
                               ToolTip.Tip="Open a BIN. In a project, a file from elsewhere is copied into the project's reads folder first">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}"/></MenuItem.Icon>
                     </MenuItem>
-                    <MenuItem Header="Import BIN from S-record..." Click="OnImportSRecord"
-                              ToolTip.Tip="Turn an S-record file (S19, S28, S37) into a BIN file and open it. Addresses the file does not mention are filled with FF">
+                    <MenuItem Header="Import BIN from S-record or Intel HEX..." Click="OnImportSRecord"
+                              ToolTip.Tip="Turn an S-record (S19, S28, S37) or Intel HEX file into a BIN file and open it. Addresses the file does not mention are filled with FF">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}"/></MenuItem.Icon>
                     </MenuItem>
-                    <MenuItem Header="Patch BIN from S-record..." Click="OnPatchSRecord"
-                              ToolTip.Tip="Write the data in an S-record file into the open BIN. Nothing is saved until you use Save As, and Undo segment swap takes it back">
+                    <MenuItem Header="Patch BIN from S-record or Intel HEX..." Click="OnPatchSRecord"
+                              ToolTip.Tip="Write the data in an S-record or Intel HEX file into the open BIN. Nothing is saved until you use Save As, and Undo segment swap takes it back">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Save As..." Click="OnSaveAs" IsEnabled="{Binding IsDirty}"

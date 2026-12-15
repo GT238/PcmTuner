@@ -29,9 +29,20 @@ Each entry names where the feature lives and what it does.
 - A shift that would put any table, axis or row address outside the BIN is refused, naming the table, and nothing is changed.
 - Open tables are closed when it is applied, because they point at the definitions being replaced.
 
+## 2026-12-14 (parity fixes)
+
+- **Metric and imperial copies of one item** (same title and address, different `vislevel`, as in the 12212156 XDF) are both kept. The copy
+  that was always shown keeps its name; the other is named by its units, e.g. `H0108 - ETC Speed Govern Threshold (MPH)`.
+- **Output type 2 shows a whole number**, cut off rather than rounded, as TunerPro does. An item with no output type shows its decimal places.
+
 ## 2026-12-14 (later)
 
-**S-record files** - `Tune > File > Import BIN from S-record...` and `Patch BIN from S-record...`
+**S-record and Intel HEX files** - `Tune > File > Import BIN from S-record or Intel HEX...` and `Patch BIN from S-record or Intel HEX...`
+
+- Intel HEX files (.hex, .ihx) are accepted wherever an S-record is: data lines, extended segment and linear addresses, and the end-of-file
+  line, with every line's checksum checked. The format is told by the file's first character (`:`), not its extension.
+
+**S-record files**
 
 - Reads Motorola S-record files (S19, S28, S37: S1, S2 and S3 data lines). Every line's checksum and length are checked, and a file with
   a bad line is refused as a whole, with the line number in the message, rather than read part-way.

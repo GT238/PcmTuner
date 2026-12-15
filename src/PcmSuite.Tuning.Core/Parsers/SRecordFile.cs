@@ -3,7 +3,7 @@ using System.Globalization;
 namespace PcmSuite.Tuning.Core.Parsers;
 
 /// <summary>
-/// A Motorola S-record file (S19, S28, S37, .srec, .mot): lines of hex that carry bytes for given addresses.
+/// A Motorola S-record file (S19, S28, S37, .srec, .mot), or an Intel HEX file (.hex) read into the same shape: lines of hex that carry bytes for given addresses.
 /// S1, S2 and S3 lines hold data with 16-, 24- and 32-bit addresses; S0 is a header, S5/S6 are counts and S7 to S9 end the file.
 /// Every line's checksum is checked, and a file with a bad line is refused as a whole rather than read part-way.
 /// </summary>
@@ -15,7 +15,7 @@ public sealed class SRecordFile
     /// <summary>The text of the S0 header, when there is one.</summary>
     public string Header { get; }
 
-    private SRecordFile(List<(uint, byte[])> records, string header)
+    internal SRecordFile(List<(uint, byte[])> records, string header)
     {
         this.Records = records;
         this.Header = header;
@@ -24,6 +24,12 @@ public sealed class SRecordFile
     /// <summary>Parse the text of an S-record file. Throws <see cref="FormatException"/> naming the line that is wrong.</summary>
     public static SRecordFile Parse(string text)
     {
+        // An Intel HEX file starts with ':'; it is read into the same shape, so every caller takes either format.
+        if (text.TrimStart().StartsWith(':'))
+        {
+            return IntelHexFile.Parse(text);
+        }
+
         List<(uint, byte[])> records = new();
         string header = string.Empty;
         int lineNumber = 0;
