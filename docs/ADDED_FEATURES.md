@@ -3,6 +3,17 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-14 (later)
+
+**S-record files** - `Tune > File > Import BIN from S-record...` and `Patch BIN from S-record...`
+
+- Reads Motorola S-record files (S19, S28, S37: S1, S2 and S3 data lines). Every line's checksum and length are checked, and a file with
+  a bad line is refused as a whole, with the line number in the message, rather than read part-way.
+- *Import* turns the file into a BIN (addresses the file does not mention are FF, as in erased flash; the image is 256 KiB, 512 KiB, 1 MiB,
+  2 MiB or 4 MiB, whichever is the smallest that holds it), asks where to save it, and opens it.
+- *Patch* writes the file's data into the open BIN in memory. It is one step, taken back by `Undo segment swap`; nothing is saved until
+  Save As, which corrects the checksums. A file that reaches past the end of the BIN changes nothing.
+
 ## 2026-12-14
 
 **Export every value to a text file** - `Tune > Records > Export data to text file...`

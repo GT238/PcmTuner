@@ -45,6 +45,34 @@ public sealed class SwapHistory
         Array.Copy(bytes, 0, target, start, bytes.Length);
     }
 
+    /// <summary>
+    /// Copy several saved ranges into the target as one step, remembering what they replaced, so a single undo puts all of
+    /// them back. Every range is checked before any is written, so a range that does not fit leaves the target unchanged.
+    /// </summary>
+    public void ApplyRanges(byte[] target, IReadOnlyList<(uint Start, byte[] Bytes)> ranges, string description)
+    {
+        foreach ((uint start, byte[] bytes) in ranges)
+        {
+            if ((long)start + bytes.Length > target.Length)
+            {
+                throw new ArgumentOutOfRangeException(nameof(ranges), $"The range at 0x{start:X} does not fit the image.");
+            }
+        }
+
+        List<(uint, byte[])> backup = new();
+        foreach ((uint start, byte[] bytes) in ranges)
+        {
+            byte[] before = new byte[bytes.Length];
+            Array.Copy(target, start, before, 0, bytes.Length);
+            backup.Add((start, before));
+            Array.Copy(bytes, 0, target, start, bytes.Length);
+        }
+
+        // Undo puts back newest range first, so overlapping ranges end up as they were.
+        backup.Reverse();
+        this.swaps.Push((description, backup));
+    }
+
     /// <summary>Put back what the newest swap overwrote. Returns the names of the segments restored, or null if there was nothing to undo.</summary>
     public string? Undo(byte[] target)
     {
