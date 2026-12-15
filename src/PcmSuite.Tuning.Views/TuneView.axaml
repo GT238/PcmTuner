@@ -370,6 +370,12 @@
                             <ToggleButton x:Name="LiveToggle" Content="Live" IsVisible="{Binding Editor.Is2D}"
                                           IsCheckedChanged="OnLiveChanged" ToolTip.ShowOnDisabled="True"
                                           ToolTip.Tip="Outline the cell the engine is in right now, from the Logger's engine speed and MAP readings"/>
+                            <Button Content="Set equal" Click="OnSetEqual" IsVisible="{Binding !Editor.IsFlag}"
+                                    ToolTip.Tip="Select cells, then make them all equal to the first one you selected"/>
+                            <Button Content="Across" Click="OnInterpolateAcross" IsVisible="{Binding !Editor.IsFlag}"
+                                    ToolTip.Tip="Blend each selected row between its first and last cell"/>
+                            <Button Content="Down" Click="OnInterpolateDown" IsVisible="{Binding !Editor.IsFlag}"
+                                    ToolTip.Tip="Blend each selected column between its first and last cell"/>
                             <Button Content="Interpolate" Click="OnInterpolate" IsVisible="{Binding Editor.Is2D}"
                                     ToolTip.Tip="Select a block, then fill it by blending between its four corners (Ctrl+I)"/>
                             <Button Content="Smooth" Click="OnSmooth" IsVisible="{Binding Editor.Is2D}"
@@ -381,6 +387,14 @@
                                                ToolTip.Tip="Factor to multiply by, for example 1.05 for +5%"/>
                                 <Button Content="Apply" Click="OnScale"
                                         ToolTip.Tip="Multiply the selected cells (or the whole table when only one cell is selected) by this factor"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding !Editor.IsFlag}">
+                                <TextBlock Text="Add" VerticalAlignment="Center" Opacity="0.7"/>
+                                <NumericUpDown x:Name="AddBox" Value="1" Increment="0.5" Minimum="-100000" Maximum="100000"
+                                               FormatString="0.0##" MinWidth="130"
+                                               ToolTip.Tip="An amount to add, in the table's own units (negative to subtract)"/>
+                                <Button Content="Apply" Click="OnAdd"
+                                        ToolTip.Tip="Add this amount to the selected cells (or the whole table when only one cell is selected)"/>
                             </StackPanel>
                             <Button x:Name="HistoryButton" Content="History" IsVisible="{Binding !Editor.IsFlag}"
                                     ToolTip.Tip="Recent edits to this table: pick one to take back everything after it"/>

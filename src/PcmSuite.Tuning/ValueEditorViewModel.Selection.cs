@@ -179,6 +179,85 @@ public sealed partial class ValueEditorViewModel
         return this.ApplyBatch(edits, $"Scale x{factor:G4} ({where})");
     }
 
+    /// <summary>Make every selected cell equal to the cell the selection started from.</summary>
+    public int SetEqual()
+    {
+        if (this.Selection is not { Count: > 1 } || this.Anchor is not { } a)
+        {
+            return 0;
+        }
+
+        return this.Fill(this.Scaled(a.Row, a.Column));
+    }
+
+    /// <summary>Add an amount: to the selected cells when several are selected, otherwise to the whole table.</summary>
+    public int Add(double amount)
+    {
+        if (Math.Abs(amount) < 1e-12)
+        {
+            return 0;
+        }
+
+        CellRange range = this.Selection is { Count: > 1 } sel ? sel : new CellRange(0, 0, this.Rows - 1, this.Columns - 1);
+        List<(int, int, double)> edits = new();
+        for (int r = range.Row0; r <= range.Row1; r++)
+        {
+            for (int c = range.Col0; c <= range.Col1; c++)
+            {
+                edits.Add((r, c, this.Scaled(r, c) + amount));
+            }
+        }
+
+        string where = range.Count == this.Rows * this.Columns ? "whole table" : $"{range.Rows}x{range.Columns} cells";
+        return this.ApplyBatch(edits, $"Add {amount:+0.####;-0.####} ({where})");
+    }
+
+    /// <summary>Blend each selected row between its first and last cell (those two stay as they are).</summary>
+    public int InterpolateAcross()
+    {
+        if (this.Selection is not { } range || range.Columns < 3)
+        {
+            return 0;
+        }
+
+        List<(int, int, double)> edits = new();
+        for (int r = range.Row0; r <= range.Row1; r++)
+        {
+            double a = this.Scaled(r, range.Col0);
+            double b = this.Scaled(r, range.Col1);
+            for (int c = range.Col0 + 1; c < range.Col1; c++)
+            {
+                double t = (double)(c - range.Col0) / (range.Col1 - range.Col0);
+                edits.Add((r, c, a + (b - a) * t));
+            }
+        }
+
+        return this.ApplyBatch(edits, $"Interpolate across ({range.Rows}x{range.Columns} cells)");
+    }
+
+    /// <summary>Blend each selected column between its first and last cell (those two stay as they are).</summary>
+    public int InterpolateDown()
+    {
+        if (this.Selection is not { } range || range.Rows < 3)
+        {
+            return 0;
+        }
+
+        List<(int, int, double)> edits = new();
+        for (int c = range.Col0; c <= range.Col1; c++)
+        {
+            double a = this.Scaled(range.Row0, c);
+            double b = this.Scaled(range.Row1, c);
+            for (int r = range.Row0 + 1; r < range.Row1; r++)
+            {
+                double t = (double)(r - range.Row0) / (range.Row1 - range.Row0);
+                edits.Add((r, c, a + (b - a) * t));
+            }
+        }
+
+        return this.ApplyBatch(edits, $"Interpolate down ({range.Rows}x{range.Columns} cells)");
+    }
+
     /// <summary>Fill the selection by blending between its four corners (the corners stay as they are).</summary>
     public int Interpolate()
     {

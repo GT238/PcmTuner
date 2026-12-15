@@ -564,6 +564,20 @@ public partial class TuneView : UserControl
 
     private void OnSmooth(object? sender, RoutedEventArgs e) => this.hooked?.Smooth();
 
+    private void OnSetEqual(object? sender, RoutedEventArgs e) => this.hooked?.SetEqual();
+
+    private void OnInterpolateAcross(object? sender, RoutedEventArgs e) => this.hooked?.InterpolateAcross();
+
+    private void OnInterpolateDown(object? sender, RoutedEventArgs e) => this.hooked?.InterpolateDown();
+
+    private void OnAdd(object? sender, RoutedEventArgs e)
+    {
+        if (this.hooked != null && this.AddBox.Value is { } amount)
+        {
+            this.hooked.Add((double)amount);
+        }
+    }
+
     private void OnScale(object? sender, RoutedEventArgs e)
     {
         if (this.hooked != null && this.ScaleBox.Value is { } factor)
