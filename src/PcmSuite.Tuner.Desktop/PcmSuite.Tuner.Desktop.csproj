@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>PcmSuite</RootNamespace>
-    <AssemblyName>PcmSuiteTuner</AssemblyName>
+    <AssemblyName>PcmTuner</AssemblyName>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\assets\PcmTuner.ico</ApplicationIcon>

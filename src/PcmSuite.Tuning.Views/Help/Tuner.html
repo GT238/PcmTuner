@@ -49,7 +49,7 @@
 </p>
 <p>
     Opening a project opens its BIN: the one used last, otherwise the newest file in <code>edits</code>, otherwise the newest in
-    <code>reads</code>. The next time PcmSuite starts, it reopens the project that was open. <b>Open a project folder...</b> can turn
+    <code>reads</code>. The next time the Tuner starts, it reopens the project that was open. <b>Open a project folder...</b> can turn
     a folder you made yourself into a project (its files stay where they are). The <b>Open BIN</b> button reads
     <b>Add BIN...</b> inside a project: a file from elsewhere is copied into <code>reads</code>.
 </p>
@@ -68,7 +68,7 @@
 </p>
 <p>
     <b>Protected XDFs.</b> Some XDFs (often named <code>Operating System ... .xdf</code> or <code>OS... .xdf</code>) are protected by their author and are
-    not XML. Only TunerPro can open them; PcmSuite cannot. The Tuner says so, keeps whatever XDF was open, and when it auto-detects it
+    not XML. Only TunerPro can open them; the Tuner cannot. The Tuner says so, keeps whatever XDF was open, and when it auto-detects it
     skips unreadable XDFs and takes the next match. Use an unprotected XDF for the same operating system.
 </p>
 <p>
@@ -422,7 +422,7 @@
 <ul>
     <li>Drop a <b>.bin</b> on the Tuner to open it. If that would switch project, or add the file to the open project, you are asked first.</li>
     <li>Drop an <b>.xdf</b> to use it (a readable one is added to the XDF library). Drop a <b>project folder</b> or its <code>project.json</code> to open that project.</li>
-    <li><code>PcmSuite.exe "file.bin"</code> (or "Open with" from Explorer) opens that BIN in the Tuner; an .xdf argument loads that XDF.</li>
+    <li><code>PcmTuner.exe "file.bin"</code> (or "Open with" from Explorer) opens that BIN in the Tuner; an .xdf argument loads that XDF.</li>
 </ul>
 
 <h3 id="keys">Keyboard shortcuts (in the grid)</h3>

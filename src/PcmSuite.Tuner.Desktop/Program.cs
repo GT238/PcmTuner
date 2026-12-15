@@ -7,7 +7,7 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        PcmSuite.Tuning.Core.Models.CrashLog.Install("PcmSuiteTuner");
+        PcmSuite.Tuning.Core.Models.CrashLog.Install("PcmTuner");
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

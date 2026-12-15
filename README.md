@@ -2,13 +2,13 @@
 
 Opens a GM PCM's BIN with its XDF to edit tables, compare BINs, correct checksums and save. It needs no adapter and no kernels, and it cannot talk to a PCM.
 
-The Tuner runs on its own (`PcmSuiteTuner`), and it is also the **Tuner** tab of [PcmSuite](https://github.com/GT238/PcmHammerSuite), which adds PCM Hammer's Flash and Logger screens. PcmSuite uses this repository as a git submodule, so both are built from the same code.
+The Tuner runs on its own (`PcmTuner`), and it is also the **Tuner** tab of [PcmSuite](https://github.com/GT238/PcmHammerSuite), which adds PCM Hammer's Flash and Logger screens. PcmSuite uses this repository as a git submodule, so both are built from the same code.
 
 It builds on [PCM Hammer](https://github.com/PcmHammer/PcmHammer): its file validator checks the checksums and its log reader reads Logger files. PCM Hammer is a git submodule in `extern/PcmHammer`. This is not an official PCM Hammer release.
 
 ## Try it
 
-Windows testers: download the latest zip from the [Releases](../../releases) page, unzip it anywhere and run `PcmSuiteTuner.exe`. Nothing needs installing. Read `TESTING.txt` in the zip first.
+Windows testers: download the latest zip from the [Releases](../../releases) page, unzip it anywhere and run `PcmTuner.exe`. Nothing needs installing. Read `TESTING.txt` in the zip first.
 
 To build it yourself you need the **.NET 10 SDK**:
 
