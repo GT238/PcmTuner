@@ -10,6 +10,7 @@ Each entry names where the feature lives and what it does.
 - The release zip is `PcmTuner-<version>-win-x64.zip` and the program in it is `PcmTuner.exe`. The standalone Tuner is not part of PcmSuite, so its program, the Logs and About pages, the README and the manual use the PcmTuner name.
 - The library inside is `PcmTunerApp.dll` (`AssemblyName` in `PcmSuite.Tuner.Desktop.csproj`). The release workflow renames the launcher from `PcmTunerApp.exe` to `PcmTuner.exe` after publishing; the launcher finds its library by an embedded path, so the rename is safe.
 - Why not name the library `PcmTuner.dll`: Webroot SecureAnywhere removed that exact file name (and called it a threat) wherever it appeared, on the build machine and after unzipping. The same code under another name was left alone. The GitHub-built v0.2.1 zip has that file; use v0.2.2 or later.
+- The version on the About page comes from `PcmTunerVersion` in `build/BuildInfo.targets` and had stayed at 0.2.0 through v0.2.2. It now reads 0.2.3; raise it in the commit before each tag.
 - Testers' guide: the SmartScreen "Run anyway" step and what to do if security software removes a file.
 
 ## 2026-12-26

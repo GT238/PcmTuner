@@ -5,7 +5,8 @@
     which add its own commit. If git is missing or the sources are a plain download, the commits read "unknown" and the build carries on.
   -->
   <PropertyGroup>
-    <PcmTunerVersion>0.2.0</PcmTunerVersion>
+    <!-- Raise this to match the tag (v0.2.3-prototype = 0.2.3) in the commit before tagging a release; the About page shows it. -->
+    <PcmTunerVersion>0.2.3</PcmTunerVersion>
     <Version>$(PcmTunerVersion)</Version>
   </PropertyGroup>
 
