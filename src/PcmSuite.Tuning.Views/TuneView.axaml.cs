@@ -1041,7 +1041,7 @@ public partial class TuneView : UserControl
             return;
         }
 
-        string? source = await this.PickFileAsync("Open S-record file", "S-record files", "*.s19", "*.S19", "*.srec", "*.mot", "*.s28", "*.s37", "*.txt");
+        string? source = await this.PickFileAsync("Open S-record or Intel HEX file", "S-record and Intel HEX files", "*.s19", "*.S19", "*.srec", "*.mot", "*.s28", "*.s37", "*.hex", "*.ihx", "*.txt");
         if (source == null)
         {
             return;
@@ -1074,7 +1074,7 @@ public partial class TuneView : UserControl
             return;
         }
 
-        string? source = await this.PickFileAsync("Open S-record file", "S-record files", "*.s19", "*.S19", "*.srec", "*.mot", "*.s28", "*.s37", "*.txt");
+        string? source = await this.PickFileAsync("Open S-record or Intel HEX file", "S-record and Intel HEX files", "*.s19", "*.S19", "*.srec", "*.mot", "*.s28", "*.s37", "*.hex", "*.ihx", "*.txt");
         if (source != null)
         {
             await this.ViewModel.PatchFromSRecordAsync(source);
