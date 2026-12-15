@@ -250,7 +250,7 @@ public class DefinitionMigratorTests
     // ── With the real files: the Impala (OS 12212156) definition moved onto the Test_Truck BIN (OS 12208322) ──
 
     private static readonly string Projects = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PcmSuite Projects");
+        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PcmTuner Projects");
 
     private static string? Impala => Directory.Exists(Projects)
         ? Directory.GetFiles(Projects, "Impala_LS2_P1_Modified_v1.bin", SearchOption.AllDirectories).FirstOrDefault()
@@ -291,10 +291,10 @@ public class DefinitionFinderFlowTests
     {
         string scratch = Path.Combine(Path.GetTempPath(), "pcmsuite-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(scratch);
-        string? oldData = Environment.GetEnvironmentVariable("PCMSUITE_DATA");
-        string? oldDocs = Environment.GetEnvironmentVariable("PCMSUITE_DOCS");
-        Environment.SetEnvironmentVariable("PCMSUITE_DATA", scratch);
-        Environment.SetEnvironmentVariable("PCMSUITE_DOCS", scratch);
+        string? oldData = Environment.GetEnvironmentVariable("PCMTUNER_DATA");
+        string? oldDocs = Environment.GetEnvironmentVariable("PCMTUNER_DOCS");
+        Environment.SetEnvironmentVariable("PCMTUNER_DATA", scratch);
+        Environment.SetEnvironmentVariable("PCMTUNER_DOCS", scratch);
         try
         {
             // The reference: its own part number, an XDF named for it, and tables at known places.
@@ -338,13 +338,13 @@ public class DefinitionFinderFlowTests
 
             // Kept as a definition, it is named for this BIN's own part number, not the reference's.
             await tune.SaveMyDefinitionAsync();
-            Assert.True(File.Exists(Path.Combine(scratch, "PcmSuite Projects", "XDFs", "12999999 - my definition.xdf"))
+            Assert.True(File.Exists(Path.Combine(scratch, "PcmTuner Projects", "XDFs", "12999999 - my definition.xdf"))
                         || Directory.GetFiles(scratch, "12999999 - my definition.xdf", SearchOption.AllDirectories).Length == 1, tune.Status);
         }
         finally
         {
-            Environment.SetEnvironmentVariable("PCMSUITE_DATA", oldData);
-            Environment.SetEnvironmentVariable("PCMSUITE_DOCS", oldDocs);
+            Environment.SetEnvironmentVariable("PCMTUNER_DATA", oldData);
+            Environment.SetEnvironmentVariable("PCMTUNER_DOCS", oldDocs);
             try { Directory.Delete(scratch, true); } catch { }
         }
     }
@@ -354,10 +354,10 @@ public class DefinitionFinderFlowTests
     {
         string scratch = Path.Combine(Path.GetTempPath(), "pcmsuite-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(scratch);
-        string? oldData = Environment.GetEnvironmentVariable("PCMSUITE_DATA");
-        string? oldDocs = Environment.GetEnvironmentVariable("PCMSUITE_DOCS");
-        Environment.SetEnvironmentVariable("PCMSUITE_DATA", scratch);
-        Environment.SetEnvironmentVariable("PCMSUITE_DOCS", scratch);
+        string? oldData = Environment.GetEnvironmentVariable("PCMTUNER_DATA");
+        string? oldDocs = Environment.GetEnvironmentVariable("PCMTUNER_DOCS");
+        Environment.SetEnvironmentVariable("PCMTUNER_DATA", scratch);
+        Environment.SetEnvironmentVariable("PCMTUNER_DOCS", scratch);
         try
         {
             byte[] bytes = new byte[0x1000];
@@ -372,8 +372,8 @@ public class DefinitionFinderFlowTests
         }
         finally
         {
-            Environment.SetEnvironmentVariable("PCMSUITE_DATA", oldData);
-            Environment.SetEnvironmentVariable("PCMSUITE_DOCS", oldDocs);
+            Environment.SetEnvironmentVariable("PCMTUNER_DATA", oldData);
+            Environment.SetEnvironmentVariable("PCMTUNER_DOCS", oldDocs);
             try { Directory.Delete(scratch, true); } catch { }
         }
     }

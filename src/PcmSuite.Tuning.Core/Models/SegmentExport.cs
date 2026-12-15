@@ -37,7 +37,10 @@ public static class SegmentFiles
 {
     public const string FragmentSuffix = ".segment.bin";
     public const string SidecarSuffix = ".segment.json";
-    public const string Format = "PcmSuite segment fragment";
+    public const string Format = "PcmTuner segment fragment";
+
+    /// <summary>The name earlier builds wrote; still accepted when reading.</summary>
+    private const string OldFormat = "PcmSuite segment fragment";
     public const int FormatVersion = 1;
 
     private const int MaxStemLength = 48;
@@ -127,7 +130,7 @@ public static class SegmentFiles
             return false;
         }
 
-        if (dto == null || dto.Format != Format || dto.FormatVersion != FormatVersion)
+        if (dto == null || (dto.Format != Format && dto.Format != OldFormat) || dto.FormatVersion != FormatVersion)
         {
             problem = "its sidecar is not a segment sidecar this version of the Tuner understands.";
             return false;

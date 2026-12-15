@@ -12,27 +12,27 @@ namespace PcmSuite.Tests;
 public class ProjectsLocationTests : IDisposable
 {
     private readonly string scratch = Path.Combine(Path.GetTempPath(), "pcmsuite-projects-" + Guid.NewGuid().ToString("N"));
-    private readonly string? oldData = Environment.GetEnvironmentVariable("PCMSUITE_DATA");
-    private readonly string? oldDocs = Environment.GetEnvironmentVariable("PCMSUITE_DOCS");
+    private readonly string? oldData = Environment.GetEnvironmentVariable("PCMTUNER_DATA");
+    private readonly string? oldDocs = Environment.GetEnvironmentVariable("PCMTUNER_DOCS");
 
     public ProjectsLocationTests()
     {
-        Environment.SetEnvironmentVariable("PCMSUITE_DATA", Path.Combine(this.scratch, "data"));
-        Environment.SetEnvironmentVariable("PCMSUITE_DOCS", Path.Combine(this.scratch, "docs"));
+        Environment.SetEnvironmentVariable("PCMTUNER_DATA", Path.Combine(this.scratch, "data"));
+        Environment.SetEnvironmentVariable("PCMTUNER_DOCS", Path.Combine(this.scratch, "docs"));
     }
 
     public void Dispose()
     {
-        Environment.SetEnvironmentVariable("PCMSUITE_DATA", this.oldData);
-        Environment.SetEnvironmentVariable("PCMSUITE_DOCS", this.oldDocs);
+        Environment.SetEnvironmentVariable("PCMTUNER_DATA", this.oldData);
+        Environment.SetEnvironmentVariable("PCMTUNER_DOCS", this.oldDocs);
         try { Directory.Delete(this.scratch, true); } catch { }
     }
 
     [Fact]
-    public void ByDefault_ProjectsAreInPcmSuiteProjects_InDocuments()
+    public void ByDefault_ProjectsAreInPcmTunerProjects_InDocuments()
     {
         Assert.Null(ProjectsLocation.Chosen);
-        Assert.Equal(Path.Combine(this.scratch, "docs", "PcmSuite Projects"), ProjectInfo.DefaultProjectsRoot);
+        Assert.Equal(Path.Combine(this.scratch, "docs", "PcmTuner Projects"), ProjectInfo.DefaultProjectsRoot);
         Assert.Equal(Path.Combine(ProjectInfo.DefaultProjectsRoot, "XDFs"), ProjectInfo.XdfLibraryFolder);
     }
 

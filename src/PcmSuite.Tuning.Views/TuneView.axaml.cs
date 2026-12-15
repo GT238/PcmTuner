@@ -180,7 +180,7 @@ public partial class TuneView : UserControl
         this.LiveToggle.IsEnabled = hasLiveSource;
         ToolTip.SetTip(this.LiveToggle, hasLiveSource
             ? "Outline the cell the engine is in right now, from the Logger's engine speed and MAP readings"
-            : "Coming later: needs a connection to the Logger. Available in the full PcmSuite.");
+            : "Coming later: needs a connection to the Logger. Needs the Logger, which this Tuner does not include.");
 
         this.BuildEditor();
     }

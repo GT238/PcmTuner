@@ -2,7 +2,7 @@
 
 Opens a GM PCM's BIN with its XDF to edit tables, compare BINs, correct checksums and save. It needs no adapter and no kernels, and it cannot talk to a PCM.
 
-The Tuner runs on its own (`PcmTuner`), and it is also the **Tuner** tab of [PcmSuite](https://github.com/GT238/PcmHammerSuite), which adds PCM Hammer's Flash and Logger screens. PcmSuite uses this repository as a git submodule, so both are built from the same code.
+The Tuner runs on its own (`PcmTuner`). It is built so that a larger program can host it as a tab (see "Inside a host program").
 
 It builds on [PCM Hammer](https://github.com/PcmHammer/PcmHammer): its file validator checks the checksums and its log reader reads Logger files. PCM Hammer is a git submodule in `extern/PcmHammer`. This is not an official PCM Hammer release.
 
@@ -26,13 +26,13 @@ Tests: `dotnet test PcmTuner.sln`. Tests that need real BIN or XDF files look in
 
 ## Inside a host program
 
-The projects build against the PCM Hammer in `PcmHammerDir`. On its own that is `extern/PcmHammer`. A program that has PcmTuner as a submodule puts a `PcmHammer.Location.props` in a folder above this one, setting `PcmHammerDir` to its own PCM Hammer, so the Tuner and the host use one copy of PCM Hammer (see `Directory.Build.props`). The `PcmSuite.*` project and namespace names come from the time the Tuner lived inside PcmSuite.
+The projects build against the PCM Hammer in `PcmHammerDir`. On its own that is `extern/PcmHammer`. A program that has PcmTuner as a submodule puts a `PcmHammer.Location.props` in a folder above this one, setting `PcmHammerDir` to its own PCM Hammer, so the Tuner and the host use one copy of PCM Hammer (see `Directory.Build.props`). The `PcmSuite.*` project and namespace names in the code are historical; nothing the user sees uses them.
 
 ## Where things are kept
 
-- Projects, the XDF library and the Reference BINs folder: `Documents\PcmSuite Projects`.
-- Edited BINs saved outside a project: `Documents\PcmSuite Tuner Saves` (Save As refuses to write into a Tuning Files catalogue clone).
-- Settings, and crash logs: `%APPDATA%\PcmSuite` (on Linux, the matching folder under `~/.config`).
+- Projects, the XDF library and the Reference BINs folder: `Documents\PcmTuner Projects`.
+- Edited BINs saved outside a project: `Documents\PcmTuner Saves` (Save As refuses to write into a Tuning Files catalogue clone).
+- Settings, and crash logs: `%APPDATA%\PcmTuner` (on Linux, the matching folder under `~/.config`).
 
 ## Status
 

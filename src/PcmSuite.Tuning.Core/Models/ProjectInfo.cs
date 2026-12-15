@@ -232,7 +232,7 @@ namespace PcmSuite.Tuning.Core.Models
         }
 
         // ── Static helpers ────────────────────────────────────────────
-        /// <summary>The projects folder in use: the one chosen in settings, else "PcmSuite Projects" in Documents (see <see cref="ProjectsLocation"/>).</summary>
+        /// <summary>The projects folder in use: the one chosen in settings, else "PcmTuner Projects" in Documents (see <see cref="ProjectsLocation"/>).</summary>
         public static string DefaultProjectsRoot => ProjectsLocation.Root;
 
         /// <summary>Shared XDF library folder — one copy of each XDF, referenced by all projects.</summary>

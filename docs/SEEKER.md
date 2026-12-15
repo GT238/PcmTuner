@@ -42,7 +42,7 @@ Each time a BIN is opened with an XDF that works (50 tables or more), the Tuner 
 
 So the more stock BINs of a family are in the Reference BINs folder, and the more BINs are opened with their XDFs, the more tables an unknown OS gets.
 A BIN with no partner yet teaches nothing, and is tried again the next time it is opened. Turn it off with `LearnFromBins` in `settings.json`
-(or `PCMSUITE_NO_LEARN=1`). If the learned library does something wrong, delete the file; nothing else depends on it.
+(or `PCMTUNER_NO_LEARN=1`). If the learned library does something wrong, delete the file; nothing else depends on it.
 
 Not learned yet: corrections you make by hand to a definition the seeker made. Those are the best teachers there are.
 

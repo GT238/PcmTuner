@@ -8,8 +8,8 @@ public partial class App : global::Avalonia.Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
-        // PCMSUITE_THEME=light or dark overrides the Windows setting (for checking both looks without changing the system).
-        RequestedThemeVariant = Environment.GetEnvironmentVariable("PCMSUITE_THEME")?.ToLowerInvariant() switch
+        // PCMTUNER_THEME=light or dark overrides the Windows setting (for checking both looks without changing the system).
+        RequestedThemeVariant = Environment.GetEnvironmentVariable("PCMTUNER_THEME")?.ToLowerInvariant() switch
         {
             "light" => global::Avalonia.Styling.ThemeVariant.Light,
             "dark" => global::Avalonia.Styling.ThemeVariant.Dark,

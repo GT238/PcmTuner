@@ -13,8 +13,8 @@ public class CrashLogTests
     public void ACrash_LeavesAFileWithTheErrorAndTheBuildDetails()
     {
         string scratch = Scratch();
-        string? old = Environment.GetEnvironmentVariable("PCMSUITE_DATA");
-        Environment.SetEnvironmentVariable("PCMSUITE_DATA", scratch);
+        string? old = Environment.GetEnvironmentVariable("PCMTUNER_DATA");
+        Environment.SetEnvironmentVariable("PCMTUNER_DATA", scratch);
         try
         {
             string? path = CrashLog.Write("TestApp", new InvalidOperationException("boom"), "unit test");
@@ -30,7 +30,7 @@ public class CrashLogTests
         }
         finally
         {
-            Environment.SetEnvironmentVariable("PCMSUITE_DATA", old);
+            Environment.SetEnvironmentVariable("PCMTUNER_DATA", old);
             try { Directory.Delete(scratch, true); } catch { }
         }
     }
@@ -39,8 +39,8 @@ public class CrashLogTests
     public void OnlyTheNewestCrashFilesAreKept()
     {
         string scratch = Scratch();
-        string? old = Environment.GetEnvironmentVariable("PCMSUITE_DATA");
-        Environment.SetEnvironmentVariable("PCMSUITE_DATA", scratch);
+        string? old = Environment.GetEnvironmentVariable("PCMTUNER_DATA");
+        Environment.SetEnvironmentVariable("PCMTUNER_DATA", scratch);
         try
         {
             for (int i = 0; i < 25; i++)
@@ -55,7 +55,7 @@ public class CrashLogTests
         }
         finally
         {
-            Environment.SetEnvironmentVariable("PCMSUITE_DATA", old);
+            Environment.SetEnvironmentVariable("PCMTUNER_DATA", old);
             try { Directory.Delete(scratch, true); } catch { }
         }
     }
@@ -64,18 +64,18 @@ public class CrashLogTests
     public void WritingTheLog_NeverThrows_EvenWhenTheFolderCannotBeMade()
     {
         string scratch = Scratch();
-        string? old = Environment.GetEnvironmentVariable("PCMSUITE_DATA");
+        string? old = Environment.GetEnvironmentVariable("PCMTUNER_DATA");
         Directory.CreateDirectory(scratch);
         string blocker = Path.Combine(scratch, "file-not-folder");
         File.WriteAllText(blocker, "x");
-        Environment.SetEnvironmentVariable("PCMSUITE_DATA", blocker);       // "crashes" cannot be created inside a file
+        Environment.SetEnvironmentVariable("PCMTUNER_DATA", blocker);       // "crashes" cannot be created inside a file
         try
         {
             Assert.Null(CrashLog.Write("TestApp", new Exception("boom"), "unit test"));
         }
         finally
         {
-            Environment.SetEnvironmentVariable("PCMSUITE_DATA", old);
+            Environment.SetEnvironmentVariable("PCMTUNER_DATA", old);
             try { Directory.Delete(scratch, true); } catch { }
         }
     }

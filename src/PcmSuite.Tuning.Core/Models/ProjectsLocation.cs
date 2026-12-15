@@ -5,8 +5,8 @@ namespace PcmSuite.Tuning.Core.Models
 {
     /// <summary>
     /// Where the projects live: one folder that holds a folder per vehicle project, the shared XDF library and the Reference BINs
-    /// folder. By default "PcmSuite Projects" in Documents; the user can choose another one (PcmSuite's Setup page), and the Tuner,
-    /// on its own or in PcmSuite, then uses that. The choice is kept in its own small file beside the settings, not in
+    /// folder. By default "PcmTuner Projects" in Documents; the user can choose another one, and the Tuner
+    /// then uses that. The choice is kept in its own small file beside the settings, not in
     /// <see cref="AppSettings"/>: a TuneViewModel holds its AppSettings in memory and writes them back whole, which would undo a
     /// folder chosen meanwhile.
     /// </summary>
@@ -18,8 +18,8 @@ namespace PcmSuite.Tuning.Core.Models
         private static string? cachedFor;
         private static string? cachedChoice;
 
-        /// <summary>The standard place: "PcmSuite Projects" in Documents (PCMSUITE_DOCS overrides Documents).</summary>
-        public static string Standard => Path.Combine(AppPaths.DocumentsFolder, "PcmSuite Projects");
+        /// <summary>The standard place: "PcmTuner Projects" in Documents (PCMTUNER_DOCS overrides Documents).</summary>
+        public static string Standard => Path.Combine(AppPaths.DocumentsFolder, "PcmTuner Projects");
 
         /// <summary>The folder chosen by the user, or null for <see cref="Standard"/>.</summary>
         public static string? Chosen

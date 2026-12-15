@@ -3,6 +3,16 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-28
+
+**No PcmSuite names left in what the user sees or finds on disk**
+
+- Folders: `Documents\PcmTuner Projects`, `Documents\PcmTuner Saves`, `Documents\PcmTuner\Profiles` and `%APPDATA%\PcmTuner` (settings, notes, crash logs, catalogue cache). `LegacyFolders.Migrate()` runs at start-up: it moves each old "PcmSuite ..." folder to its new name when the new one does not exist yet (nothing is merged or overwritten) and rewrites the old paths kept in `settings.json` and `projects-folder.txt`, so recent BINs and the last project still open. A folder that cannot be moved is left alone. Tested in `LegacyFoldersTests`.
+- Environment variables for test programs are `PCMTUNER_DATA`, `PCMTUNER_DOCS`, `PCMTUNER_THEME` and `PCMTUNER_NO_LEARN` (were `PCMSUITE_...`).
+- Segment fragment sidecars are written as "PcmTuner segment fragment"; files written as "PcmSuite segment fragment" are still read.
+- The manual, credits page, README, testers' guide and a few on-screen texts no longer name PcmSuite. Code project and namespace names (`PcmSuite.*`) are unchanged.
+- Old crash logs (for example "PcmSuiteTuner crash log") move with the folder and are still listed on the Logs tab.
+
 ## 2026-12-27
 
 **The standalone program is called PcmTuner**
@@ -57,7 +67,7 @@ Each entry names where the feature lives and what it does.
 
 - The tables, menus, definition check, hex view, segment swap, segment files, compare workbench and patch screens were looked at in both themes; no further layout fixes were needed.
 - The selected cell's border is black in the light theme (white on a light page was invisible).
-- `PCMSUITE_THEME=light` or `dark` (environment variable) overrides the Windows theme when the Tuner starts, for checking both looks.
+- `PCMTUNER_THEME=light` or `dark` (environment variable) overrides the Windows theme when the Tuner starts, for checking both looks.
 
 ## 2026-12-20
 

@@ -31,15 +31,15 @@ namespace PcmSuite.Tuning.Core.Models
             }
         }
 
-        /// <summary>Settings and pin/tag data (PCMSUITE_DATA overrides).</summary>
+        /// <summary>Settings and pin/tag data (PCMTUNER_DATA overrides).</summary>
         public static string DataFolder =>
-            Environment.GetEnvironmentVariable("PCMSUITE_DATA") is { Length: > 0 } custom
+            Environment.GetEnvironmentVariable("PCMTUNER_DATA") is { Length: > 0 } custom
                 ? custom
-                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PcmSuite");
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PcmTuner");
 
-        /// <summary>The folder that holds "PcmSuite Projects" (PCMSUITE_DOCS overrides; default is Documents).</summary>
+        /// <summary>The folder that holds "PcmTuner Projects" (PCMTUNER_DOCS overrides; default is Documents).</summary>
         public static string DocumentsFolder =>
-            Environment.GetEnvironmentVariable("PCMSUITE_DOCS") is { Length: > 0 } custom
+            Environment.GetEnvironmentVariable("PCMTUNER_DOCS") is { Length: > 0 } custom
                 ? custom
                 : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
     }
