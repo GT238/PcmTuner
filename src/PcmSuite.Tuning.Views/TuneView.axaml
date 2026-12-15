@@ -115,6 +115,13 @@
                               ToolTip.Tip="Pick a similar BIN that has an XDF, and the Tuner works out where its tables are in this BIN">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.DocSearch}"/></MenuItem.Icon>
                     </MenuItem>
+                    <MenuItem Header="Bulk edit..." Click="OnBulkEdit"
+                              ToolTip.Tip="Change the sign, the byte order or every address of the whole definition at once, for example to move an XDF to a variant whose tables sit a fixed distance away">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Table}"/></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Undo bulk edit" Click="OnUndoBulkEdit" IsVisible="{Binding CanUndoBulkEdit}">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Undo}"/></MenuItem.Icon>
+                    </MenuItem>
                     <MenuItem Header="Save as my definition" Click="OnSaveDefinition"
                               ToolTip.Tip="Keep the tables on screen as this OS's definition in the XDF library, so any BIN with the same OS ID opens with them">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Save}"/></MenuItem.Icon>

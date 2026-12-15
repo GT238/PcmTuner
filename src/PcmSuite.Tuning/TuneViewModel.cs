@@ -1035,6 +1035,111 @@ public partial class TuneViewModel : ObservableObject
         return notes.Count;
     }
 
+    // ---- Bulk edit of the definition ----
+
+    [ObservableProperty] private bool _canUndoBulkEdit;
+
+    // The definitions as they were before the last bulk edit (this session's copies; the XDF file is never touched).
+    private List<TableDefinition>? beforeBulkEdit;
+
+    /// <summary>
+    /// Change the sign, byte order and/or addresses of every definition in this session's set (see <see cref="BulkEditOptions"/>).
+    /// The XDF file is not changed: "Save as my definition" keeps the result, "Undo bulk edit" takes it back. Open tables are closed,
+    /// because they point at the definitions being replaced. Returns false, with the reason in Status, if nothing was changed.
+    /// </summary>
+    public bool BulkEditDefinitions(BulkEditOptions options)
+    {
+        if (this.BinData == null)
+        {
+            this.Status = "Open a BIN first.";
+            return false;
+        }
+
+        if (options.IsEmpty)
+        {
+            this.Status = "No change was chosen, so nothing was done.";
+            return false;
+        }
+
+        List<TableDefinition> before = this.tablesByName.Values.ToList();
+        List<TableDefinition> after = before.Select(t => t.Clone()).ToList();
+        try
+        {
+            DefinitionBulkEdit.Apply(after, options, this.BinData.Length);
+        }
+        catch (InvalidOperationException ex)
+        {
+            this.Status = ex.Message;
+            return false;
+        }
+
+        this.beforeBulkEdit = before;
+        this.CanUndoBulkEdit = true;
+        this.ReplaceAllDefinitions(after);
+        this.AppendChangeLog("Bulk edit of the definition: " + Describe(options));
+        this.Status = $"Changed {after.Count:N0} definitions in this session ({Describe(options)}). Open tables were closed. " +
+                      "Use Save as my definition to keep it, or Undo bulk edit; the XDF you opened is not changed.";
+        return true;
+    }
+
+    public void UndoBulkEdit()
+    {
+        if (this.beforeBulkEdit is not { } before)
+        {
+            return;
+        }
+
+        this.beforeBulkEdit = null;
+        this.CanUndoBulkEdit = false;
+        this.ReplaceAllDefinitions(before);
+        this.AppendChangeLog("Bulk edit of the definition undone");
+        this.Status = "Bulk edit undone: the definitions are as they were.";
+    }
+
+    private static string Describe(BulkEditOptions o)
+    {
+        List<string> parts = new();
+        if (o.ChangeSign)
+        {
+            parts.Add(o.Signed ? "all signed" : "all unsigned");
+        }
+
+        if (o.ChangeByteOrder)
+        {
+            parts.Add(o.LowByteFirst ? "low byte first" : "high byte first");
+        }
+
+        if (o.ChangeAddress && o.AddressOffset != 0)
+        {
+            parts.Add($"addresses shifted by {o.AddressOffset:+#;-#}");
+        }
+
+        return string.Join(", ", parts);
+    }
+
+    /// <summary>Swap the whole set of definitions for another and rebuild the tree, as ApplyDefinition does for one.</summary>
+    private void ReplaceAllDefinitions(List<TableDefinition> list)
+    {
+        foreach (EditorTab tab in this.OpenTabs.ToList())
+        {
+            this.CloseTab(tab);
+        }
+
+        this.tablesByName = new Dictionary<string, TableDefinition>(StringComparer.OrdinalIgnoreCase);
+        foreach (TableDefinition t in list)
+        {
+            this.tablesByName[t.Name] = t;
+        }
+
+        this.allCategories = BuildTree(list, this.loadedPatches);
+        this.ApplyMeta();
+        this.ApplyFilter(this.SearchText);
+        if (this.ReferenceData != null)
+        {
+            _ = this.RecomputeChangesAsync();
+        }
+    }
+
     // ---- S-record files ----
 
     /// <summary>

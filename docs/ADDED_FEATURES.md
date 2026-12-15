@@ -3,6 +3,18 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-14 (bulk edit)
+
+**Bulk edit the definition** - `Tune > Definitions > Bulk edit...` and `Undo bulk edit`
+
+- Like TunerPro's "XDF Item Bulk Editor": three optional changes applied to every table and value in the definition at once.
+  *Sign* makes them all signed or all unsigned; *Byte order* makes the values and the axes stored in the BIN low byte first or high byte first;
+  *Move every address* shifts every address by a whole number (decimal or `0x` hex, negative allowed) - the way to move an XDF to a variant
+  whose tables sit a fixed distance away.
+- Only this session's copy changes. The XDF you opened is never touched; `Save as my definition` keeps the result, `Undo bulk edit` takes it back.
+- A shift that would put any table, axis or row address outside the BIN is refused, naming the table, and nothing is changed.
+- Open tables are closed when it is applied, because they point at the definitions being replaced.
+
 ## 2026-12-14 (later)
 
 **S-record files** - `Tune > File > Import BIN from S-record...` and `Patch BIN from S-record...`

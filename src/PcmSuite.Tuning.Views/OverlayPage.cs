@@ -96,3 +96,82 @@ public sealed class ChoicePage : OverlayPage
 
     public override bool StretchHeight => false;
 }
+
+/// <summary>Asks which of the three bulk changes to make to every definition; <see cref="Result"/> is null if cancelled.</summary>
+public sealed class BulkEditPage : OverlayPage
+{
+    public BulkEditPage()
+    {
+        CheckBox sign = new() { Content = "Sign" };
+        CheckBox signed = new() { Content = "Signed", IsEnabled = false, Margin = new Thickness(24, 0, 0, 0) };
+        CheckBox order = new() { Content = "Byte order" };
+        CheckBox low = new() { Content = "Low byte first", IsEnabled = false, Margin = new Thickness(24, 0, 0, 0) };
+        CheckBox shift = new() { Content = "Move every address" };
+        TextBox offset = new() { Watermark = "+/- whole number, e.g. 16 or -0x10", IsEnabled = false, Margin = new Thickness(24, 0, 0, 0) };
+        TextBlock error = new() { Foreground = Brushes.OrangeRed, TextWrapping = TextWrapping.Wrap };
+        sign.IsCheckedChanged += (_, _) => signed.IsEnabled = sign.IsChecked == true;
+        order.IsCheckedChanged += (_, _) => low.IsEnabled = order.IsChecked == true;
+        shift.IsCheckedChanged += (_, _) => offset.IsEnabled = shift.IsChecked == true;
+
+        Button apply = new() { Content = "Apply to every definition", IsDefault = true };
+        Button cancel = new() { Content = "Cancel" };
+        cancel.Click += (_, _) => this.RequestClose();
+        apply.Click += (_, _) =>
+        {
+            int by = 0;
+            if (shift.IsChecked == true && !TryParseOffset(offset.Text, out by))
+            {
+                error.Text = "Type the offset as a whole number such as 16, -16 or -0x10.";
+                return;
+            }
+
+            this.Result = new PcmSuite.Tune.BulkEditOptions(
+                sign.IsChecked == true, signed.IsChecked == true,
+                order.IsChecked == true, low.IsChecked == true,
+                shift.IsChecked == true, by);
+            this.RequestClose();
+        };
+
+        this.Content = new StackPanel
+        {
+            Spacing = 10,
+            Children =
+            {
+                new TextBlock { Text = "Bulk edit the definition", FontSize = 16, FontWeight = FontWeight.SemiBold },
+                new TextBlock
+                {
+                    Text = "Apply the changes you tick to every table and value in the definition. Only this session's copy changes; Undo bulk edit takes it back.",
+                    TextWrapping = TextWrapping.Wrap,
+                },
+                sign, signed, order, low, shift, offset, error,
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right,
+                    Children = { apply, cancel },
+                },
+            },
+        };
+    }
+
+    public PcmSuite.Tune.BulkEditOptions? Result { get; private set; }
+
+    public override bool StretchHeight => false;
+
+    /// <summary>A whole number, optionally signed, decimal or 0x hexadecimal.</summary>
+    public static bool TryParseOffset(string? text, out int value)
+    {
+        value = 0;
+        string t = (text ?? string.Empty).Trim();
+        bool negative = t.StartsWith('-');
+        if (negative || t.StartsWith('+'))
+        {
+            t = t[1..].Trim();
+        }
+
+        bool ok = t.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+            ? int.TryParse(t[2..], System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out int n)
+            : int.TryParse(t, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out n);
+        value = negative ? -n : n;
+        return ok;
+    }
+}
