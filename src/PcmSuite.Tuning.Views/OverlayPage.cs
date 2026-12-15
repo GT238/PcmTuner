@@ -346,7 +346,7 @@ public sealed class SaveReviewPage : OverlayPage
                 new TextBlock
                 {
                     Text = stop
-                        ? "The file can still be saved to look at or keep, but it will not be offered for flashing, and this warning goes into the change log."
+                        ? "The file can still be saved to look at or keep, but it is marked do not flash (the full PcmSuite will not offer it to the Flash tab), and this warning goes into the change log."
                         : "Nothing here proves the file is wrong, and nothing proves it is right. Never write a file to a vehicle that you have not checked yourself.",
                     TextWrapping = TextWrapping.Wrap, Opacity = 0.8,
                 },

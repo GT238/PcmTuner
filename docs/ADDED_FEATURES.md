@@ -3,11 +3,18 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-18
+
+**Send to Flash is PcmSuite only** - `TuneViewModel.FlashAvailable`
+
+- The stand-alone Tuner never talks to a PCM, so it no longer shows Send to Flash (menu and button). The full PcmSuite sets `FlashAvailable` on its host, and then the button appears for a valid file the save check did not stop.
+- The checks and the do-not-flash warning are unchanged and still shown.
+
 ## 2026-12-17 (save review)
 
 **Check before saving** - `Save As`, `SaveReview.cs`
 
-- Compares the edited BIN with the BIN as opened before the file is written. STOP (file saved but not offered for Send to Flash, change log notes it): invalid checksums, operating system code changed (P01/P59, outside 0x4000-0x1FFFF), size changed, an edited table that the code of the BIN reads somewhere else.
+- Compares the edited BIN with the BIN as opened before the file is written. STOP (file saved and marked do not flash, never offered to the Flash tab in PcmSuite, change log notes it): invalid checksums, operating system code changed (P01/P59, outside 0x4000-0x1FFFF), size changed, an edited table that the code of the BIN reads somewhere else.
 - REVIEW (must tick that it was read): bytes outside every table, identity block edited, a table's maximum more than 3x or newly negative, edited tables the code check could not confirm or no signature library for this size, operating system segment differs from GM.
 - Local only: no catalogue contact. Tests: `SaveReviewTests`.
 

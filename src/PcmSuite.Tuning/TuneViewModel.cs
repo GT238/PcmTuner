@@ -272,6 +272,19 @@ public partial class TuneViewModel : ObservableObject
     /// <summary>The saved BIN that passed PCMHammer's checksum validation and has no edits since; null otherwise.</summary>
     [ObservableProperty] private string? _readyToFlashPath;
 
+    /// <summary>
+    /// True only in a host that has a Flash tab to hand the file to (PcmSuite). The stand-alone Tuner never talks to a PCM, so it does not offer Send to Flash;
+    /// the checks that decide whether a file is fit to flash still run and are still shown.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowSendToFlash))]
+    private bool _flashAvailable;
+
+    /// <summary>Send to Flash is shown when a host can flash and the saved file passed.</summary>
+    public bool ShowSendToFlash => this.FlashAvailable && this.ReadyToFlashPath != null;
+
+    partial void OnReadyToFlashPathChanged(string? value) => this.OnPropertyChanged(nameof(this.ShowSendToFlash));
+
     /// <summary>Raised when the user asks to flash the saved file; the shell switches to the Flash tab.</summary>
     public event Action<string>? SendToFlashRequested;
 
@@ -930,7 +943,7 @@ public partial class TuneViewModel : ObservableObject
         this.Status = editedMeanwhile
             ? $"Saved as {this.BinName}, but you changed the BIN while it was saving, so that edit is not in the file. Save again."
             : review?.Blocked == true
-                ? $"Saved as {this.BinName}, but NOT offered for flashing. {review.Headline}"
+                ? $"Saved as {this.BinName}. {review.Headline}"
                 : report.Valid
                 ? $"Saved as {this.BinName}. {report.Summary}{gmLine}{(review?.Level == ReviewLevel.Review ? " " + review.Headline : string.Empty)}"
                 : $"Saved as {this.BinName}, but {report.Summary} Do not flash it until that is fixed.";

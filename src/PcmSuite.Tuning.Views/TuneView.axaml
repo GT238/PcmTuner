@@ -75,7 +75,7 @@
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Save}"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Send to Flash" Click="OnSendToFlash"
-                              IsVisible="{Binding ReadyToFlashPath, Converter={x:Static ObjectConverters.IsNotNull}}"
+                              IsVisible="{Binding ShowSendToFlash}"
                               ToolTip.Tip="Switch to the Flash tab to write the file you just saved (its checksums are valid). The GM check says whether it is stock."/>
                     <Separator/>
                     <MenuItem x:Name="RecentMenu" Header="Recent BINs"
@@ -215,7 +215,7 @@
                 <Button Content="Save As..." Click="OnSaveAs" IsEnabled="{Binding IsDirty}"
                         ToolTip.Tip="Write the edited BIN to a new file, correcting its checksums"/>
                 <Button Content="Send to Flash" Click="OnSendToFlash"
-                        IsVisible="{Binding ReadyToFlashPath, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        IsVisible="{Binding ShowSendToFlash}"
                         ToolTip.Tip="Switch to the Flash tab to write the file you just saved (its checksums are valid). The GM check beside the file name says whether it is stock."/>
             </StackPanel>
             <!-- What is loaded, on two lines: file and definition, then the GM record and the project -->

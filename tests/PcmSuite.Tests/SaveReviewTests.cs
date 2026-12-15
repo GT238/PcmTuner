@@ -146,7 +146,8 @@ public class SaveReviewTests
             await tune.SaveAsAsync(saved, review);
             Assert.True(File.Exists(saved));
             Assert.Null(tune.ReadyToFlashPath);
-            Assert.Contains("NOT offered for flashing", tune.Status);
+            Assert.Contains("DO NOT FLASH", tune.Status);
+            Assert.False(tune.ShowSendToFlash);
         }
         finally
         {
