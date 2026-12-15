@@ -3,6 +3,15 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25
+
+**Icons on the main buttons, coloured status messages, a tidier narrow header**
+
+- Open BIN, Save As and Pin have small icons like the menus (they dim with a disabled button).
+- The status bar shows errors in red (failed, could not, not saved, do not flash, not valid) and warnings in amber (warning, review before use); plain messages keep the normal colour. `StatusSeverity`, tested in `StatusSeverityTests`.
+- In a window narrower than 900 pixels the header shows the BIN's name on its own instead of squeezing the definition's name beside it.
+- Checked in light and dark, and at the smallest window size.
+
 ## 2026-12-24
 
 **Tidier table toolbar and an empty state**
