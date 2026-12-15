@@ -1770,6 +1770,36 @@ public partial class TuneView : UserControl
         }
     }
 
+    private async void OnExportDefinitions(object? sender, RoutedEventArgs e)
+    {
+        TopLevel? top = TopLevel.GetTopLevel(this);
+        if (top == null || this.ViewModel == null)
+        {
+            return;
+        }
+
+        string baseName = this.ViewModel.XdfPath != null ? Path.GetFileNameWithoutExtension(this.ViewModel.XdfPath) : "definitions";
+        IStorageFile? file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Export definitions to CSV",
+            SuggestedFileName = baseName + ".csv",
+            DefaultExtension = "csv",
+            FileTypeChoices = new[] { new FilePickerFileType("CSV files") { Patterns = new[] { "*.csv" } } },
+        });
+
+        if (file?.TryGetLocalPath() is { } path)
+        {
+            try
+            {
+                await this.ViewModel.ExportDefinitionsAsync(path);
+            }
+            catch (Exception ex)
+            {
+                this.ViewModel.Status = "Could not export the definitions: " + ex.Message;
+            }
+        }
+    }
+
     private async void OnExportData(object? sender, RoutedEventArgs e)
     {
         TopLevel? top = TopLevel.GetTopLevel(this);

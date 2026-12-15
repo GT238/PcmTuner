@@ -1264,6 +1264,23 @@ public partial class TuneViewModel : ObservableObject
         }
     }
 
+    // ---- Definition export ----
+
+    /// <summary>Write the loaded definition to a CSV file that "Import definitions from CSV" reads back. Returns how many entries were written.</summary>
+    public async Task<int> ExportDefinitionsAsync(string path)
+    {
+        List<TableDefinition> tables = this.tablesByName.Values.ToList();
+        if (tables.Count == 0)
+        {
+            this.Status = "There is no definition to export.";
+            return 0;
+        }
+
+        await File.WriteAllTextAsync(path, DelimitedDefinitionExport.Build(tables), new System.Text.UTF8Encoding(true));
+        this.Status = $"Exported {tables.Count:N0} definitions to {Path.GetFileName(path)}.";
+        return tables.Count;
+    }
+
     // ---- Data export ----
 
     /// <summary>Write every value the loaded definition reads from the open BIN to a text file. Returns how many entries were written.</summary>
