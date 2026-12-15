@@ -1055,7 +1055,7 @@ public partial class TuneView : UserControl
             FileTypeChoices = new[] { new FilePickerFileType("BIN files") { Patterns = new[] { "*.bin" } } },
         });
 
-        if (file?.TryGetLocalPath() is { } binPath && this.ViewModel.ConvertSRecordToBin(source, binPath) != null)
+        if (this.LocalSavePath(file) is { } binPath && this.ViewModel.ConvertSRecordToBin(source, binPath) != null)
         {
             await this.OpenBinAskingAsync(binPath);
         }
@@ -1312,7 +1312,7 @@ public partial class TuneView : UserControl
             FileTypeChoices = new[] { new FilePickerFileType("XDF files") { Patterns = new[] { "*.xdf" } } },
         });
 
-        if (file?.TryGetLocalPath() is { } path)
+        if (this.LocalSavePath(file) is { } path)
         {
             await vm.SaveXdfEditsAsync(path);
         }
@@ -1834,7 +1834,7 @@ public partial class TuneView : UserControl
             FileTypeChoices = new[] { new FilePickerFileType("Text files") { Patterns = new[] { "*.txt" } } },
         });
 
-        if (file?.TryGetLocalPath() is { } path)
+        if (this.LocalSavePath(file) is { } path)
         {
             try
             {
@@ -1864,7 +1864,7 @@ public partial class TuneView : UserControl
             FileTypeChoices = new[] { new FilePickerFileType("CSV files") { Patterns = new[] { "*.csv" } } },
         });
 
-        if (file?.TryGetLocalPath() is { } path)
+        if (this.LocalSavePath(file) is { } path)
         {
             try
             {
@@ -1900,7 +1900,7 @@ public partial class TuneView : UserControl
             FileTypeChoices = new[] { new FilePickerFileType("Text files") { Patterns = new[] { "*.txt" } } },
         });
 
-        if (file?.TryGetLocalPath() is { } path)
+        if (this.LocalSavePath(file) is { } path)
         {
             try
             {
@@ -2009,6 +2009,23 @@ public partial class TuneView : UserControl
         }
     }
 
+    /// <summary>The path a save picker returned, or null when none was chosen or the Tuner must not write there (a Tuning Files catalogue).</summary>
+    private string? LocalSavePath(IStorageFile? file)
+    {
+        string? path = file?.TryGetLocalPath();
+        if (SaveLocation.WhyNot(path) is { } why)
+        {
+            if (this.ViewModel != null)
+            {
+                this.ViewModel.Status = "Not saved: " + why + ". Choose another folder.";
+            }
+
+            return null;
+        }
+
+        return path;
+    }
+
     private async void OnSaveAs(object? sender, RoutedEventArgs e)
     {
         TopLevel? top = TopLevel.GetTopLevel(this);
@@ -2055,7 +2072,7 @@ public partial class TuneView : UserControl
             FileTypeChoices = new[] { new FilePickerFileType("BIN files") { Patterns = new[] { "*.bin" } } },
         });
 
-        string? path = file?.TryGetLocalPath();
+        string? path = this.LocalSavePath(file);
         if (path != null)
         {
             await this.ViewModel.SaveAsAsync(path, review);
