@@ -719,6 +719,7 @@ public partial class TuneView : UserControl
                     Text = editor.CellText(r, c),
                     MinWidth = 44,
                     TextAlignment = TextAlignment.Center,
+                    VerticalContentAlignment = VerticalAlignment.Center,
                     Padding = new Thickness(2, 1),
                     MinHeight = 22,   // RefitTable raises these to fill the editor pane
                     Margin = new Thickness(0),
@@ -973,8 +974,8 @@ public partial class TuneView : UserControl
         {
             for (int c = 0; c < editor.Columns; c++)
             {
-                double t = span <= 0 ? 0.5 : (editor.Scaled(r, c) - min) / span;
-                SetCellColor(boxes[r, c], Heat(Math.Clamp(t, 0, 1)));
+                // Every value the same: no ramp to show, so a calm neutral instead of an arbitrary mid-ramp colour.
+                SetCellColor(boxes[r, c], span <= 0 ? Color.FromRgb(0x3C, 0x44, 0x50) : Heat((editor.Scaled(r, c) - min) / span));
             }
         }
     }
@@ -995,26 +996,27 @@ public partial class TuneView : UserControl
         return Color.FromArgb(255, Lerp(a.R, b.R), Lerp(a.G, b.G), Lerp(a.B, b.B));
     }
 
+    /// <summary>
+    /// The colour ramp of a table, low to high: blue, teal, green, yellow, orange, red. Each stop is a little muted (the saturated
+    /// rainbow of a plain hue sweep is hard on the eyes over a 16 x 16 grid), and neighbouring cells stay distinguishable because
+    /// the ramp passes through lightness steps, not just hues. The text colour is chosen per cell by SetCellColor.
+    /// </summary>
+    private static readonly Color[] HeatStops =
+    {
+        Color.FromRgb(0x3A, 0x6E, 0xC0),
+        Color.FromRgb(0x2B, 0x9C, 0xA8),
+        Color.FromRgb(0x4F, 0xB0, 0x6A),
+        Color.FromRgb(0xD9, 0xC5, 0x4A),
+        Color.FromRgb(0xE8, 0x8A, 0x3A),
+        Color.FromRgb(0xCF, 0x45, 0x3F),
+    };
+
     private static Color Heat(double t)
     {
-        // Hue 240 (blue) down to 0 (red), fully saturated and opaque (LibreTune-style); the per-cell
-        // text colour above keeps values readable on every stop of the ramp.
-        double hue = (1 - t) * 240;
-        const double saturation = 0.85;
-        const double value = 0.90;
-        double chroma = value * saturation;
-        double x = chroma * (1 - Math.Abs(hue / 60 % 2 - 1));
-        double m = value - chroma;
-        (double r, double g, double b) = hue switch
-        {
-            < 60 => (chroma, x, 0.0),
-            < 120 => (x, chroma, 0.0),
-            < 180 => (0.0, chroma, x),
-            < 240 => (0.0, x, chroma),
-            _ => (x, 0.0, chroma),
-        };
-
-        return Color.FromArgb(255, (byte)((r + m) * 255), (byte)((g + m) * 255), (byte)((b + m) * 255));
+        t = Math.Clamp(t, 0, 1);
+        double scaled = t * (HeatStops.Length - 1);
+        int i = Math.Min((int)scaled, HeatStops.Length - 2);
+        return Blend(HeatStops[i], HeatStops[i + 1], scaled - i);
     }
 
     // ---- Buttons ----
