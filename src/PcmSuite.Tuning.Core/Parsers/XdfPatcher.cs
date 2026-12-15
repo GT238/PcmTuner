@@ -12,8 +12,9 @@ public sealed record XdfPatchResult(int Changed, IReadOnlyList<string> Unsupport
 /// Writes edits back into an existing XDF file, changing only the text that has to change and leaving every other byte as it was (patches,
 /// plugin settings, links, descriptions and the author's layout survive, which a rewrite of the whole file would not guarantee).
 /// It writes a table's name and description, its address and its axes' addresses (and per-row addresses), sign, byte order, units, decimals and
-/// equations: what the bulk edit, the definition check and the definition editor change. Other changes (sizes, row and column counts, bit masks,
-/// equations that point at other tables, added or removed tables) are not written; they are reported so the person knows.
+/// equations, size in bits, rows and columns, and a flag's bit mask: what the bulk edit, the definition check and the definition editor change.
+/// Other changes (rows or columns of a table whose headings are fixed labels, an equation that points at another table, added or removed tables)
+/// are not written; they are reported so the person knows.
 /// </summary>
 public static class XdfPatcher
 {
@@ -34,11 +35,12 @@ public static class XdfPatcher
 
         Dictionary<(string, int), TableDefinition> was = original.Where(t => t.SourceIndex >= 0).ToDictionary(t => (t.SourceKind, t.SourceIndex));
         List<(int Start, int End, string Kind, int Index)> spans = Spans(text);
-        List<(int Start, int End, string Replacement)> edits = new();
+        Dictionary<(string, int), List<(int Start, int End, string Replacement)>> editsByTable = new();
         int changed = 0;
         int added = 0;
         HashSet<(string, int)> seen = new();
         List<TableDefinition> expected = new();
+        HashSet<(string, int)> changedKeys = new();
         foreach (TableDefinition edit in edited)
         {
             if (edit.SourceIndex < 0 || !was.TryGetValue((edit.SourceKind, edit.SourceIndex), out TableDefinition? before))
@@ -48,7 +50,11 @@ public static class XdfPatcher
             }
 
             string elementText = text[spans.First(sp => sp.Kind == edit.SourceKind && sp.Index == edit.SourceIndex).Start..spans.First(sp => sp.Kind == edit.SourceKind && sp.Index == edit.SourceIndex).End];
-            TableDefinition now = Writable(before, edit, elementText, edit.SourceKind);
+            TableDefinition now = Writable(before, edit, elementText, edit.SourceKind, out List<string> cannot);
+            foreach (string reason in cannot)
+            {
+                unsupported.Add($"\"{before.Name}\": {reason}, which is not written to the XDF");
+            }
             expected.Add(now);
 
             seen.Add((now.SourceKind, now.SourceIndex));
@@ -82,11 +88,12 @@ public static class XdfPatcher
                 string patched = PatchElement(element, kind, before, now);
                 if (patched != element)
                 {
-                    edits.Add((start, end, patched));
+                    (editsByTable.TryGetValue((now.SourceKind, now.SourceIndex), out var list) ? list : editsByTable[(now.SourceKind, now.SourceIndex)] = new()).Add((start, end, patched));
                 }
             }
 
             changed++;
+            changedKeys.Add((now.SourceKind, now.SourceIndex));
         }
 
         int removed = original.Count(t => t.SourceIndex >= 0 && !seen.Contains((t.SourceKind, t.SourceIndex)));
@@ -100,22 +107,46 @@ public static class XdfPatcher
             unsupported.Add($"{removed:N0} table(s) that were removed from the definition are still in the XDF.");
         }
 
-        StringBuilder result = new(text.Length);
-        int at = 0;
-        foreach ((int start, int end, string replacement) in edits.OrderBy(e => e.Start).DistinctBy(e => e.Start))
-        {
-            result.Append(text, at, start - at).Append(replacement);
-            at = end;
-        }
-
-        result.Append(text, at, text.Length - at);
-
-        // Read it back before it replaces anything.
+        // Patch, read it back, and leave out any table that would not read back as asked (reporting it) rather than lose the whole save.
         string temp = outPath + ".tmp";
-        File.WriteAllBytes(temp, Encoding.Latin1.GetBytes(result.ToString()));
+        HashSet<(string, int)> skipped = new();
         try
         {
-            Verify(temp, expected);
+            for (int attempt = 0; ; attempt++)
+            {
+                StringBuilder result = new(text.Length);
+                int at = 0;
+                IEnumerable<(int Start, int End, string Replacement)> edits = editsByTable.Where(kv => !skipped.Contains(kv.Key)).SelectMany(kv => kv.Value);
+                foreach ((int start, int end, string replacement) in edits.OrderBy(e => e.Start).DistinctBy(e => e.Start))
+                {
+                    result.Append(text, at, start - at).Append(replacement);
+                    at = end;
+                }
+
+                result.Append(text, at, text.Length - at);
+                File.WriteAllBytes(temp, Encoding.Latin1.GetBytes(result.ToString()));
+
+                List<TableDefinition> failing = Verify(temp, expected.Where(t => !skipped.Contains((t.SourceKind, t.SourceIndex))).ToList());
+                if (failing.Count == 0)
+                {
+                    break;
+                }
+
+                if (attempt >= 3)
+                {
+                    throw new InvalidOperationException($"The patched XDF does not read back as the edited definition at \"{failing[0].Name}\". Nothing was written.");
+                }
+
+                foreach (TableDefinition bad in failing)
+                {
+                    if (changedKeys.Contains((bad.SourceKind, bad.SourceIndex)) && skipped.Add((bad.SourceKind, bad.SourceIndex)))
+                    {
+                        changed--;
+                        unsupported.Add($"\"{bad.Name}\": the edit would not read back from the XDF as made, so it was not written");
+                    }
+                }
+            }
+
             string? backup = null;
             if (File.Exists(outPath))
             {
@@ -144,17 +175,63 @@ public static class XdfPatcher
     public static bool Differs(TableDefinition a, TableDefinition b) =>
         a.Address != b.Address || !RowAddressesEqual(a.RowAddressOverrides, b.RowAddressOverrides) || a.IsSigned != b.IsSigned || a.IsBigEndian != b.IsBigEndian ||
         a.Name != b.Name || a.Description != b.Description || a.ScalingEquation != b.ScalingEquation || a.ZUnits != b.ZUnits || a.DecimalPlaces != b.DecimalPlaces ||
-        a.XUnits != b.XUnits || a.YUnits != b.YUnits || AxisDiffers(a.XAxis, b.XAxis) || AxisDiffers(a.YAxis, b.YAxis);
+        a.XUnits != b.XUnits || a.YUnits != b.YUnits || AxisDiffers(a.XAxis, b.XAxis) || AxisDiffers(a.YAxis, b.YAxis) ||
+        a.Rows != b.Rows || a.Columns != b.Columns || a.ElementBits != b.ElementBits || a.Mask != b.Mask ||
+        (a.XLabelsAreReal && !a.XLabels.SequenceEqual(b.XLabels)) || (a.YLabelsAreReal && !a.YLabels.SequenceEqual(b.YLabels));
 
     private static bool AxisDiffers(AxisSource? a, AxisSource? b) =>
         a == null || b == null
             ? !(a == null && b == null)
-            : a.Address != b.Address || a.IsSigned != b.IsSigned || a.IsBigEndian != b.IsBigEndian || a.ScalingEquation != b.ScalingEquation || a.DecimalPlaces != b.DecimalPlaces;
+            : a.Address != b.Address || a.IsSigned != b.IsSigned || a.IsBigEndian != b.IsBigEndian || a.ScalingEquation != b.ScalingEquation || a.DecimalPlaces != b.DecimalPlaces ||
+              a.ElementBits != b.ElementBits;
 
     /// <summary>The edit with the parts that cannot be written put back to what the XDF holds, so what is patched and what is checked agree.</summary>
-    private static TableDefinition Writable(TableDefinition before, TableDefinition edit, string elementText, string kind)
+    private static TableDefinition Writable(TableDefinition before, TableDefinition edit, string elementText, string kind, out List<string> cannot)
     {
         TableDefinition t = edit.Clone();
+        cannot = new List<string>();
+        List<(int Start, int End, string Id)> segments = AxisSegments(elementText, kind);
+        bool HasLabels(string id) => segments.Any(sg => sg.Id == id && elementText[sg.Start..sg.End].Contains("<LABEL"));
+
+        // Rows and columns: the data's counts and each axis's index count. An axis with fixed labels would need its labels added or removed.
+        if (before.Rows != edit.Rows || before.Columns != edit.Columns)
+        {
+            string? reason = kind != "XDFTABLE" ? "a constant or flag is a single value"
+                : before.RowAddressOverrides != null ? "it has per-row addresses"
+                : before.Columns != edit.Columns && HasLabels("x") && edit.XLabels.Count != edit.Columns ? "its column headings are fixed labels and there are not as many new ones"
+                : before.Rows != edit.Rows && HasLabels("y") && edit.YLabels.Count != edit.Rows ? "its row headings are fixed labels and there are not as many new ones"
+                : null;
+            if (reason != null)
+            {
+                t.Rows = before.Rows;
+                t.Columns = before.Columns;
+                cannot.Add($"the rows or columns changed ({reason})");
+            }
+        }
+
+        // Headings can only be written where the XDF gives them as labels.
+        if (!HasLabels("x") && !before.XLabels.SequenceEqual(edit.XLabels) && before.Columns == edit.Columns && before.XLabelsAreReal == false)
+        {
+            t.XLabels = new List<string>(before.XLabels);
+        }
+
+        if (!HasLabels("y") && !before.YLabels.SequenceEqual(edit.YLabels) && before.Rows == edit.Rows && before.YLabelsAreReal == false)
+        {
+            t.YLabels = new List<string>(before.YLabels);
+        }
+
+        // Which rows have an address of their own is part of how the XDF is laid out.
+        if (!SameRows(before.RowAddressOverrides, edit.RowAddressOverrides))
+        {
+            t.RowAddressOverrides = before.RowAddressOverrides == null ? null : new Dictionary<int, uint>(before.RowAddressOverrides);
+        }
+
+        // A bit mask is a flag's own element.
+        if (before.Mask != edit.Mask && kind != "XDFFLAG")
+        {
+            t.Mask = before.Mask;
+            cannot.Add("the bit mask changed (only a flag has one)");
+        }
 
         // An equation can only be changed where the XDF has one (a flag, for one, does not).
         Regex hasEquation = new(@"<MATH\b(?![^>]*\brow="")[^>]*?\bequation=""", RegexOptions.Singleline);
@@ -203,9 +280,6 @@ public static class XdfPatcher
     private static string? OtherChange(TableDefinition a, TableDefinition b)
     {
         List<string> what = new();
-        if (a.Rows != b.Rows || a.Columns != b.Columns) what.Add("rows or columns");
-        if (a.ElementBits != b.ElementBits) what.Add("size in bits");
-        if (a.Mask != b.Mask) what.Add("bit mask");
         if (!SameRows(a.RowAddressOverrides, b.RowAddressOverrides)) what.Add("which rows have their own address");
         // An equation that points at another table is stored in the XDF as a link, not as the text the Tuner shows.
         if ((a.ScalingEquation != b.ScalingEquation && (a.ScalingEquation.Contains("ref:") || b.ScalingEquation.Contains("ref:"))) ||
@@ -376,11 +450,15 @@ public static class XdfPatcher
             {
                 patched = SetAddress(patched, before.Address, now.Address);
                 patched = SetFlags(patched, before.IsSigned, now.IsSigned, before.IsBigEndian, now.IsBigEndian);
+                if (before.ElementBits != now.ElementBits) patched = SetAttribute(patched, "mmedelementsizebits", now.ElementBits.ToString(CultureInfo.InvariantCulture));
+                if (before.Rows != now.Rows) patched = SetAttribute(patched, "mmedrowcount", now.Rows.ToString(CultureInfo.InvariantCulture));
+                if (before.Columns != now.Columns) patched = SetAttribute(patched, "mmedcolcount", now.Columns.ToString(CultureInfo.InvariantCulture));
             }
             else if (was != null && is_ != null)
             {
                 patched = SetAddress(patched, was.Address, is_.Address);
                 patched = SetFlags(patched, was.IsSigned, is_.IsSigned, was.IsBigEndian, is_.IsBigEndian);
+                if (was.ElementBits != is_.ElementBits) patched = SetAttribute(patched, "mmedelementsizebits", is_.ElementBits.ToString(CultureInfo.InvariantCulture));
             }
 
             if (patched != tag)
@@ -394,6 +472,30 @@ public static class XdfPatcher
         if (wasUnits != isUnits)
         {
             segment = SetText(segment, "units", isUnits, afterEmbed);
+        }
+
+        // Headings that the XDF gives as labels.
+        if ((id == "x" || id == "y") && segment.Contains("<LABEL"))
+        {
+            List<string> wasLabels = id == "x" ? before.XLabels : before.YLabels;
+            List<string> isLabels = id == "x" ? now.XLabels : now.YLabels;
+            if (!wasLabels.SequenceEqual(isLabels))
+            {
+                segment = RewriteLabels(segment, isLabels, wasUnits);
+            }
+        }
+
+        // How many values an axis has.
+        int wasCount = id == "x" ? before.Columns : id == "y" ? before.Rows : 0;
+        int isCount = id == "x" ? now.Columns : id == "y" ? now.Rows : 0;
+        if (wasCount != isCount)
+        {
+            segment = SetText(segment, "indexcount", isCount.ToString(CultureInfo.InvariantCulture), afterEmbed);
+        }
+
+        if (wholeElement && before.Mask != now.Mask && now.Mask != 0)
+        {
+            segment = SetText(segment, "mask", "0x" + now.Mask.ToString("X", CultureInfo.InvariantCulture), afterEmbed);
         }
 
         if (wasDecimals != isDecimals && (id == "z" || was != null))
@@ -489,6 +591,75 @@ public static class XdfPatcher
         return sb.ToString();
     }
 
+    /// <summary>
+    /// Make the LABEL entries of an axis read as <paramref name="labels"/>. A label whose text already matches is left as it is; one that changed has
+    /// only its value replaced (keeping a leading unit name it had); extra ones are added in the style of the last; surplus ones are removed.
+    /// </summary>
+    private static string RewriteLabels(string segment, IReadOnlyList<string> labels, string units)
+    {
+        Regex label = new(@"[ \t]*<LABEL\b[^>]*?/>[ \t]*(\r?\n)?", RegexOptions.Singleline);
+        List<Match> found = label.Matches(segment).Cast<Match>().ToList();
+        if (found.Count == 0)
+        {
+            return segment;
+        }
+
+        StringBuilder sb = new();
+        int at = 0;
+        for (int i = 0; i < Math.Max(found.Count, labels.Count); i++)
+        {
+            if (i < found.Count)
+            {
+                Match m = found[i];
+                sb.Append(segment, at, m.Index - at);
+                at = m.Index + m.Length;
+                if (i >= labels.Count)
+                {
+                    continue;   // surplus: dropped with its line
+                }
+
+                Match value = Regex.Match(m.Value, @"value=""([^""]*)""");
+                string raw = System.Net.WebUtility.HtmlDecode(value.Groups[1].Value).Trim();
+                bool prefixed = units.Length > 0 && raw.StartsWith(units, StringComparison.OrdinalIgnoreCase);
+                string plain = prefixed ? raw[units.Length..].Trim() : raw;
+                if (plain == labels[i])
+                {
+                    sb.Append(m.Value);
+                }
+                else
+                {
+                    string text = (prefixed ? units + " " : string.Empty) + labels[i];
+                    sb.Append(Regex.Replace(m.Value, @"value=""[^""]*""", "value=\"" + Escape(text) + "\""));
+                }
+            }
+            else
+            {
+                // An extra label, in the style of the last one, placed after it.
+                Match last = found[^1];
+                string style = last.Value;
+                if (!style.EndsWith('\n'))
+                {
+                    style += "\n";
+                }
+
+                string added = Regex.Replace(style, @"index=""\d+""", $"index=\"{i}\"");
+                added = Regex.Replace(added, @"value=""[^""]*""", "value=\"" + Escape(labels[i]) + "\"");
+                sb.Append(added);
+            }
+        }
+
+        sb.Append(segment, at, segment.Length - at);
+        return sb.ToString();
+    }
+
+    /// <summary>Set an attribute of the data tag, adding it when the tag does not have it.</summary>
+    private static string SetAttribute(string tag, string name, string value)
+    {
+        Match m = Regex.Match(tag, name + @"=""[^""]*""");
+        string replacement = name + "=\"" + value + "\"";
+        return m.Success ? tag.Remove(m.Index, m.Length).Insert(m.Index, replacement) : tag.Insert("<EMBEDDEDDATA".Length, " " + replacement);
+    }
+
     private static string SetAddress(string tag, uint from, uint to)
     {
         if (from == to)
@@ -533,8 +704,9 @@ public static class XdfPatcher
     private static string PlainName(string name) => Regex.Replace(name, @"\s*\(0x[0-9A-Fa-f]+\)(\s*#\d+)?\s*$", string.Empty);
 
     /// <summary>Read the patched file and check every edited table has the address, sign and byte order it was given.</summary>
-    private static void Verify(string path, IReadOnlyList<TableDefinition> edited)
+    private static List<TableDefinition> Verify(string path, IReadOnlyList<TableDefinition> edited)
     {
+        List<TableDefinition> failing = new();
         List<TableDefinition> back = XdfParser.Parse(path);
         Dictionary<(string, int), TableDefinition> byKey = back.Where(t => t.SourceIndex >= 0).ToDictionary(t => (t.SourceKind, t.SourceIndex));
         foreach (TableDefinition want in edited.Where(t => t.SourceIndex >= 0))
@@ -547,12 +719,16 @@ public static class XdfPatcher
             if (got.Address != want.Address || got.IsSigned != want.IsSigned || got.IsBigEndian != want.IsBigEndian ||
                 got.XAxis?.Address != want.XAxis?.Address || got.YAxis?.Address != want.YAxis?.Address ||
                 !RowAddressesEqual(got.RowAddressOverrides, want.RowAddressOverrides) ||
+                (want.XLabelsAreReal && !got.XLabels.SequenceEqual(want.XLabels)) || (want.YLabelsAreReal && !got.YLabels.SequenceEqual(want.YLabels)) ||
+                got.Rows != want.Rows || got.Columns != want.Columns || got.ElementBits != want.ElementBits || got.Mask != want.Mask ||
                 PlainName(got.Name) != PlainName(want.Name) || got.Description.Replace("\r\n", "\n") != want.Description.Replace("\r\n", "\n") || got.ZUnits != want.ZUnits || got.XUnits != want.XUnits || got.YUnits != want.YUnits ||
                 got.DecimalPlaces != want.DecimalPlaces || got.ScalingEquation != want.ScalingEquation ||
                 AxisDiffers(got.XAxis, want.XAxis) || AxisDiffers(got.YAxis, want.YAxis))
             {
-                throw new InvalidOperationException($"The patched XDF does not read back as the edited definition at \"{want.Name}\". Nothing was written.");
+                failing.Add(want);
             }
         }
+
+        return failing;
     }
 }
