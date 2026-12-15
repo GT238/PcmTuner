@@ -8,36 +8,36 @@
             <TextBlock Text="New vehicle project" FontSize="16" FontWeight="SemiBold"/>
 
             <StackPanel Spacing="4">
-                <TextBlock Text="Project name" FontSize="12" Opacity="0.7"/>
+                <TextBlock Text="Project name" FontSize="12" Opacity="0.92"/>
                 <TextBox x:Name="NameBox" PlaceholderText="e.g. Weekend truck"/>
             </StackPanel>
 
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="10">
                 <StackPanel Spacing="4">
-                    <TextBlock Text="Year" FontSize="12" Opacity="0.7"/>
+                    <TextBlock Text="Year" FontSize="12" Opacity="0.92"/>
                     <TextBox x:Name="YearBox" PlaceholderText="2002"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Spacing="4">
-                    <TextBlock Text="Make" FontSize="12" Opacity="0.7"/>
+                    <TextBlock Text="Make" FontSize="12" Opacity="0.92"/>
                     <TextBox x:Name="MakeBox" PlaceholderText="Chevrolet"/>
                 </StackPanel>
                 <StackPanel Grid.Row="1" Spacing="4">
-                    <TextBlock Text="Model" FontSize="12" Opacity="0.7"/>
+                    <TextBlock Text="Model" FontSize="12" Opacity="0.92"/>
                     <TextBox x:Name="ModelBox" PlaceholderText="Tahoe"/>
                 </StackPanel>
                 <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
-                    <TextBlock Text="Engine" FontSize="12" Opacity="0.7"/>
+                    <TextBlock Text="Engine" FontSize="12" Opacity="0.92"/>
                     <TextBox x:Name="EngineBox" PlaceholderText="5.3L LM7"/>
                 </StackPanel>
             </Grid>
 
             <StackPanel Spacing="4">
-                <TextBlock Text="VIN (optional)" FontSize="12" Opacity="0.7"/>
+                <TextBlock Text="VIN (optional)" FontSize="12" Opacity="0.92"/>
                 <TextBox x:Name="VinBox" MaxLength="17" PlaceholderText="17 characters"/>
             </StackPanel>
 
             <StackPanel Spacing="4">
-                <TextBlock Text="Notes (optional)" FontSize="12" Opacity="0.7"/>
+                <TextBlock Text="Notes (optional)" FontSize="12" Opacity="0.92"/>
                 <TextBox x:Name="NotesBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64"
                          PlaceholderText="Headers, cam, injectors, target power..."/>
             </StackPanel>
@@ -54,7 +54,7 @@
                 <RadioButton x:Name="StartLater" GroupName="Start" Content="Decide later (an empty project)"/>
             </StackPanel>
 
-            <TextBlock x:Name="WhereText" FontSize="12" Opacity="0.6" TextWrapping="Wrap"/>
+            <TextBlock x:Name="WhereText" FontSize="12" Opacity="0.8" TextWrapping="Wrap"/>
             <TextBlock x:Name="Problem" Foreground="#E8A838" TextWrapping="Wrap"/>
 
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
