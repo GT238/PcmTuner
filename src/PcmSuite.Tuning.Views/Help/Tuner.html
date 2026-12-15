@@ -17,10 +17,12 @@
     <li><a target="_self" href="#hex">Hex view</a></li>
     <li><a target="_self" href="#workbench">Compare workbench</a></li>
     <li><a target="_self" href="#saving">Saving, checksums and Send to Flash</a></li>
-    <li><a target="_self" href="#records">Change log and notes export</a></li>
+    <li><a target="_self" href="#records">Change log, notes and data export</a></li>
     <li><a target="_self" href="#ve-wizard">VE wizard</a></li>
     <li><a target="_self" href="#log-map">Log map</a></li>
     <li><a target="_self" href="#live">Live trace</a></li>
+    <li><a target="_self" href="#definitions">Building and editing definitions</a></li>
+    <li><a target="_self" href="#import-files">S-record and Intel HEX files</a></li>
     <li><a target="_self" href="#patches">Patches and segment swap</a></li>
     <li><a target="_self" href="#segment-files">Segment files: save and put back</a></li>
     <li><a target="_self" href="#drop">Drag and drop, command line</a></li>
@@ -104,10 +106,12 @@
     <li>On a narrow window (or a phone) the three areas become pages with buttons at the bottom.</li>
 </ul>
 <p>
-    The menu bar across the top has <b>File</b> (Add BIN, Save As, Send to Flash, Recent BINs, Projects, Reference BINs folder),
-    <b>Definitions</b> (Open XDF, Auto-detect, New table, Create definition from this BIN, Find tables from a similar BIN, Save as my definition),
-    <b>Tools</b> (Swap segments, Segment files, VE wizard, Log map, Compare workbench, Hex view),
-    <b>Records</b> (Open change log, Export notes) and <b>Checks</b> (Check checksums, Compare with a matching BIN, Compare with BIN).
+    The menu bar across the top has <b>File</b> (Add BIN, Import BIN from S-record or Intel HEX, Patch BIN from S-record or Intel HEX, Save As, Send to Flash,
+    Recent BINs, Projects, Open current project folder, Reference BINs folder),
+    <b>Definitions</b> (Open XDF, Auto-detect, New table, Create definition from this BIN, Find tables from a similar BIN, Import definitions from CSV,
+    Export definitions to CSV, Check definition against this BIN, Bulk edit, Undo definition change, Save edits into an XDF file, Save as my definition),
+    <b>Tools</b> (Swap segments, Segment files, Undo segment swap, VE wizard, Log map, Compare workbench, Hex view),
+    <b>Records</b> (Open change log, Export data to text file, Export notes) and <b>Checks</b> (Check checksums, Compare with a matching BIN, Compare with BIN).
     Every menu entry carries the same icon as the command, and the menus open with the keyboard too (Alt+F for File, then the underlined letter).
 </p>
 
@@ -247,10 +251,16 @@
     <li>Closing the window, or switching project, asks before throwing away unsaved edits.</li>
 </ul>
 
-<h3 id="records">Change log and notes export</h3>
+<h3 id="records">Change log, notes and data export</h3>
 <p>
     Every edit, undo, redo, patch and segment swap is appended to a log: <code>changes.log</code> in a project, otherwise a <code>.changes</code> file beside the BIN.
     Each entry has the time, the table, what was done and how many cells changed; small edits list every cell's old and new value. <b>Open change log</b> (menu, Records) opens it in your text editor.
+</p>
+<p>
+    <b>Export data to text file...</b> (menu, Records) writes every value the loaded definition reads from the open BIN, one <code>SCALAR</code> line for each single
+    value and a <code>TABLE</code> block (headings, then each row) for each table. The layout follows TunerPro's own <i>Export Data To Text File</i>, so the export of the
+    same BIN and XDF from the two programs can be compared line by line. Values show as the XDF says: a definition whose output type is a whole number shows whole
+    numbers (cut off, not rounded, as TunerPro does), and one with no output type shows its decimal places.
 </p>
 
 <h3 id="ve-wizard">VE wizard</h3>
@@ -310,6 +320,60 @@
 <p>
     A line beside the table name shows the readings. If something is missing it says what. The trace only reads; it never changes the PCM or the BIN.
 </p>
+
+<h3 id="definitions">Building and editing definitions</h3>
+<p>
+    A <b>definition</b> is the list of tables and values the Tuner shows: where each one is in the BIN, its size, scaling, units and headings. It normally comes
+    from an XDF. Everything below changes <b>this session's copy</b> of the definition only. The XDF you opened is not touched until you choose
+    <b>Save edits into an XDF file</b>, and <b>Undo definition change</b> (menu, Definitions) takes back the last whole-definition change (bulk edit, import or a
+    move from the check).
+</p>
+<ul>
+    <li><b>Check definition against this BIN...</b> compares every table's address with the address the BIN's own code holds for it. The code of a PCM loads
+        each table's address, so that address is evidence of where the table really is. Each table is <i>confirmed</i>, <i>somewhere else</i> (same name and
+        size, different address; a table whose data is right but whose headings are elsewhere is listed as "axes only"), or <i>cannot be checked</i> (nothing in the
+        signature library speaks about it, so the check says nothing). When many tables are off by one distance it says so: that is what a variant operating system
+        looks like. <b>Move N tables</b> puts them where the code says, headings included. A table the code puts at another size is only listed, never moved.
+        The check needs a signature library for the BIN's size (the Tuner ships them for 512 KiB and 1 MiB GM PCMs and learns more from the BINs you open).
+        On a 1 MiB P59 BIN of another operating system than the XDF's, the check typically places several hundred to over eight hundred of the 1,439 tables; about 300
+        to 700 cannot be checked and stay at their old addresses, so look at those before trusting them.</li>
+    <li><b>Bulk edit...</b> changes the whole definition at once, as TunerPro's XDF Item Bulk Editor does: the sign of the values, their byte order, and a shift
+        of every address (type a whole number such as 16, -16 or -0x10). A shift that would put any table outside the BIN is refused and nothing is changed.
+        Use it when an XDF is for a variant whose tables all sit a fixed distance away.</li>
+    <li><b>Import definitions from CSV...</b> adds tables and values from a delimited text file, one per line: name, address, size (8, 16 or 32 bits), rows, columns,
+        signed, low byte first, units, equation, decimals, bit mask, category, axis units and description. The first line can name the columns, or you give the order
+        on the page; commas, semicolons and tabs work. A name the definition already has is skipped, never overwritten. A line that cannot be used is skipped and
+        reported with its line number, and an equation is tested before it is accepted.</li>
+    <li><b>Export definitions to CSV...</b> writes the loaded definition in that same layout, for a spreadsheet. The file imports back unchanged (column-major order
+        and the output type are not in it).</li>
+    <li><b>Save edits into an XDF file...</b> writes your edits into a <b>copy of the XDF the definitions were read from</b>, so a definition moved to another
+        operating system, or corrected or resized by hand, can be kept as that OS's XDF. It writes names, descriptions, addresses (and those of the headings and of
+        per-row addresses), sign, byte order, units, decimals, equations, size in bits, rows and columns (with their headings) and a flag's bit mask. Only the text that
+        changes is changed: patches, plugin settings, links, descriptions and layout stay exactly as they were. Before the file replaces anything it is read back and
+        compared with what you asked for; a table that would not read back as made is left out and reported, and the rest is saved. Choosing the original file's own name
+        replaces it and keeps the old file next to it as <code>.bak</code>. What cannot be written is listed afterwards: rows or columns without as many new headings,
+        a single value given rows, an equation that points at another table, and tables you added or removed (<b>Save as my definition</b> keeps those).</li>
+    <li><b>Metric and imperial copies.</b> Some XDFs hold two copies of one item at the same address, one in km/h and one in MPH, told apart only by their visibility
+        level. The Tuner keeps both: the one it always showed keeps its name, and the other is named with its units, for example
+        <code>H0108 - ETC Speed Govern Threshold (MPH)</code>. Two different tables that merely share a title keep their own names with the address added,
+        for example <code>Low Oil Delay (0xF93E)</code>.</li>
+</ul>
+<p>
+    <b>Moving a definition to another operating system</b> usually goes: open the BIN with the XDF of the nearest OS, run <b>Check definition against this BIN</b>, read the
+    summary, <b>Move</b> the tables it found, open a few and check that the numbers look believable, then <b>Save edits into an XDF file</b> under a new name. The tables the
+    check could not speak about are the ones to look at by hand.
+</p>
+
+<h3 id="import-files">S-record and Intel HEX files</h3>
+<ul>
+    <li><b>Import BIN from S-record or Intel HEX...</b> (menu, File) turns a Motorola S-record (S19, S28, S37) or an Intel HEX file (<code>.hex</code>, <code>.ihx</code>) into a
+        BIN, asks where to save it, and opens it. Addresses the file does not mention are filled with FF, as in erased flash; the BIN is 256 KiB, 512 KiB, 1 MiB, 2 MiB or 4 MiB,
+        whichever is the smallest that holds the data.</li>
+    <li><b>Patch BIN from S-record or Intel HEX...</b> writes the data in such a file into the open BIN, in memory, as one step that <b>Undo segment swap</b> takes back. Nothing is
+        saved until <b>Save As</b>, which corrects the checksums. A file that reaches past the end of the BIN changes nothing.</li>
+    <li>The format is told by the file's first character, not its extension. Every line's checksum and length are checked, and a file with a bad line is refused as a whole,
+        with the line number in the message, rather than read part-way.</li>
+</ul>
 
 <h3 id="patches">Patches and segment swap</h3>
 <ul>
