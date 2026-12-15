@@ -3,6 +3,19 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-16
+
+**Save edits into an XDF file** - `Tune > Definitions > Save edits into an XDF file...`
+
+- Writes the address, axis-address (including per-row addresses), sign and byte-order changes made to the definitions (bulk edit, definition check, the
+  definition editor) into a copy of the XDF they were read from, so a definition moved to another OS can be kept as that OS's XDF.
+- Only the text that changes is changed: every other byte of the file (patches, plugin settings, links, descriptions, layout) stays as it was.
+  Checked on the 12587603 and 12212156 XDFs: after a shift the files differ only in address values and read back with the shifted addresses.
+- The patched file is read back and compared with what was asked for before it replaces anything. Choosing the original file's own name replaces it,
+  and the old file is kept as `.bak`.
+- Changes that cannot be written (names, equations, sizes, units, tables added or removed) are listed after saving, not dropped silently;
+  `Save as my definition` keeps those.
+
 ## 2026-12-15 (later)
 
 **Check definition against this BIN** - `Tune > Definitions > Check definition against this BIN...`

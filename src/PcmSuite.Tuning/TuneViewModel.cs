@@ -1189,6 +1189,50 @@ public partial class TuneViewModel : ObservableObject
         }
     }
 
+    // ---- Save edits into an XDF ----
+
+    /// <summary>The definitions as they were read from the XDF file, to tell what has been edited since. Null when no XDF was read.</summary>
+    private List<TableDefinition>? loadedXdfTables;
+    private string? loadedXdfFile;
+
+    /// <summary>The XDF file the definitions were read from, or null when there is none to patch.</summary>
+    public string? PatchableXdfFile => this.loadedXdfTables != null && this.loadedXdfFile != null && File.Exists(this.loadedXdfFile) ? this.loadedXdfFile : null;
+
+    /// <summary>How many definitions differ from what the XDF holds in a way that can be written back (address, axis addresses, sign, byte order).</summary>
+    public int PendingXdfEdits =>
+        this.loadedXdfTables == null ? 0 : this.tablesByName.Values.Count(t =>
+            this.loadedXdfTables.FirstOrDefault(o => o.SourceIndex >= 0 && o.SourceIndex == t.SourceIndex && o.SourceKind == t.SourceKind) is { } o && XdfPatcher.Differs(o, t));
+
+    /// <summary>
+    /// Write the edits made to the definitions into a copy of the XDF they were read from, at <paramref name="outPath"/> (see <see cref="XdfPatcher"/>).
+    /// Everything else in the file is left as it was; an existing file at <paramref name="outPath"/> is kept as a .bak. Returns the result, or null
+    /// with the reason in Status when it could not be done.
+    /// </summary>
+    public async Task<XdfPatchResult?> SaveXdfEditsAsync(string outPath)
+    {
+        if (this.PatchableXdfFile is not { } source || this.loadedXdfTables is not { } original)
+        {
+            this.Status = "These definitions did not come from an XDF file, so there is nothing to patch. Use Save as my definition.";
+            return null;
+        }
+
+        try
+        {
+            List<TableDefinition> edited = this.tablesByName.Values.ToList();
+            XdfPatchResult result = await Task.Run(() => XdfPatcher.Apply(source, original, edited, outPath));
+            this.Status = $"Wrote {result.Changed:N0} edited definitions to {Path.GetFileName(outPath)}." +
+                          (result.BackupPath != null ? $" The file it replaced is kept as {Path.GetFileName(result.BackupPath)}." : string.Empty) +
+                          (result.Unsupported.Count > 0 ? $" {result.Unsupported.Count:N0} other change(s) are not in the file: {result.Unsupported[0]}" : string.Empty);
+            this.AppendChangeLog($"Saved {result.Changed:N0} edited definitions into {Path.GetFileName(outPath)}");
+            return result;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException or System.Xml.XmlException)
+        {
+            this.Status = "The XDF could not be saved: " + ex.Message;
+            return null;
+        }
+    }
+
     // ---- Definition check ----
 
     /// <summary>
@@ -1767,6 +1811,7 @@ public partial class TuneViewModel : ObservableObject
         this.loadedPatches = new List<PatchDefinition>();
         this.Categories.Clear();
         this.tablesByName = new Dictionary<string, TableDefinition>(StringComparer.OrdinalIgnoreCase);
+        this.loadedXdfTables = null;
         this.BinData = null;
         this.StockBinPath = null;
         this.IsBinOnly = false;
@@ -2468,6 +2513,8 @@ public partial class TuneViewModel : ObservableObject
             }
 
             this.loadedPatches = patches;
+            this.loadedXdfTables = tables.Select(t => t.Clone()).ToList();
+            this.loadedXdfFile = xdf;
             this.allCategories = BuildTree(tables, patches);
             this.ApplyMeta();
             this.ApplyFilter(this.SearchText);
