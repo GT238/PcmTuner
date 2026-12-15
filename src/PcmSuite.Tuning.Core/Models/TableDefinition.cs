@@ -26,6 +26,8 @@ namespace PcmSuite.Tuning.Core.Models
         /// <summary>True when the values are stored column by column (the XDF's type flag 0x04): down the first column, then the next. Otherwise they are stored row by row.</summary>
         public bool   ColumnMajor     { get; set; } = false;
         public string ZUnits          { get; set; } = "";
+        /// <summary>The XDF item's visibility level (vislevel). Some XDFs hold a metric and an imperial copy of one item at the same address, told apart only by this.</summary>
+        public int    VisibilityLevel { get; set; }
         public int    DecimalPlaces   { get; set; } = 2;
         public string ScalingEquation { get; set; } = "X";
 
