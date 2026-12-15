@@ -1180,6 +1180,29 @@ public partial class TuneView : UserControl
         await this.ShowOverlayAsync(new DefinitionEditorView(vm, DefinitionDraft.Blank(vm.SelectedNode?.Table?.Category ?? "Other")));
     }
 
+    private async void OnBulkEdit(object? sender, RoutedEventArgs e)
+    {
+        TuneViewModel? vm = this.ViewModel;
+        if (vm == null || vm.BinData == null)
+        {
+            if (vm != null)
+            {
+                vm.Status = "Open a BIN first, then its definition can be bulk edited.";
+            }
+
+            return;
+        }
+
+        BulkEditPage page = new();
+        await this.ShowOverlayAsync(page);
+        if (page.Result != null)
+        {
+            vm.BulkEditDefinitions(page.Result);
+        }
+    }
+
+    private void OnUndoBulkEdit(object? sender, RoutedEventArgs e) => this.ViewModel?.UndoBulkEdit();
+
     private async void OnSaveDefinition(object? sender, RoutedEventArgs e)
     {
         if (this.ViewModel != null)
