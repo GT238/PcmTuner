@@ -1198,7 +1198,7 @@ public partial class TuneViewModel : ObservableObject
     /// <summary>The XDF file the definitions were read from, or null when there is none to patch.</summary>
     public string? PatchableXdfFile => this.loadedXdfTables != null && this.loadedXdfFile != null && File.Exists(this.loadedXdfFile) ? this.loadedXdfFile : null;
 
-    /// <summary>How many definitions differ from what the XDF holds in a way that can be written back (address, axis addresses, sign, byte order).</summary>
+    /// <summary>How many definitions differ from what the XDF holds in a way that can be written back (name, description, addresses, sign, byte order, units, decimals, equations).</summary>
     public int PendingXdfEdits =>
         this.loadedXdfTables == null ? 0 : this.tablesByName.Values.Count(t =>
             this.loadedXdfTables.FirstOrDefault(o => o.SourceIndex >= 0 && o.SourceIndex == t.SourceIndex && o.SourceKind == t.SourceKind) is { } o && XdfPatcher.Differs(o, t));

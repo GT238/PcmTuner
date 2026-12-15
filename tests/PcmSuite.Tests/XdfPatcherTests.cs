@@ -96,13 +96,13 @@ public class XdfPatcherTests : IDisposable
     {
         var (path, original) = this.Write();
         var edited = original.Select(t => t.Clone()).ToList();
-        edited[0].ScalingEquation = "X/100";
+        edited[0].Rows = 5;
         edited.Add(new TableDefinition { Name = "Brand new", Address = 0x4000 });
         string outPath = Path.Combine(this.dir, "out.xdf");
         XdfPatchResult r = XdfPatcher.Apply(path, original, edited, outPath);
         Assert.Equal(0, r.Changed);
         Assert.Equal(2, r.Unsupported.Count);
-        Assert.Contains("equation", r.Unsupported[0]);
+        Assert.Contains("rows or columns", r.Unsupported[0]);
     }
 
     [Fact]
@@ -149,5 +149,58 @@ public class XdfPatcherTests : IDisposable
         var back = XdfParser.Parse(outPath).Single(t => t.Name == "Row Table");
         Assert.Equal(0x5010u, back.RowAddressOverrides![0]);
         Assert.Equal(0x5110u, back.RowAddressOverrides[1]);
+    }
+
+    [Fact]
+    public void Name_description_units_decimals_and_equations_are_written()
+    {
+        var (path, original) = this.Write();
+        var edited = original.Select(t => t.Clone()).ToList();
+        var t = edited.Single(x => x.Name == "Spark Table");
+        t.Name = "Spark Advance <Main> & more";
+        t.Description = "New text\nsecond line \u00E9";
+        t.ZUnits = "deg";
+        t.DecimalPlaces = 3;
+        t.ScalingEquation = "X*0.25-64";
+        t.XUnits = "RPM";
+        var c = edited.Single(x => x.Name == "Idle Speed");
+        c.ZUnits = "";                 // removing units
+        c.DecimalPlaces = 0;           // adding a decimalpl element the file did not have
+        string outPath = Path.Combine(this.dir, "out.xdf");
+        XdfPatchResult r = XdfPatcher.Apply(path, original, edited, outPath);
+
+        Assert.Equal(2, r.Changed);
+        Assert.Empty(r.Unsupported);
+        var back = XdfParser.Parse(outPath);
+        var s = back.Single(x => x.Name == "Spark Advance <Main> & more");
+        Assert.Equal("New text\nsecond line \u00E9", s.Description.Replace("\r\n", "\n"));
+        Assert.Equal("deg", s.ZUnits);
+        Assert.Equal(3, s.DecimalPlaces);
+        Assert.Equal("X*0.25-64", s.ScalingEquation);
+        Assert.Equal("RPM", s.XUnits);
+        var i = back.Single(x => x.Name == "Idle Speed");
+        Assert.Equal("", i.ZUnits);
+        Assert.Equal(0, i.DecimalPlaces);
+    }
+
+    [Fact]
+    public void An_equation_that_points_at_another_table_is_reported_and_left_as_it_is()
+    {
+        string link = "  <XDFTABLE uniqueid=\"0x8\" flags=\"0x0\">\r\n    <title>Linked</title>\r\n    <XDFAXIS id=\"z\">\r\n      <EMBEDDEDDATA mmedaddress=\"0x6000\" mmedelementsizebits=\"16\" mmedrowcount=\"1\" mmedcolcount=\"1\" />\r\n" +
+            "      <MATH equation=\"X*Y\"><VAR id=\"X\" /><VAR id=\"Y\" type=\"link\" linkid=\"0x2\" /></MATH>\r\n    </XDFAXIS>\r\n  </XDFTABLE>\r\n";
+        string path = Path.Combine(this.dir, "link.xdf");
+        File.WriteAllBytes(path, Encoding.Latin1.GetBytes(Xdf.Replace("</XDFFORMAT>", link + "</XDFFORMAT>")));
+        var original = XdfParser.Parse(path);
+        var edited = original.Select(t => t.Clone()).ToList();
+        var t = edited.Single(x => x.Name == "Linked");
+        Assert.Contains("ref:", t.ScalingEquation);
+        t.ScalingEquation = "X*2";
+        t.Address = 0x6004;
+        string outPath = Path.Combine(this.dir, "out.xdf");
+        XdfPatchResult r = XdfPatcher.Apply(path, original, edited, outPath);
+        Assert.Single(r.Unsupported);
+        var back = XdfParser.Parse(outPath).Single(x => x.Name == "Linked");
+        Assert.Equal(0x6004u, back.Address);
+        Assert.Contains("ref:", back.ScalingEquation);
     }
 }

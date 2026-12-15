@@ -135,7 +135,7 @@
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Undo}"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Save edits into an XDF file..." Click="OnSaveXdfEdits"
-                              ToolTip.Tip="Write the address, axis address, sign and byte-order changes you made into a copy of the XDF these definitions were read from. Nothing else in the file is touched, and a file you replace is kept as .bak">
+                              ToolTip.Tip="Write the changes you made (names, addresses, sign, byte order, units, decimals, equations) into a copy of the XDF these definitions were read from. Nothing else in the file is touched, and a file you replace is kept as .bak">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Export}"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Save as my definition" Click="OnSaveDefinition"
