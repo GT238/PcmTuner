@@ -96,13 +96,13 @@ public class XdfPatcherTests : IDisposable
     {
         var (path, original) = this.Write();
         var edited = original.Select(t => t.Clone()).ToList();
-        edited[0].Rows = 5;
+        edited[0].RowAddressOverrides = new Dictionary<int, uint> { [0] = 0x2000 };
         edited.Add(new TableDefinition { Name = "Brand new", Address = 0x4000 });
         string outPath = Path.Combine(this.dir, "out.xdf");
         XdfPatchResult r = XdfPatcher.Apply(path, original, edited, outPath);
         Assert.Equal(0, r.Changed);
         Assert.Equal(2, r.Unsupported.Count);
-        Assert.Contains("rows or columns", r.Unsupported[0]);
+        Assert.Contains("which rows", r.Unsupported[0]);
     }
 
     [Fact]
@@ -202,5 +202,102 @@ public class XdfPatcherTests : IDisposable
         var back = XdfParser.Parse(outPath).Single(x => x.Name == "Linked");
         Assert.Equal(0x6004u, back.Address);
         Assert.Contains("ref:", back.ScalingEquation);
+    }
+
+    private const string DataBacked = "  <XDFTABLE uniqueid=\"0xA\" flags=\"0x0\">\r\n    <title>Data Axes</title>\r\n" +
+        "    <XDFAXIS id=\"x\" uniqueid=\"0x0\">\r\n      <EMBEDDEDDATA mmedaddress=\"0x7100\" mmedelementsizebits=\"16\" mmedcolcount=\"3\" />\r\n      <indexcount>3</indexcount>\r\n      <MATH equation=\"X\"><VAR id=\"X\" /></MATH>\r\n    </XDFAXIS>\r\n" +
+        "    <XDFAXIS id=\"y\" uniqueid=\"0x0\">\r\n      <EMBEDDEDDATA mmedaddress=\"0x7200\" mmedelementsizebits=\"16\" mmedrowcount=\"2\" />\r\n      <indexcount>2</indexcount>\r\n      <MATH equation=\"X\"><VAR id=\"X\" /></MATH>\r\n    </XDFAXIS>\r\n" +
+        "    <XDFAXIS id=\"z\">\r\n      <EMBEDDEDDATA mmedaddress=\"0x7000\" mmedelementsizebits=\"16\" mmedrowcount=\"2\" mmedcolcount=\"3\" />\r\n      <MATH equation=\"X\"><VAR id=\"X\" /></MATH>\r\n    </XDFAXIS>\r\n  </XDFTABLE>\r\n";
+
+    [Fact]
+    public void Rows_columns_and_size_are_written_for_a_table_whose_headings_are_in_the_BIN()
+    {
+        string path = Path.Combine(this.dir, "size.xdf");
+        File.WriteAllBytes(path, Encoding.Latin1.GetBytes(Xdf.Replace("</XDFFORMAT>", DataBacked + "</XDFFORMAT>")));
+        var original = XdfParser.Parse(path);
+        var edited = original.Select(t => t.Clone()).ToList();
+        var t = edited.Single(x => x.Name == "Data Axes");
+        t.Rows = 4; t.Columns = 5; t.ElementBits = 8;
+        string outPath = Path.Combine(this.dir, "out.xdf");
+        XdfPatchResult r = XdfPatcher.Apply(path, original, edited, outPath);
+        Assert.Empty(r.Unsupported);
+        var back = XdfParser.Parse(outPath).Single(x => x.Name == "Data Axes");
+        Assert.Equal(4, back.Rows);
+        Assert.Equal(5, back.Columns);
+        Assert.Equal(8, back.ElementBits);
+        string text = Encoding.Latin1.GetString(File.ReadAllBytes(outPath));
+        Assert.Contains("<indexcount>5</indexcount>", text);
+        Assert.Contains("<indexcount>4</indexcount>", text);
+    }
+
+    [Fact]
+    public void Rows_of_a_table_with_label_headings_are_written_with_their_new_labels()
+    {
+        var (path, original) = this.Write();       // "Spark Table": its row headings are LABEL entries 1 and 2
+        var edited = original.Select(t => t.Clone()).ToList();
+        var t = edited.Single(x => x.Name == "Spark Table");
+        t.Rows = 4;
+        t.YLabels = new List<string> { "1", "2", "3", "4" };
+        string outPath = Path.Combine(this.dir, "out.xdf");
+        XdfPatchResult r = XdfPatcher.Apply(path, original, edited, outPath);
+        Assert.Empty(r.Unsupported);
+        var back = XdfParser.Parse(outPath).Single(x => x.Name == "Spark Table");
+        Assert.Equal(4, back.Rows);
+        Assert.Equal(new[] { "1", "2", "3", "4" }, back.YLabels);
+        string text = Encoding.Latin1.GetString(File.ReadAllBytes(outPath));
+        Assert.Contains("<LABEL index=\"0\" value=\"1\" />", text);   // untouched
+        Assert.Contains("<LABEL index=\"3\" value=\"4\" />", text);
+    }
+
+    [Fact]
+    public void Shrinking_and_renaming_labels_are_written()
+    {
+        var (path, original) = this.Write();
+        var edited = original.Select(t => t.Clone()).ToList();
+        var t = edited.Single(x => x.Name == "Spark Table");
+        t.Rows = 1;
+        t.YLabels = new List<string> { "Idle" };
+        string outPath = Path.Combine(this.dir, "out.xdf");
+        XdfPatcher.Apply(path, original, edited, outPath);
+        var back = XdfParser.Parse(outPath).Single(x => x.Name == "Spark Table");
+        Assert.Equal(1, back.Rows);
+        Assert.Equal(new[] { "Idle" }, back.YLabels);
+    }
+
+    [Fact]
+    public void Rows_without_matching_new_labels_are_reported_and_left_alone()
+    {
+        var (path, original) = this.Write();
+        var edited = original.Select(t => t.Clone()).ToList();
+        edited.Single(x => x.Name == "Spark Table").Rows = 5;     // labels not supplied
+        string outPath = Path.Combine(this.dir, "out.xdf");
+        XdfPatchResult r = XdfPatcher.Apply(path, original, edited, outPath);
+        Assert.Contains(r.Unsupported, u => u.Contains("fixed labels"));
+        Assert.Equal(2, XdfParser.Parse(outPath).Single(x => x.Name == "Spark Table").Rows);
+    }
+
+    [Fact]
+    public void A_flags_bit_mask_is_written()
+    {
+        string flag = "  <XDFFLAG uniqueid=\"0xB\" flags=\"0x0\">\r\n    <title>A Flag</title>\r\n    <EMBEDDEDDATA mmedaddress=\"0x8000\" mmedelementsizebits=\"8\" />\r\n    <mask>0x01</mask>\r\n  </XDFFLAG>\r\n";
+        string path = Path.Combine(this.dir, "flag.xdf");
+        File.WriteAllBytes(path, Encoding.Latin1.GetBytes(Xdf.Replace("</XDFFORMAT>", flag + "</XDFFORMAT>")));
+        var original = XdfParser.Parse(path);
+        var edited = original.Select(t => t.Clone()).ToList();
+        edited.Single(x => x.Name == "A Flag").Mask = 0x40;
+        string outPath = Path.Combine(this.dir, "out.xdf");
+        XdfPatcher.Apply(path, original, edited, outPath);
+        Assert.Equal(0x40u, XdfParser.Parse(outPath).Single(x => x.Name == "A Flag").Mask);
+    }
+
+    [Fact]
+    public void A_constant_cannot_be_given_rows()
+    {
+        var (path, original) = this.Write();
+        var edited = original.Select(t => t.Clone()).ToList();
+        edited.Single(x => x.Name == "Idle Speed").Rows = 3;
+        string outPath = Path.Combine(this.dir, "out.xdf");
+        XdfPatchResult r = XdfPatcher.Apply(path, original, edited, outPath);
+        Assert.Contains(r.Unsupported, u => u.Contains("single value"));
     }
 }
