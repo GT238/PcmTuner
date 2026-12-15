@@ -360,8 +360,37 @@ namespace PcmSuite.Tuning.Core.Parsers
             // Formula: (sibling_eq) * (28.9647 / ref:'cylinder_vol_name')
             // 28.9647 = molecular weight of air (g/mol) — a physical constant.
             AutoDerivePercentEquations(result);
+            DisambiguateNames(result);
 
             return result;
+        }
+
+        /// <summary>
+        /// Two tables at different addresses can share a title. The Tuner finds tables by name, so only one of them would be
+        /// reachable. The last one keeps the plain name (it is the one that was always shown, so notes and pins written
+        /// against it still apply); each earlier one gets its address added, e.g. "Low Oil Delay (0xF93E)".
+        /// </summary>
+        private static void DisambiguateNames(List<TableDefinition> tables)
+        {
+            HashSet<string> taken = new(tables.Select(t => t.Name), StringComparer.OrdinalIgnoreCase);
+            HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+            for (int i = tables.Count - 1; i >= 0; i--)
+            {
+                TableDefinition t = tables[i];
+                if (seen.Add(t.Name))
+                {
+                    continue;
+                }
+
+                string unique = $"{t.Name} (0x{t.Address:X})";
+                for (int n = 2; !taken.Add(unique); n++)
+                {
+                    unique = $"{t.Name} (0x{t.Address:X}) #{n}";
+                }
+
+                t.Name = unique;
+                seen.Add(unique);
+            }
         }
 
         private static List<TableDefinition> DeduplicateTables(List<TableDefinition> tables)
