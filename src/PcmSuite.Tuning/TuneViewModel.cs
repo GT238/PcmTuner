@@ -791,8 +791,40 @@ public partial class TuneViewModel : ObservableObject
             ? t.GetScaledValue(this.BinData, 0, 0)
             : 1.0;
 
-    /// <summary>Write the edited BIN to a new file, correcting its checksums first.</summary>
-    public async Task SaveAsAsync(string path)
+    /// <summary>The BIN as it was opened, to compare the edited one with when it is saved.</summary>
+    private byte[]? openedImage;
+
+    /// <summary>What the checks before the last save found (null until a BIN has been saved or reviewed).</summary>
+    public SaveReviewResult? LastReview { get; private set; }
+
+    /// <summary>
+    /// Check the BIN as it is now against the BIN as it was opened, without changing anything: the checksums, the operating system code,
+    /// what was edited outside the tables, large value changes, and whether the code of the BIN reads the edited tables where the definition puts them.
+    /// </summary>
+    public async Task<SaveReviewResult?> ReviewBeforeSaveAsync()
+    {
+        byte[]? live = this.BinData;
+        byte[]? opened = this.openedImage;
+        if (live == null || opened == null || opened.Length != live.Length)
+        {
+            return null;
+        }
+
+        this.Status = "Checking the BIN before saving...";
+        byte[] edited = (byte[])live.Clone();
+        List<TableDefinition> tables = this.tablesByName.Values.ToList();
+        SeekResult? seek = await this.SeekTablesAsync();
+        DefinitionCheckResult? definition = seek == null ? null : DefinitionCheck.Run(tables, seek);
+        return await Task.Run(() =>
+        {
+            byte[] corrected = (byte[])edited.Clone();
+            ChecksumReport checksums = ChecksumService.CorrectAndValidate(corrected);
+            return SaveReview.Run(opened, edited, tables, checksums, GmCvn.Check(corrected, GmCvnReference.Default), definition);
+        });
+    }
+
+    /// <summary>Write the edited BIN to a new file, correcting its checksums first. A file the review stopped is saved but not offered for flashing.</summary>
+    public async Task SaveAsAsync(string path, SaveReviewResult? review = null)
     {
         if (this.BinData == null)
         {
@@ -832,7 +864,7 @@ public partial class TuneViewModel : ObservableObject
             });
             (ChecksumReport report, CvnReport? gm) = saved;
 
-            this.ApplySavedImage(live, original, data, path, sourcePath, report, gm);
+            this.ApplySavedImage(live, original, data, path, sourcePath, report, gm, review);
         }
         catch (Exception ex)
         {
@@ -845,7 +877,7 @@ public partial class TuneViewModel : ObservableObject
     /// was running: its name, dirty state and ready-to-flash path are not this file's. The saved file's notes are still copied from
     /// <paramref name="sourcePath"/>.
     /// </summary>
-    internal bool ApplySavedImage(byte[] live, byte[] original, byte[] data, string path, string? sourcePath, ChecksumReport report, CvnReport? gm)
+    internal bool ApplySavedImage(byte[] live, byte[] original, byte[] data, string path, string? sourcePath, ChecksumReport report, CvnReport? gm, SaveReviewResult? review = null)
     {
         if (!ReferenceEquals(this.BinData, live))
         {
@@ -879,16 +911,28 @@ public partial class TuneViewModel : ObservableObject
         this.IsDirty = editedMeanwhile;
 
         // Only a file that PCMHammer's validator accepts is offered for flashing (and not one that lacks a late edit).
-        this.ReadyToFlashPath = report.Valid && !editedMeanwhile ? path : null;
+        this.ReadyToFlashPath = report.Valid && !editedMeanwhile && review?.Blocked != true ? path : null;
+        this.LastReview = review;
+        if (review != null && review.Level != ReviewLevel.Info)
+        {
+            this.AppendChangeLog("Save review (" + review.Level + "): " + review.Headline);
+        }
 
         // What GM's records say about the file as saved, so "not stock" is in view before it is sent to Flash.
         this.GmCheck = gm;
         this.Details = gm == null ? report.Details : report.Details + Environment.NewLine + gm.Describe();
+        if (review != null && review.Findings.Count > 0)
+        {
+            this.Details = "Save review:" + Environment.NewLine + review.Describe() + Environment.NewLine + Environment.NewLine + this.Details;
+        }
+
         string gmLine = gm == null ? string.Empty : $" GM check: {gm.Summary}.";
         this.Status = editedMeanwhile
             ? $"Saved as {this.BinName}, but you changed the BIN while it was saving, so that edit is not in the file. Save again."
-            : report.Valid
-                ? $"Saved as {this.BinName}. {report.Summary}{gmLine}"
+            : review?.Blocked == true
+                ? $"Saved as {this.BinName}, but NOT offered for flashing. {review.Headline}"
+                : report.Valid
+                ? $"Saved as {this.BinName}. {report.Summary}{gmLine}{(review?.Level == ReviewLevel.Review ? " " + review.Headline : string.Empty)}"
                 : $"Saved as {this.BinName}, but {report.Summary} Do not flash it until that is fixed.";
         this.ShowEditor(this.SelectedNode, true);
         return true;
@@ -1942,6 +1986,7 @@ public partial class TuneViewModel : ObservableObject
             string path = this.BinPath;
             byte[] data = await Task.Run(() => File.ReadAllBytes(path));
             this.BinData = data;
+            this.openedImage = (byte[])data.Clone();
             this.IsBinOnly = true;
             this.IsDirty = false;
             this.Status += " Meanwhile the hex view, checksum check and segment swap work on this BIN.";
@@ -2486,6 +2531,7 @@ public partial class TuneViewModel : ObservableObject
 
             bool keepEdits = this.IsBinOnly && this.IsDirty;
             this.BinData = data;
+            this.openedImage = (byte[])data.Clone();
             this.IsBinOnly = false;
             this.ReadyToFlashPath = null;
             if (!keepEdits)

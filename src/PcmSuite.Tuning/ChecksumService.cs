@@ -14,6 +14,13 @@ public sealed record ChecksumReport(bool Valid, bool Corrected, string Summary, 
 /// </summary>
 public static class ChecksumService
 {
+    /// <summary>True when PCMHammer identifies the image as a P01 or P59.</summary>
+    public static bool IsP01P59(byte[] image)
+    {
+        PcmType type = new FileValidator(image, new CaptureLogger()).GetFileType();
+        return type is PcmType.P01 or PcmType.P59;
+    }
+
     /// <summary>Check an image without changing it.</summary>
     public static ChecksumReport Validate(byte[] image)
     {

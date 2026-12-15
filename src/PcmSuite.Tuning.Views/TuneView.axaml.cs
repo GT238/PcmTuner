@@ -2017,6 +2017,30 @@ public partial class TuneView : UserControl
             return;
         }
 
+        // What was edited, checked against the BIN as it was opened, before a file is written. Anything that needs a person's eye is shown first.
+        PcmSuite.Tune.SaveReviewResult? review = null;
+        try
+        {
+            review = await this.ViewModel.ReviewBeforeSaveAsync();
+        }
+        catch (Exception ex)
+        {
+            this.ViewModel.Status = "The BIN could not be checked before saving (" + ex.Message + "); it will be saved without that check and not offered for flashing.";
+            review = new PcmSuite.Tune.SaveReviewResult();
+            review.Add(PcmSuite.Tune.ReviewLevel.Stop, "The check before saving failed (" + ex.Message + "), so nothing is known about this file.");
+        }
+
+        if (review != null && review.Level != PcmSuite.Tune.ReviewLevel.Info)
+        {
+            SaveReviewPage page = new(review);
+            await this.ShowOverlayAsync(page);
+            if (!page.Proceed)
+            {
+                this.ViewModel.Status = "Save cancelled.";
+                return;
+            }
+        }
+
         string baseName = Path.GetFileNameWithoutExtension(this.ViewModel.BinPath ?? "tune");
         string? saveFolder = this.ViewModel.SaveFolder;
         IStorageFolder? start = saveFolder != null && Directory.Exists(saveFolder)
@@ -2034,7 +2058,7 @@ public partial class TuneView : UserControl
         string? path = file?.TryGetLocalPath();
         if (path != null)
         {
-            await this.ViewModel.SaveAsAsync(path);
+            await this.ViewModel.SaveAsAsync(path, review);
         }
     }
 
