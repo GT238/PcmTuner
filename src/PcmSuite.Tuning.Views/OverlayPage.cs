@@ -140,7 +140,7 @@ public sealed class BulkEditPage : OverlayPage
                 new TextBlock { Text = "Bulk edit the definition", FontSize = 16, FontWeight = FontWeight.SemiBold },
                 new TextBlock
                 {
-                    Text = "Apply the changes you tick to every table and value in the definition. Only this session's copy changes; Undo bulk edit takes it back.",
+                    Text = "Apply the changes you tick to every table and value in the definition. Only this session's copy changes; Undo definition change takes it back.",
                     TextWrapping = TextWrapping.Wrap,
                 },
                 sign, signed, order, low, shift, offset, error,

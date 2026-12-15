@@ -1044,7 +1044,7 @@ public partial class TuneViewModel : ObservableObject
 
     /// <summary>
     /// Change the sign, byte order and/or addresses of every definition in this session's set (see <see cref="BulkEditOptions"/>).
-    /// The XDF file is not changed: "Save as my definition" keeps the result, "Undo bulk edit" takes it back. Open tables are closed,
+    /// The XDF file is not changed: "Save as my definition" keeps the result, "Undo definition change" takes it back. Open tables are closed,
     /// because they point at the definitions being replaced. Returns false, with the reason in Status, if nothing was changed.
     /// </summary>
     public bool BulkEditDefinitions(BulkEditOptions options)
@@ -1078,7 +1078,7 @@ public partial class TuneViewModel : ObservableObject
         this.ReplaceAllDefinitions(after);
         this.AppendChangeLog("Bulk edit of the definition: " + Describe(options));
         this.Status = $"Changed {after.Count:N0} definitions in this session ({Describe(options)}). Open tables were closed. " +
-                      "Use Save as my definition to keep it, or Undo bulk edit; the XDF you opened is not changed.";
+                      "Use Save as my definition to keep it, or Undo definition change; the XDF you opened is not changed.";
         return true;
     }
 
@@ -1126,7 +1126,7 @@ public partial class TuneViewModel : ObservableObject
         this.ReplaceAllDefinitions(before.Concat(fresh).ToList());
         this.AppendChangeLog($"Imported {fresh.Count} definition(s) from {Path.GetFileName(path)}");
         this.Status = $"Added {fresh.Count:N0} definition(s) from {Path.GetFileName(path)} to this session" +
-                      (problems.Count > 0 ? $"; {problems.Count} line(s) were skipped (first: {problems[0]})" : string.Empty) +
+                      (problems.Count > 0 ? $"; {problems.Count} problem(s) in the file (first: {problems[0]})" : string.Empty) +
                       ". Open tables were closed. Use Save as my definition to keep them, or Undo definition change.";
         return fresh.Count;
     }
