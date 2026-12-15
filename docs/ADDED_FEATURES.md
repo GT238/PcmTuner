@@ -3,6 +3,13 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-24
+
+**Tidier table toolbar and an empty state**
+
+- The buttons above a table are grouped (table actions, cell tools, scale and add, history and definition) and wrap between groups, so a group is never split across two lines.
+- With no table chosen, the editor says what to do instead of showing a blank panel.
+
 ## 2026-12-23
 
 **More table tools** (from a look at LibreTune's table editor)
