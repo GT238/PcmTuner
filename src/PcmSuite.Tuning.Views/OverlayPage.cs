@@ -312,13 +312,19 @@ public sealed class SaveReviewPage : OverlayPage
                 PcmSuite.Tune.ReviewLevel.Review => "REVIEW",
                 _ => "info  ",
             };
-            list.Children.Add(new TextBlock
+            TextBlock line = new()
             {
                 Text = tag + "  " + f.Text,
                 TextWrapping = TextWrapping.Wrap,
                 FontFamily = new FontFamily("Consolas, Menlo, monospace"),
-                Foreground = f.Level == PcmSuite.Tune.ReviewLevel.Stop ? Brushes.IndianRed : f.Level == PcmSuite.Tune.ReviewLevel.Review ? Brushes.Orange : null,
-            });
+            };
+            // An explicit null brush would hide the text on a dark theme; leave the theme's colour for information lines.
+            if (f.Level != PcmSuite.Tune.ReviewLevel.Info)
+            {
+                line.Foreground = f.Level == PcmSuite.Tune.ReviewLevel.Stop ? Brushes.IndianRed : Brushes.Orange;
+            }
+
+            list.Children.Add(line);
         }
 
         CheckBox understood = new()
