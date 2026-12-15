@@ -45,7 +45,7 @@
             <StackPanel Spacing="6">
                 <TextBlock Text="Where does the tune start?" FontWeight="SemiBold"/>
                 <RadioButton x:Name="StartRead" GroupName="Start" IsChecked="True"
-                             Content="Read it from the PCM (I will do that on the Flash tab next)"/>
+                             Content="Read it from the PCM (with PCM Hammer or the Flash tab, then open the file here)"/>
                 <RadioButton x:Name="StartFile" GroupName="Start" Content="Start from a BIN file I already have"/>
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding #StartFile.IsChecked}">
                     <TextBox x:Name="StartPath" PlaceholderText="Choose a BIN (it is copied into the project, never changed)" IsReadOnly="True"/>
