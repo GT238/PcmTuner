@@ -175,7 +175,7 @@ namespace PcmSuite.Tuning.Core.Parsers
 
             embed.Add(new XAttribute("mmedmajorstridebits", Math.Max(0, t.MajorStrideBits)),
                       new XAttribute("mmedminorstridebits", Math.Max(0, t.MinorStrideBits)));
-            int flags = (t.IsSigned ? 0x01 : 0) | (t.ColumnMajor ? 0x04 : 0) | (t.IsBigEndian ? 0 : 0x10);
+            int flags = (t.IsSigned ? 0x01 : 0) | (t.ColumnMajor ? 0x04 : 0) | (t.IsBigEndian ? 0 : 0x02);
             if (flags != 0)
             {
                 embed.Add(new XAttribute("mmedtypeflags", "0x" + flags.ToString("X")));
@@ -208,7 +208,7 @@ namespace PcmSuite.Tuning.Core.Parsers
                     new XAttribute("mmedelementsizebits", source.ElementBits),
                     new XAttribute("mmedmajorstridebits", source.StrideBits > 0 ? source.StrideBits : -32),
                     new XAttribute("mmedminorstridebits", 0));
-                int flags = (source.IsSigned ? 0x01 : 0) | (source.IsBigEndian ? 0 : 0x10);
+                int flags = (source.IsSigned ? 0x01 : 0) | (source.IsBigEndian ? 0 : 0x02);
                 if (flags != 0)
                 {
                     embed.Add(new XAttribute("mmedtypeflags", "0x" + flags.ToString("X")));

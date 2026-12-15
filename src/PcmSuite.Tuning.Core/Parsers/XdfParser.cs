@@ -529,13 +529,13 @@ namespace PcmSuite.Tuning.Core.Parsers
                 string? bits = embed.Attribute("mmedelementsizebits")?.Value;
                 if (bits != null && int.TryParse(bits, out int eb)) table.ElementBits = eb;
 
-                // mmedtypeflags (preferred): bit 0 = signed, bit 4 = little-endian; the legacy datatype tag is the fallback.
+                // mmedtypeflags (preferred): bit 0 = signed, bit 1 (0x02, what TunerPro writes) or bit 4 = little-endian; the legacy datatype tag is the fallback.
                 string? datatype = xElem.Elements().FirstOrDefault(x => x.Name.LocalName == "datatype")?.Value;
                 table.IsSigned = datatype == "1";
                 if (TryReadTypeFlags(embed.Attribute("mmedtypeflags")?.Value, out long scalarFlags))
                 {
                     table.IsSigned    = (scalarFlags & 0x01) != 0;
-                    table.IsBigEndian = (scalarFlags & 0x10) == 0;
+                    table.IsBigEndian = (scalarFlags & 0x12) == 0;
                 }
             }
 
@@ -633,7 +633,7 @@ namespace PcmSuite.Tuning.Core.Parsers
                         long flags = typeFlags.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
                             ? Convert.ToInt64(typeFlags, 16) : long.Parse(typeFlags);
                         table.IsSigned    = (flags & 0x01) != 0;
-                        table.IsBigEndian = (flags & 0x10) == 0; // bit 4 set = little-endian
+                        table.IsBigEndian = (flags & 0x12) == 0; // bit 1 (TunerPro's LSB-first flag) or bit 4 set = little-endian
                         table.ColumnMajor = (flags & 0x04) != 0; // bit 2 set = stored column by column
                     }
                     catch { }
@@ -703,7 +703,7 @@ namespace PcmSuite.Tuning.Core.Parsers
                     long flags = typeFlags.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
                         ? Convert.ToInt64(typeFlags, 16) : long.Parse(typeFlags);
                     source.IsSigned    = (flags & 0x01) != 0;
-                    source.IsBigEndian = (flags & 0x10) == 0;
+                    source.IsBigEndian = (flags & 0x12) == 0;
                 }
                 catch { }
             }
