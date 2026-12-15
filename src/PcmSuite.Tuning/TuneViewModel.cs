@@ -844,6 +844,12 @@ public partial class TuneViewModel : ObservableObject
             return;
         }
 
+        if (SaveLocation.WhyNot(path) is { } why)
+        {
+            this.Status = "Not saved: " + why + ". Choose another folder.";
+            return;
+        }
+
         try
         {
             this.Status = "Correcting checksums...";
@@ -1467,8 +1473,8 @@ public partial class TuneViewModel : ObservableObject
             ? project.EditsFolder
             : project.ReadsFolder;
 
-    /// <summary>Where Save As should start: the project's saved-tunes folder, or null outside a project.</summary>
-    public string? SaveFolder => this.CurrentProject?.EditsFolder;
+    /// <summary>Where Save As should start: the project's saved-tunes folder, or a folder of the Tuner's own outside a project (never the folder last used, which could be a catalogue).</summary>
+    public string? SaveFolder => this.CurrentProject?.EditsFolder ?? SaveLocation.DefaultFolder();
 
     private void LoadRecent()
     {

@@ -3,6 +3,13 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-19
+
+**Saves cannot go into the catalogue** - `SaveLocation.cs`
+
+- Every save picker's result is checked: a path inside a clone of the Tuning Files archive (its `build_catalog.py`, or `metadata.yaml` beside a `files` folder) or the Tuner's own catalogue cache is refused with a message, and nothing is written. `Save As` also checks, as a second guard.
+- Outside a project, Save As starts in `PcmSuite Tuner Saves` (under Documents), not in the last folder used. Tests: `SaveLocationTests`.
+
 ## 2026-12-18
 
 **Send to Flash is PcmSuite only** - `TuneViewModel.FlashAvailable`
