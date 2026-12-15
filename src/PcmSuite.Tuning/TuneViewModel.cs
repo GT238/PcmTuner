@@ -1189,6 +1189,40 @@ public partial class TuneViewModel : ObservableObject
         }
     }
 
+    // ---- Definition check ----
+
+    /// <summary>
+    /// Compare the loaded definition with what the code of the open BIN says about where its tables are (see <see cref="DefinitionCheck"/>).
+    /// Null when no BIN is open or no signature library applies to it. Nothing changes until <see cref="ApplyDefinitionCorrections"/>.
+    /// </summary>
+    public async Task<DefinitionCheckResult?> CheckDefinitionAsync()
+    {
+        SeekResult? seek = await this.SeekTablesAsync();
+        return seek == null ? null : DefinitionCheck.Run(this.tablesByName.Values.ToList(), seek);
+    }
+
+    /// <summary>
+    /// Move the given tables to the addresses the code of the BIN holds, in this session's copy of the definition, as one step that
+    /// "Undo definition change" takes back. The XDF that was opened is not changed. Returns how many tables were moved.
+    /// </summary>
+    public int ApplyDefinitionCorrections(IReadOnlyList<MovedTable> fixes)
+    {
+        if (this.BinData == null || fixes.Count == 0)
+        {
+            return 0;
+        }
+
+        List<TableDefinition> before = this.tablesByName.Values.ToList();
+        List<TableDefinition> after = DefinitionCheck.Correct(before, fixes);
+        this.beforeBulkEdit = before;
+        this.CanUndoBulkEdit = true;
+        this.ReplaceAllDefinitions(after);
+        this.AppendChangeLog($"Definition check moved {fixes.Count:N0} table(s) to the addresses the code of the BIN holds");
+        this.Status = $"Moved {fixes.Count:N0} tables to the addresses the code of this BIN holds (this session only). Open tables were closed. " +
+                      "Use Save as my definition to keep it, or Undo definition change.";
+        return fixes.Count;
+    }
+
     // ---- S-record files ----
 
     /// <summary>

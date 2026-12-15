@@ -235,3 +235,62 @@ public sealed class ImportDefinitionsPage : OverlayPage
 
     public override bool StretchHeight => false;
 }
+
+/// <summary>The result of checking a definition against the BIN's code, with a button to move the tables the code puts elsewhere.</summary>
+public sealed class DefinitionCheckPage : OverlayPage
+{
+    public DefinitionCheckPage(PcmSuite.Tune.DefinitionCheckResult result)
+    {
+        List<string> lines = new();
+        foreach (PcmSuite.Tune.MovedTable m in result.Moved.Take(60))
+        {
+            lines.Add($"{m.Table.Name}: definition 0x{m.Table.Address:X}, code 0x{m.CodeAddress:X} ({(m.Delta >= 0 ? "+" : "-")}0x{Math.Abs(m.Delta):X})");
+        }
+
+        if (result.Moved.Count > 60)
+        {
+            lines.Add($"... and {result.Moved.Count - 60:N0} more");
+        }
+
+        foreach (string note in result.Notes.Take(20))
+        {
+            lines.Add("Note: " + note);
+        }
+
+        Button apply = new() { Content = $"Move {result.Moved.Count:N0} tables to the code's addresses", IsDefault = true, IsEnabled = result.Moved.Count > 0 };
+        Button close = new() { Content = "Close" };
+        close.Click += (_, _) => this.RequestClose();
+        apply.Click += (_, _) =>
+        {
+            this.Apply = true;
+            this.RequestClose();
+        };
+
+        this.Content = new StackPanel
+        {
+            Spacing = 10,
+            Children =
+            {
+                new TextBlock { Text = "Definition check", FontSize = 16, FontWeight = FontWeight.SemiBold },
+                new TextBlock { Text = PcmSuite.Tune.DefinitionCheck.Summary(result), TextWrapping = TextWrapping.Wrap },
+                new TextBlock
+                {
+                    Text = "The code of a PCM loads each table's address, so a table the code puts somewhere else is probably in the wrong place in the definition. " +
+                           "Moving changes this session's copy only; Undo definition change takes it back.",
+                    TextWrapping = TextWrapping.Wrap, Opacity = 0.8,
+                },
+                new ScrollViewer
+                {
+                    MaxHeight = 300,
+                    Content = new TextBlock { Text = lines.Count == 0 ? "Nothing is out of place." : string.Join("\n", lines), TextWrapping = TextWrapping.Wrap, FontFamily = new FontFamily("Consolas, Menlo, monospace") },
+                },
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { apply, close } },
+            },
+        };
+    }
+
+    /// <summary>True when the person chose to move the tables.</summary>
+    public bool Apply { get; private set; }
+
+    public override bool StretchHeight => false;
+}
