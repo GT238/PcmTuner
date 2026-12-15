@@ -32,8 +32,8 @@ namespace PcmSuite.Tuning.Core.Models
         public string ScalingEquation { get; set; } = "X";
 
         // Display format from XDF outputtype field (TunerPro convention):
-        //   1 = decimal, 2 = decimal (the XDF default), 3 = hex, 4 = ASCII character
-        public int OutputType { get; set; } = 2;
+        //   1 = decimal places as set (the default), 2 = whole number (cut off, as TunerPro shows it), 3 = hex, 4 = ASCII character
+        public int OutputType { get; set; } = 1;
 
         // Stride: how far apart elements are in memory (bits).
         // 0 means "compute automatically" (= element size for minor, = cols*colStride for major).
@@ -554,6 +554,7 @@ namespace PcmSuite.Tuning.Core.Models
             long integer = (long)Math.Round(scaled);
             return OutputType switch
             {
+                2 => ((long)scaled).ToString(CultureInfo.InvariantCulture), // whole number, cut off not rounded, as TunerPro shows it
                 3 => integer.ToString("X"),           // hex, no prefix: D2E8
                 4 => integer is >= 32 and <= 126      // printable ASCII character
                      ? ((char)integer).ToString()

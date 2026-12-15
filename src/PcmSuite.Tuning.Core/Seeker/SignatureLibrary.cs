@@ -64,7 +64,7 @@ namespace PcmSuite.Tuning.Core.Seeker
         /// <summary>For one on/off flag: the bit mask of the stored number.</summary>
         public uint Mask { get; set; }
 
-        public int OutputType { get; set; } = 2;
+        public int OutputType { get; set; } = 1;
 
         public string XUnits { get; set; } = "";
 
