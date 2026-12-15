@@ -248,7 +248,7 @@ public sealed class DefinitionDraft
             DecimalPlaces = decimals,
             ScalingEquation = string.IsNullOrWhiteSpace(this.Equation) ? "X" : this.Equation.Trim(),
             Mask = mask,
-            OutputType = this.original?.OutputType ?? 2,
+            OutputType = this.original?.OutputType ?? 1,
             ColumnMajor = this.original?.ColumnMajor ?? false,
             MajorStrideBits = this.original?.MajorStrideBits ?? 0,
             MinorStrideBits = this.original?.MinorStrideBits ?? 0,
