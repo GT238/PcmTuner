@@ -1082,6 +1082,55 @@ public partial class TuneViewModel : ObservableObject
         return true;
     }
 
+    /// <summary>
+    /// Read definitions from a delimited text file and add them to this session's set (see <see cref="DelimitedDefinitionImport"/>).
+    /// A name the definition already has is skipped, never overwritten. Open tables are closed. "Undo definition change" takes it back;
+    /// "Save as my definition" keeps it. Returns how many were added, or -1 with the reason in Status if the file could not be used.
+    /// </summary>
+    public int ImportDefinitions(string path, char delimiter, IReadOnlyList<string>? columnOrder, bool headerRow)
+    {
+        if (this.BinData == null)
+        {
+            this.Status = "Open a BIN first.";
+            return -1;
+        }
+
+        List<TableDefinition> imported;
+        List<string> problems;
+        try
+        {
+            imported = DelimitedDefinitionImport.Parse(File.ReadAllText(path), delimiter, columnOrder, headerRow, this.BinData.Length, out problems);
+        }
+        catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException)
+        {
+            this.Status = $"Could not import {Path.GetFileName(path)}: {ex.Message}";
+            return -1;
+        }
+
+        List<TableDefinition> before = this.tablesByName.Values.ToList();
+        List<TableDefinition> fresh = imported.Where(t => !this.tablesByName.ContainsKey(t.Name)).ToList();
+        int existing = imported.Count - fresh.Count;
+        if (existing > 0)
+        {
+            problems.Add($"{existing} name(s) are already in the definition and were left as they are.");
+        }
+
+        if (fresh.Count == 0)
+        {
+            this.Status = $"Nothing was added from {Path.GetFileName(path)}." + (problems.Count > 0 ? " " + problems[0] : string.Empty);
+            return 0;
+        }
+
+        this.beforeBulkEdit = before;
+        this.CanUndoBulkEdit = true;
+        this.ReplaceAllDefinitions(before.Concat(fresh).ToList());
+        this.AppendChangeLog($"Imported {fresh.Count} definition(s) from {Path.GetFileName(path)}");
+        this.Status = $"Added {fresh.Count:N0} definition(s) from {Path.GetFileName(path)} to this session" +
+                      (problems.Count > 0 ? $"; {problems.Count} line(s) were skipped (first: {problems[0]})" : string.Empty) +
+                      ". Open tables were closed. Use Save as my definition to keep them, or Undo definition change.";
+        return fresh.Count;
+    }
+
     public void UndoBulkEdit()
     {
         if (this.beforeBulkEdit is not { } before)
@@ -1092,8 +1141,8 @@ public partial class TuneViewModel : ObservableObject
         this.beforeBulkEdit = null;
         this.CanUndoBulkEdit = false;
         this.ReplaceAllDefinitions(before);
-        this.AppendChangeLog("Bulk edit of the definition undone");
-        this.Status = "Bulk edit undone: the definitions are as they were.";
+        this.AppendChangeLog("Last change to the definition undone");
+        this.Status = "The last change to the definition is undone: the definitions are as they were.";
     }
 
     private static string Describe(BulkEditOptions o)

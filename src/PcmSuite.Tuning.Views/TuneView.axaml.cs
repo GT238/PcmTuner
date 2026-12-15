@@ -1180,6 +1180,44 @@ public partial class TuneView : UserControl
         await this.ShowOverlayAsync(new DefinitionEditorView(vm, DefinitionDraft.Blank(vm.SelectedNode?.Table?.Category ?? "Other")));
     }
 
+    private async void OnImportDefinitions(object? sender, RoutedEventArgs e)
+    {
+        TuneViewModel? vm = this.ViewModel;
+        if (vm == null || vm.BinData == null)
+        {
+            if (vm != null)
+            {
+                vm.Status = "Open a BIN first, then definitions can be imported for it.";
+            }
+
+            return;
+        }
+
+        string? path = await this.PickFileAsync("Open a delimited text file", "Text and CSV files", "*.csv", "*.CSV", "*.txt", "*.tsv");
+        if (path == null)
+        {
+            return;
+        }
+
+        string firstLine;
+        try
+        {
+            firstLine = File.ReadLines(path).FirstOrDefault() ?? string.Empty;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            vm.Status = "Could not read the file: " + ex.Message;
+            return;
+        }
+
+        ImportDefinitionsPage page = new(Path.GetFileName(path), firstLine);
+        await this.ShowOverlayAsync(page);
+        if (page.Result is { } r)
+        {
+            vm.ImportDefinitions(path, r.Delimiter, r.Order, r.HeaderRow);
+        }
+    }
+
     private async void OnBulkEdit(object? sender, RoutedEventArgs e)
     {
         TuneViewModel? vm = this.ViewModel;

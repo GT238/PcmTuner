@@ -3,15 +3,29 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-14 (CSV import)
+
+**Import definitions from a delimited text file** - `Tune > Definitions > Import definitions from CSV...`
+
+- Like TunerPro's "Import XDF from delimited text": one table or value per line, comma, tab, semicolon or pipe separated, with quotes
+  protecting a delimiter inside a cell. Either the first line names the columns, or you give the field in each column in order.
+- Fields: Name and Address (needed), then Description, Bits (8, 16 or 32), Rows, Columns, Signed, LowByteFirst, Units, Equation, Decimals,
+  BitMask (makes a flag), Category, XUnits, YUnits. TunerPro's own spellings (SizeInBits, RowCount, LSBFirst, ...) are accepted too.
+  Addresses are decimal, or hex with `0x` or `$`.
+- Added to this session's definition only; `Save as my definition` keeps them and `Undo definition change` removes them. A name the
+  definition already has is left as it is. Open tables are closed when it is applied.
+- A line that cannot be used (no address, size not 8/16/32, an equation that does not work, past the end of the BIN, a repeated name) is
+  skipped and reported; a file with no Name or no Address column is refused.
+
 ## 2026-12-14 (bulk edit)
 
-**Bulk edit the definition** - `Tune > Definitions > Bulk edit...` and `Undo bulk edit`
+**Bulk edit the definition** - `Tune > Definitions > Bulk edit...` and `Undo definition change`
 
 - Like TunerPro's "XDF Item Bulk Editor": three optional changes applied to every table and value in the definition at once.
   *Sign* makes them all signed or all unsigned; *Byte order* makes the values and the axes stored in the BIN low byte first or high byte first;
   *Move every address* shifts every address by a whole number (decimal or `0x` hex, negative allowed) - the way to move an XDF to a variant
   whose tables sit a fixed distance away.
-- Only this session's copy changes. The XDF you opened is never touched; `Save as my definition` keeps the result, `Undo bulk edit` takes it back.
+- Only this session's copy changes. The XDF you opened is never touched; `Save as my definition` keeps the result, `Undo definition change` takes it back.
 - A shift that would put any table, axis or row address outside the BIN is refused, naming the table, and nothing is changed.
 - Open tables are closed when it is applied, because they point at the definitions being replaced.
 

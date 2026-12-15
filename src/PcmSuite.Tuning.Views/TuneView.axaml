@@ -115,11 +115,15 @@
                               ToolTip.Tip="Pick a similar BIN that has an XDF, and the Tuner works out where its tables are in this BIN">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.DocSearch}"/></MenuItem.Icon>
                     </MenuItem>
+                    <MenuItem Header="Import definitions from CSV..." Click="OnImportDefinitions"
+                              ToolTip.Tip="Add tables and values to this session's definition from a text file, one per line: name, address, size, rows, columns, units, equation">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Table}"/></MenuItem.Icon>
+                    </MenuItem>
                     <MenuItem Header="Bulk edit..." Click="OnBulkEdit"
                               ToolTip.Tip="Change the sign, the byte order or every address of the whole definition at once, for example to move an XDF to a variant whose tables sit a fixed distance away">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Table}"/></MenuItem.Icon>
                     </MenuItem>
-                    <MenuItem Header="Undo bulk edit" Click="OnUndoBulkEdit" IsVisible="{Binding CanUndoBulkEdit}">
+                    <MenuItem Header="Undo definition change" Click="OnUndoBulkEdit" IsVisible="{Binding CanUndoBulkEdit}">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Undo}"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Save as my definition" Click="OnSaveDefinition"

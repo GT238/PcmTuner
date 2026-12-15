@@ -175,3 +175,63 @@ public sealed class BulkEditPage : OverlayPage
         return ok;
     }
 }
+
+/// <summary>Asks how a delimited text file is laid out; <see cref="Result"/> is null if cancelled.</summary>
+public sealed class ImportDefinitionsPage : OverlayPage
+{
+    private static readonly (string Label, char Delimiter)[] Delimiters = { ("Comma", ','), ("Tab", '\t'), ("Semicolon", ';'), ("Pipe |", '|') };
+
+    public ImportDefinitionsPage(string fileName, string guessedFirstLine)
+    {
+        ComboBox delimiter = new() { ItemsSource = Delimiters.Select(d => d.Label).ToList(), SelectedIndex = guessedFirstLine.Contains('\t') ? 1 : guessedFirstLine.Contains(';') ? 2 : 0 };
+        CheckBox header = new() { Content = "The first line names the columns", IsChecked = true };
+        TextBox order = new()
+        {
+            Text = "Name, Address, Bits, Rows, Columns, Units, Equation",
+            IsEnabled = false,
+            AcceptsReturn = false,
+        };
+        TextBlock error = new() { Foreground = Brushes.OrangeRed, TextWrapping = TextWrapping.Wrap };
+        header.IsCheckedChanged += (_, _) => order.IsEnabled = header.IsChecked != true;
+
+        Button import = new() { Content = "Import", IsDefault = true };
+        Button cancel = new() { Content = "Cancel" };
+        cancel.Click += (_, _) => this.RequestClose();
+        import.Click += (_, _) =>
+        {
+            this.Result = (Delimiters[Math.Max(0, delimiter.SelectedIndex)].Delimiter, header.IsChecked == true,
+                (order.Text ?? string.Empty).Split(',').Select(s => s.Trim()).ToList());
+            this.RequestClose();
+        };
+
+        this.Content = new StackPanel
+        {
+            Spacing = 10,
+            Children =
+            {
+                new TextBlock { Text = "Import definitions from " + fileName, FontSize = 16, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
+                new TextBlock
+                {
+                    Text = "One table or value per line. Name and Address are needed; the rest are optional. Fields: " +
+                           string.Join(", ", PcmSuite.Tune.DelimitedDefinitionImport.Fields.Keys) + ". Addresses are decimal, or hex with 0x.",
+                    TextWrapping = TextWrapping.Wrap,
+                },
+                new TextBlock { Text = "Columns are separated by" },
+                delimiter,
+                header,
+                new TextBlock { Text = "Otherwise, the field in each column, in order:" },
+                order,
+                error,
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right,
+                    Children = { import, cancel },
+                },
+            },
+        };
+    }
+
+    public (char Delimiter, bool HeaderRow, IReadOnlyList<string> Order)? Result { get; private set; }
+
+    public override bool StretchHeight => false;
+}
