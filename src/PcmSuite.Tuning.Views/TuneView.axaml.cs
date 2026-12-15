@@ -102,6 +102,10 @@ public partial class TuneView : UserControl
         this.wide = width >= WideWidth || width <= 0;
         this.NavBar.IsVisible = !this.wide;
 
+        // A narrow window has no room for the definition's name beside the BIN's: the BIN keeps the whole line.
+        this.NameRow.ColumnDefinitions[1].Width = this.wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        this.NameRow.ColumnDefinitions[0].Width = new GridLength(this.wide ? 2 : 1, GridUnitType.Star);
+
         this.ListToggle.IsVisible = this.wide;
 
         // The description is folded away on a wide window (the table gets the height) and always open on its own page.
@@ -181,8 +185,21 @@ public partial class TuneView : UserControl
         this.BuildEditor();
     }
 
+    /// <summary>Warnings and errors in the status bar stand out from plain progress messages (the colours are the "warn" and "err" styles in the XAML).</summary>
+    private void ColourStatus()
+    {
+        StatusKind kind = StatusSeverity.Classify(this.attached?.Status);
+        this.StatusText.Classes.Set("err", kind == StatusKind.Error);
+        this.StatusText.Classes.Set("warn", kind == StatusKind.Warning);
+    }
+
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(TuneViewModel.Status))
+        {
+            this.ColourStatus();
+        }
+
         // Typing in the search box marks the matching trouble code rows of the open table.
         if (e.PropertyName == nameof(TuneViewModel.SearchText) && this.attached?.Editor is { } open && open.HasRowLabels
             && Enumerable.Range(0, open.Rows).Any(r => DtcCatalog.IsCode(open.RowLabel(r))))
