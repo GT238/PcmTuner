@@ -293,11 +293,13 @@ namespace PcmSuite.Tuning.Core.Parsers
             // ── 2. Parse tables, constants, and flags ───────────────
             var tables = new List<TableDefinition>();
 
+            int tableIndex = -1;
             foreach (var xTable in doc.Descendants().Where(x => x.Name.LocalName == "XDFTABLE"))
             {
+                tableIndex++;
               try
               {
-                var table = new TableDefinition();
+                var table = new TableDefinition { SourceKind = "XDFTABLE", SourceIndex = tableIndex };
 
                 table.Name        = xTable.Elements().FirstOrDefault(x => x.Name.LocalName == "title")?.Value ?? "Unnamed";
                 table.Description = xTable.Elements().FirstOrDefault(x => x.Name.LocalName == "description")?.Value ?? "";
@@ -315,22 +317,33 @@ namespace PcmSuite.Tuning.Core.Parsers
             }
 
             // XDFCONSTANT — scalar value (1×1 table)
+            int constIndex = -1;
             foreach (var xConst in doc.Descendants().Where(x => x.Name.LocalName == "XDFCONSTANT"))
             {
+                constIndex++;
                 try
                 {
                     var table = ParseScalar(xConst, categories, uniqueIdToTitle);
-                    if (table != null) tables.Add(table);
+                    if (table != null)
+                    {
+                        table.SourceKind = "XDFCONSTANT";
+                        table.SourceIndex = constIndex;
+                        tables.Add(table);
+                    }
                 }
                 catch (Exception) { /* skipped, as above */ }
             }
 
             // XDFFLAG — single bit flag (1×1 table with mask)
+            int flagIndex = -1;
             foreach (var xFlag in doc.Descendants().Where(x => x.Name.LocalName == "XDFFLAG"))
             {
+                flagIndex++;
                 var table = TryParseScalar(xFlag, categories, uniqueIdToTitle);
                 if (table != null)
                 {
+                    table.SourceKind = "XDFFLAG";
+                    table.SourceIndex = flagIndex;
                     string? maskStr = xFlag.Elements().FirstOrDefault(x => x.Name.LocalName == "mask")?.Value;
                     if (maskStr != null)
                     {

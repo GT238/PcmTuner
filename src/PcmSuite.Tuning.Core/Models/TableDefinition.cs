@@ -28,6 +28,9 @@ namespace PcmSuite.Tuning.Core.Models
         public string ZUnits          { get; set; } = "";
         /// <summary>The XDF item's visibility level (vislevel). Some XDFs hold a metric and an imperial copy of one item at the same address, told apart only by this.</summary>
         public int    VisibilityLevel { get; set; }
+        /// <summary>Which XDF element this was read from ("XDFTABLE", "XDFCONSTANT" or "XDFFLAG") and its place among the elements of that kind, so an edit can be written back to the same element. Empty and -1 for a definition that did not come from an XDF file.</summary>
+        public string SourceKind      { get; set; } = "";
+        public int    SourceIndex     { get; set; } = -1;
         public int    DecimalPlaces   { get; set; } = 2;
         public string ScalingEquation { get; set; } = "X";
 
@@ -116,6 +119,8 @@ namespace PcmSuite.Tuning.Core.Models
             copy.XLabels = new List<string>(XLabels);
             copy.YLabels = new List<string>(YLabels);
             copy.RowAddressOverrides = RowAddressOverrides == null ? null : new Dictionary<int, uint>(RowAddressOverrides);
+            copy.SourceKind = SourceKind;
+            copy.SourceIndex = SourceIndex;
             copy.XAxis = XAxis?.Clone();
             copy.YAxis = YAxis?.Clone();
             return copy;

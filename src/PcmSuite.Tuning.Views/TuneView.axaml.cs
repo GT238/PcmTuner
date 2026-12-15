@@ -1282,6 +1282,42 @@ public partial class TuneView : UserControl
 
     private void OnUndoBulkEdit(object? sender, RoutedEventArgs e) => this.ViewModel?.UndoBulkEdit();
 
+    private async void OnSaveXdfEdits(object? sender, RoutedEventArgs e)
+    {
+        TopLevel? top = TopLevel.GetTopLevel(this);
+        TuneViewModel? vm = this.ViewModel;
+        if (top == null || vm == null)
+        {
+            return;
+        }
+
+        if (vm.PatchableXdfFile is not { } source)
+        {
+            vm.Status = "These definitions did not come from an XDF file, so there is nothing to patch. Use Save as my definition.";
+            return;
+        }
+
+        int pending = vm.PendingXdfEdits;
+        if (pending == 0)
+        {
+            vm.Status = "No address, sign or byte-order change has been made to the definitions, so there is nothing to write into the XDF.";
+            return;
+        }
+
+        IStorageFile? file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = $"Save {pending:N0} edited definitions into an XDF",
+            SuggestedFileName = Path.GetFileNameWithoutExtension(source) + " (edited).xdf",
+            DefaultExtension = "xdf",
+            FileTypeChoices = new[] { new FilePickerFileType("XDF files") { Patterns = new[] { "*.xdf" } } },
+        });
+
+        if (file?.TryGetLocalPath() is { } path)
+        {
+            await vm.SaveXdfEditsAsync(path);
+        }
+    }
+
     private async void OnSaveDefinition(object? sender, RoutedEventArgs e)
     {
         if (this.ViewModel != null)
