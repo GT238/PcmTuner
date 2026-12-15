@@ -3,6 +3,15 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-15
+
+**Export definitions to CSV** - `Tune > Definitions > Export definitions to CSV...`
+
+- Saves every table and value of the loaded definition (name, address, size, rows, columns, signed, byte order, units, equation, decimals,
+  bit mask, category, axis units, description) as CSV with a header row, for a spreadsheet.
+- The file imports back with `Import definitions from CSV...` unchanged (a 1,286-entry XDF was checked). Column-major order and the
+  output type are not in the CSV, so they are not carried through.
+
 ## 2026-12-14 (CSV import)
 
 **Import definitions from a delimited text file** - `Tune > Definitions > Import definitions from CSV...`

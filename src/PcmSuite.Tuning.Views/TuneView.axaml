@@ -119,6 +119,10 @@
                               ToolTip.Tip="Add tables and values to this session's definition from a text file, one per line: name, address, size, rows, columns, units, equation">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Table}"/></MenuItem.Icon>
                     </MenuItem>
+                    <MenuItem Header="Export definitions to CSV..." Click="OnExportDefinitions"
+                              ToolTip.Tip="Save every table and value of this definition to a CSV file (name, address, size, rows, columns, units, equation...) that opens in a spreadsheet and can be imported again">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Export}"/></MenuItem.Icon>
+                    </MenuItem>
                     <MenuItem Header="Bulk edit..." Click="OnBulkEdit"
                               ToolTip.Tip="Change the sign, the byte order or every address of the whole definition at once, for example to move an XDF to a variant whose tables sit a fixed distance away">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Table}"/></MenuItem.Icon>
