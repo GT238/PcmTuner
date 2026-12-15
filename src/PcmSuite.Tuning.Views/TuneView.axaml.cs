@@ -1300,7 +1300,7 @@ public partial class TuneView : UserControl
         int pending = vm.PendingXdfEdits;
         if (pending == 0)
         {
-            vm.Status = "No address, sign or byte-order change has been made to the definitions, so there is nothing to write into the XDF.";
+            vm.Status = "No change that can be written to the XDF (names, addresses, sign, byte order, units, decimals, equations) has been made, so there is nothing to write into it.";
             return;
         }
 
