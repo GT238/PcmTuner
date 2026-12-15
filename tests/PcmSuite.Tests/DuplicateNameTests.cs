@@ -53,4 +53,21 @@ public class DuplicateNameTests
         var tables = Parse(Constant("A", "0x10"), Constant("B", "0x20"));
         Assert.Equal(new[] { "A", "B" }, tables.Select(t => t.Name).ToArray());
     }
+
+    [Fact]
+    public void A_metric_and_imperial_copy_of_one_item_are_both_kept_and_named_by_units()
+    {
+        string Twin(int level, string units, string equation) => $"""
+          <XDFCONSTANT uniqueid="0x{level}" vislevel="{level}">
+            <title>Speed Limit</title>
+            <EMBEDDEDDATA mmedaddress="0x1EEC6" mmedelementsizebits="16"/>
+            <units>{units}</units>
+            <MATH equation="{equation}"><VAR id="X"/></MATH>
+          </XDFCONSTANT>
+        """;
+        var tables = Parse(Twin(2, "MPH", "X/128"), Twin(1, "km/h", "X/128*1.609344"));
+        Assert.Equal(2, tables.Count);
+        Assert.Equal("km/h", tables.Single(t => t.Name == "Speed Limit").ZUnits);
+        Assert.Equal("MPH", tables.Single(t => t.Name == "Speed Limit (MPH)").ZUnits);
+    }
 }

@@ -301,6 +301,7 @@ namespace PcmSuite.Tuning.Core.Parsers
 
                 table.Name        = xTable.Elements().FirstOrDefault(x => x.Name.LocalName == "title")?.Value ?? "Unnamed";
                 table.Description = xTable.Elements().FirstOrDefault(x => x.Name.LocalName == "description")?.Value ?? "";
+                table.VisibilityLevel = VisLevel(xTable);
 
                 ApplyCategory(xTable, categories, table);
 
@@ -382,7 +383,12 @@ namespace PcmSuite.Tuning.Core.Parsers
                     continue;
                 }
 
-                string unique = $"{t.Name} (0x{t.Address:X})";
+                // The same item shown in two unit systems: name the copy by its units, not by an address it shares.
+                TableDefinition? twin = tables.FirstOrDefault(o => !ReferenceEquals(o, t) && o.Address == t.Address
+                    && string.Equals(o.Name, t.Name, StringComparison.OrdinalIgnoreCase) && o.VisibilityLevel != t.VisibilityLevel);
+                string unique = twin != null
+                    ? $"{t.Name} ({(string.IsNullOrWhiteSpace(t.ZUnits) ? "level " + t.VisibilityLevel : t.ZUnits.Trim())})"
+                    : $"{t.Name} (0x{t.Address:X})";
                 for (int n = 2; !taken.Add(unique); n++)
                 {
                     unique = $"{t.Name} (0x{t.Address:X}) #{n}";
@@ -392,6 +398,9 @@ namespace PcmSuite.Tuning.Core.Parsers
                 seen.Add(unique);
             }
         }
+
+        private static int VisLevel(XElement element) =>
+            int.TryParse(element.Attribute("vislevel")?.Value, out int level) ? level : 0;
 
         private static List<TableDefinition> DeduplicateTables(List<TableDefinition> tables)
         {
@@ -404,7 +413,9 @@ namespace PcmSuite.Tuning.Core.Parsers
 
             // Only a stub and its full definition at the SAME address are duplicates. Two tables that merely share a
             // title (per-bank or per-segment tables) are different tables and must both stay.
-            static string Key(TableDefinition t) => t.Name.ToUpperInvariant() + "@" + t.Address;
+            // An XDF may also hold a metric and an imperial copy of one item (same title and address, different vislevel);
+            // those are kept apart and named by their units in DisambiguateNames.
+            static string Key(TableDefinition t) => t.Name.ToUpperInvariant() + "@" + t.Address + "#" + t.VisibilityLevel;
 
             var best = new Dictionary<string, (int score, TableDefinition table)>();
 
@@ -545,6 +556,7 @@ namespace PcmSuite.Tuning.Core.Parsers
 
             table.Name        = xElem.Elements().FirstOrDefault(x => x.Name.LocalName == "title")?.Value ?? "Unnamed";
             table.Description = xElem.Elements().FirstOrDefault(x => x.Name.LocalName == "description")?.Value ?? "";
+            table.VisibilityLevel = VisLevel(xElem);
 
             ApplyCategory(xElem, categories, table);
 
