@@ -347,7 +347,7 @@ public sealed class SaveReviewPage : OverlayPage
             Children =
             {
                 new TextBlock { Text = stop ? "Do not flash this file" : "Check before saving", FontSize = 16, FontWeight = FontWeight.SemiBold, Foreground = stop ? Brushes.IndianRed : Brushes.Orange },
-                new TextBlock { Text = review.Headline, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = stop ? "This file must not be flashed. What was found:" : review.Headline, TextWrapping = TextWrapping.Wrap },
                 new ScrollViewer { MaxHeight = 320, Content = list },
                 new TextBlock
                 {

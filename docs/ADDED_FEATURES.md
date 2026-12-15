@@ -3,6 +3,13 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-22
+
+**More interface polish**
+
+- The save check's red page no longer repeats the reason twice; the new-project page no longer says the Flash tab is next (the stand-alone Tuner has none); the VE wizard no longer warns about a log's missing times before any log is loaded.
+- Checked on screen: the red STOP page (made by patching the operating system area from an S-record), Projects, New project and the VE wizard.
+
 ## 2026-12-21
 
 **Light and dark look checked**

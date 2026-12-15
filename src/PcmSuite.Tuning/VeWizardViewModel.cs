@@ -76,7 +76,7 @@ public sealed partial class VeWizardViewModel : ObservableObject
     partial void OnModeChanged(int value) => this.OnPropertyChanged(nameof(this.IsAfrMode));
 
     /// <summary>The log has readable elapsed times, so the throttle, steady and delay settings can work.</summary>
-    [ObservableProperty] private bool _hasTiming;
+    [ObservableProperty] private bool _hasTiming = true;   // no warning until a log has been read and found to lack times
 
     // A coolant reading in Fahrenheit and one in Celsius need very different limits, so picking the column sets a sensible one.
     partial void OnCoolantIndexChanged(int value)
