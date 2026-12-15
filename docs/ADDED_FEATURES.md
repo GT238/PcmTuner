@@ -3,6 +3,15 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-26
+
+**Softer light theme: grey borders with a blue hover, darker text**
+
+- Light theme: borders are mid-grey (`#8A8A8A`, buttons `#ADADAD`) and buttons, drop-downs and text boxes get a blue border on hover or press, like PCM Hammer 2. Tab and menu labels are black; secondary, tertiary and placeholder text are darker.
+- Dimmed text (opacity 0.5 to 0.85 in the views) is raised to 0.8 to 0.92 so it stays readable.
+- Dark theme: lighter borders (`#C8C8C8`) and white text. Set in `src/PcmSuite.Tuner.Desktop/App.axaml`.
+- Checked in light mode on the main window, a heat-map table and the File menu.
+
 ## 2026-12-25
 
 **Icons on the main buttons, coloured status messages, a tidier narrow header**

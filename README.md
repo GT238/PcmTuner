@@ -31,6 +31,7 @@ The projects build against the PCM Hammer in `PcmHammerDir`. On its own that is 
 ## Where things are kept
 
 - Projects, the XDF library and the Reference BINs folder: `Documents\PcmSuite Projects`.
+- Edited BINs saved outside a project: `Documents\PcmSuite Tuner Saves` (Save As refuses to write into a Tuning Files catalogue clone).
 - Settings, and crash logs: `%APPDATA%\PcmSuite` (on Linux, the matching folder under `~/.config`).
 
 ## Status
