@@ -169,11 +169,11 @@
                     <MenuItem Header="Undo segment swap" Click="OnUndoSwap" IsVisible="{Binding CanUndoSwap}">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Undo}" Foreground="#F0A93B"/></MenuItem.Icon>
                     </MenuItem>
-                    <MenuItem Header="VE wizard..." Click="OnVeWizard" IsEnabled="{Binding CanVeWizard}"
+                    <MenuItem Header="VE wizard (correct from a log)..." Click="OnVeWizard" IsEnabled="{Binding CanVeWizard}"
                               ToolTip.Tip="Suggest corrections for the open table from a Logger log file">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Chart}" Foreground="#F0A93B"/></MenuItem.Icon>
                     </MenuItem>
-                    <MenuItem Header="Log map..." Click="OnLogMap"
+                    <MenuItem Header="Log map (view only)..." Click="OnLogMap"
                               ToolTip.Tip="Show where a logged drive went on the open table: samples per cell, or the average, lowest or highest of a channel">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Dots}" Foreground="#F0A93B"/></MenuItem.Icon>
                     </MenuItem>
