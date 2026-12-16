@@ -3,6 +3,12 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2027-01-01
+
+**Toolbar groups**
+
+- The buttons above a table are separated by thin dividers into groups: view (Pin, Tag, Copy, 3D, Live), edit tools (Set equal ... Smooth), Scale and Add, and History and Definition. Tools that don't apply to an on/off table hide with their divider.
+
 ## 2026-12-31
 
 **Empty editor screen**
