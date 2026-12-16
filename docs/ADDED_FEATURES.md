@@ -3,6 +3,14 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-29
+
+**Table view polish**
+
+- Axis caption under the table name: "Down: RPM   Across: Grams/cyl   Values: Deg SA", from the definition's axis and value units (`ValueEditorViewModel.AxisCaption`). Hidden when the definition names none.
+- Heat colours are a little softer, and each cell's text is black or white by whichever has the higher contrast against its colour (was a fixed brightness cut-off that left white on yellow-greens).
+- The parameter list can be widened or narrowed by dragging the divider beside it (`TreeSplitter`); the width is kept for the session. Long names no longer need to be cut off.
+
 ## 2026-12-28
 
 **No PcmSuite names left in what the user sees or finds on disk**
