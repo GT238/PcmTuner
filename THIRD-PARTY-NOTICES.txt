@@ -106,5 +106,6 @@ Inter (shipped by Avalonia.Fonts.Inter)
 PCM Hammer (the PcmLibrary code, used unmodified) and Universal Patcher (the
 GM calibration-verification-number reference list, converted to CSV) are GPLv3
 projects, the same licence as PcmTuner; see LICENSE and CREDITS.md. PcmTuner
-does not include or redistribute the PCM-side kernel that comes with PCM
-Hammer; that part is not open source.
+does not include or redistribute the code that PCM Hammer runs on a PCM (its
+kernels and slave-processor images); that part is not open source. The release
+build removes those images before compiling PcmLibrary.
