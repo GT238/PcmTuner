@@ -3,6 +3,13 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-30
+
+**Colour legend and self-opening search results**
+
+- A colour scale under the axis caption shows the table's lowest and highest value with the ramp between them (`HeatLegend`). Hidden for on/off tables and when every value is the same.
+- Searching or filtering the parameter list opens the matching folders, so the tables show without clicking through three levels (the tree items now bind `IsExpanded`; `FilterNode` already marked the folders open).
+
 ## 2026-12-29
 
 **Table view polish**

@@ -405,7 +405,7 @@ public partial class TuneView : UserControl
             }
         }
 
-        Recolor(editor, this.cells);
+        this.Recolor(editor, this.cells);
         for (int r = 0; r < editor.Rows; r++)
         {
             for (int c = 0; c < editor.Columns; c++)
@@ -664,6 +664,7 @@ public partial class TuneView : UserControl
         this.rowHeaders.Clear();
         this.noteBlocks.Clear();
         this.GridHost.Content = null;
+        this.HeatLegend.IsVisible = false;
 
         ValueEditorViewModel? editor = this.ViewModel?.Editor;
         this.Surface.Editor = editor;
@@ -833,7 +834,7 @@ public partial class TuneView : UserControl
         }
 
         this.cells = boxes;
-        Recolor(editor, boxes);
+        this.Recolor(editor, boxes);
         this.GridHost.Content = grid;
 
         if (firstMatch != null)
@@ -974,7 +975,7 @@ public partial class TuneView : UserControl
     }
 
     /// <summary>Tint each cell from blue (lowest) to red (highest) across the table.</summary>
-    private static void Recolor(ValueEditorViewModel editor, TextBox[,] boxes)
+    private void Recolor(ValueEditorViewModel editor, TextBox[,] boxes)
     {
         // Cells that differ from the reference BIN get an orange frame and show the reference value.
         for (int r = 0; r < editor.Rows; r++)
@@ -995,6 +996,7 @@ public partial class TuneView : UserControl
 
         (double min, double max) = editor.Range();
         double span = max - min;
+        this.UpdateLegend(editor, min, max);
 
         if (editor.IsFlagLike())
         {
@@ -1022,6 +1024,27 @@ public partial class TuneView : UserControl
                 SetCellColor(boxes[r, c], span <= 0 ? Color.FromRgb(0x3C, 0x44, 0x50) : Heat((editor.Scaled(r, c) - min) / span));
             }
         }
+    }
+
+    /// <summary>The colour scale under the table name: lowest and highest value with the ramp between them.</summary>
+    private void UpdateLegend(ValueEditorViewModel editor, double min, double max)
+    {
+        bool show = max > min && !editor.IsFlagLike();
+        this.HeatLegend.IsVisible = show;
+        if (!show)
+        {
+            return;
+        }
+
+        this.LegendLow.Text = editor.Table.FormatValue(min);
+        this.LegendHigh.Text = editor.Table.FormatValue(max);
+        LinearGradientBrush ramp = new() { StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative) };
+        for (int i = 0; i < HeatStops.Length; i++)
+        {
+            ramp.GradientStops.Add(new GradientStop(HeatStops[i], i / (double)(HeatStops.Length - 1)));
+        }
+
+        this.LegendBar.Background = ramp;
     }
 
     private static void SetCellColor(TextBox box, Color color)
