@@ -3,6 +3,13 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2027-01-04
+
+**The release no longer contains PCM Hammer's PCM-side images (version 0.2.7)**
+
+- PCM Hammer's `PcmLibrary` project embeds the 12 files in its `SlaveLibrary` folder into the DLL, so releases up to v0.2.6 carried them although the Tuner never uses them.
+- The release workflow now deletes them from its checkout before building, and fails if any PCM-side file is in the output. A build you make yourself from a full PCM Hammer checkout still includes them: do not pass such a build on.
+
 ## 2027-01-03
 
 **Log tuning: better column guesses, clearer menu names, a how-to**
