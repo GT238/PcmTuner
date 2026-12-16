@@ -3,6 +3,12 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-31
+
+**Empty editor screen**
+
+- "Choose a table" now has a grid icon above it and a tip about pinning tables, instead of bare text in a blank pane.
+
 ## 2026-12-30
 
 **Colour legend and self-opening search results**

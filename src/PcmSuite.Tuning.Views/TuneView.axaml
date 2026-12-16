@@ -471,9 +471,11 @@
                         </ScrollViewer>
                         <StackPanel Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6" MaxWidth="460"
                                     IsHitTestVisible="False" IsVisible="{Binding !HasSelectedTable}">
+                            <PathIcon Data="{StaticResource Icon.Grid}" Width="48" Height="48" HorizontalAlignment="Center" Opacity="0.45" Margin="0,0,0,6"/>
                             <TextBlock Text="Choose a table" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Opacity="0.92"/>
                             <TextBlock Text="Pick one from the list on the left, or type in the search box above it." HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Opacity="0.8"/>
                             <TextBlock Text="Click a cell, drag or Shift+click to select a block. Type to edit, Ctrl+Z to undo. Nothing is written to a file until you use Save As." HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Opacity="0.8" FontSize="12"/>
+                            <TextBlock Text="Tip: Pin the tables you use most and they collect in a Pinned folder at the top of the list." HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Opacity="0.8" FontSize="12" Margin="0,4,0,0"/>
                         </StackPanel>
                     </Grid>
                     </Grid>
