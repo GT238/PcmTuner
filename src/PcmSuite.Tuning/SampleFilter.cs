@@ -29,6 +29,12 @@ public sealed class SampleFilterSettings
     public double RpmTolerance { get; set; } = 100;
 
     public double LoadTolerance { get; set; } = 3;
+
+    /// <summary>One flag per sample, true when the PCM was in open loop, so the fuel trims say nothing. Null turns the rule off.</summary>
+    public bool[]? OpenLoop { get; set; }
+
+    /// <summary>One flag per sample, true while power enrichment was active. Null turns the rule off.</summary>
+    public bool[]? Enrichment { get; set; }
 }
 
 /// <summary>What <see cref="SampleFilter.Evaluate"/> decided.</summary>
@@ -66,6 +72,8 @@ public static class SampleFilter
     public const string FuelCut = "fuel cut";
     public const string ThrottleMoving = "throttle moving";
     public const string NotSteady = "not steady";
+    public const string InOpenLoop = "open loop";
+    public const string Enriched = "power enrichment";
 
     /// <summary>
     /// Decide every sample. <paramref name="elapsed"/> is the seconds since the log began for each sample (see <see cref="LogTiming"/>),
@@ -75,7 +83,7 @@ public static class SampleFilter
     {
         int count = log.Samples.Count;
         bool[] accepted = new bool[count];
-        int cold = 0, cut = 0, throttle = 0, steady = 0;
+        int cold = 0, cut = 0, open = 0, enriched = 0, throttle = 0, steady = 0;
         bool wantsTime = (settings.ThrottleIndex >= 0 || settings.SteadyMs > 0);
         bool haveTime = elapsed != null && elapsed.Length == count;
 
@@ -95,6 +103,21 @@ public static class SampleFilter
             {
                 accepted[i] = false;
                 cut++;
+                continue;
+            }
+
+            // Enrichment first: it forces open loop too, and it is the more telling reason.
+            if (settings.Enrichment != null && settings.Enrichment[i])
+            {
+                accepted[i] = false;
+                enriched++;
+                continue;
+            }
+
+            if (settings.OpenLoop != null && settings.OpenLoop[i])
+            {
+                accepted[i] = false;
+                open++;
                 continue;
             }
 
@@ -121,6 +144,16 @@ public static class SampleFilter
         if (cut > 0)
         {
             rejected.Add((FuelCut, cut));
+        }
+
+        if (enriched > 0)
+        {
+            rejected.Add((Enriched, enriched));
+        }
+
+        if (open > 0)
+        {
+            rejected.Add((InOpenLoop, open));
         }
 
         if (throttle > 0)
@@ -265,6 +298,41 @@ public static class LogTiming
         }
 
         return seconds.Count == expectedSamples && seconds.Count > 1 ? seconds.ToArray() : null;
+    }
+
+    /// <summary>
+    /// The words in one data column (0 is the first column after the two time columns), for readings the Logger writes as text such as
+    /// "Open" or "Active". Null when the file cannot be read or its rows do not line up with the samples.
+    /// </summary>
+    public static string[]? ReadTextColumn(string path, int column, int expectedSamples)
+    {
+        try
+        {
+            using StreamReader reader = new(path);
+            string? header = reader.ReadLine();
+            if (header == null)
+            {
+                return null;
+            }
+
+            int fields = header.Split(',').Length;
+            List<string> words = new();
+            string? line;
+            while ((line = reader.ReadLine()) != null)
+            {
+                string[] parts = line.Split(',');
+                if (line.Length > 0 && parts.Length == fields && column + 2 < fields)
+                {
+                    words.Add(parts[column + 2].Trim());
+                }
+            }
+
+            return words.Count == expectedSamples ? words.ToArray() : null;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
     }
 
     private static bool TryParse(string text, out double seconds)

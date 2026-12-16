@@ -54,6 +54,11 @@ public sealed partial class VeWizardViewModel : ObservableObject
     [ObservableProperty] private int _injectorIndex;
     [ObservableProperty] private double _steadyMs;
     [ObservableProperty] private double _delayMs;
+    [ObservableProperty] private int _otherTrimIndex;      // the other bank's short term trim (optional list)
+    [ObservableProperty] private int _otherLongTrimIndex;  // the other bank's long term trim (optional list)
+    [ObservableProperty] private int _loopIndex;
+    [ObservableProperty] private int _enrichmentIndex;
+    [ObservableProperty] private string _mafWarning = string.Empty;
     [ObservableProperty] private bool _hasResults;
     [ObservableProperty] private string _summary = string.Empty;
 
@@ -73,7 +78,20 @@ public sealed partial class VeWizardViewModel : ObservableObject
 
     public bool IsAfrMode => this.Mode == 0;
 
-    partial void OnModeChanged(int value) => this.OnPropertyChanged(nameof(this.IsAfrMode));
+    public bool IsTrimMode => this.Mode == 1;
+
+    public bool HasMafWarning => this.MafWarning.Length > 0;
+
+    partial void OnMafWarningChanged(string value) => this.OnPropertyChanged(nameof(this.HasMafWarning));
+
+    partial void OnModeChanged(int value)
+    {
+        this.OnPropertyChanged(nameof(this.IsAfrMode));
+        this.OnPropertyChanged(nameof(this.IsTrimMode));
+    }
+
+    // Words such as "Open" and "Active", by column; PCM Hammer's reader keeps only numbers.
+    private readonly Dictionary<int, string[]> words = new();
 
     /// <summary>The log has readable elapsed times, so the throttle, steady and delay settings can work.</summary>
     [ObservableProperty] private bool _hasTiming = true;   // no warning until a log has been read and found to lack times
@@ -101,6 +119,16 @@ public sealed partial class VeWizardViewModel : ObservableObject
             this.log = data;
             this.elapsed = await Task.Run(() => LogTiming.ReadElapsedSeconds(path, data.Samples.Count));
             this.HasTiming = this.elapsed != null;
+            this.words.Clear();
+            for (int i = 0; i < data.Columns.Count; i++)
+            {
+                string heading = data.Columns[i].Heading;
+                if ((heading.Contains("loop status", StringComparison.OrdinalIgnoreCase) || heading.Contains("power enrichment", StringComparison.OrdinalIgnoreCase))
+                    && LogTiming.ReadTextColumn(path, i, data.Samples.Count) is { } text)
+                {
+                    this.words[i] = text;
+                }
+            }
             this.LogName = Path.GetFileName(path);
             this.Headings.Clear();
             this.HeadingsOptional.Clear();
@@ -113,9 +141,16 @@ public sealed partial class VeWizardViewModel : ObservableObject
 
             this.RpmIndex = LogBinning.FindColumn(data, "engine speed", "rpm");
             this.LoadIndex = LogBinning.FindColumn(data, "manifold", "map", "load");
-            this.ValueIndex = LogBinning.FindColumn(data, "air/fuel", "afr", "lambda", "wideband", "short term", "stft");
-            int trim = LogBinning.FindColumn(data, "long term", "ltft");
-            this.TrimIndex = trim < 0 ? 0 : trim + 1;
+            int wideband = LogBinning.FindColumn(data, "air/fuel", "afr", "lambda", "wideband");
+            (int shortLeft, int shortRight) = Banks(data, "short term", "stft");
+            (int longLeft, int longRight) = Banks(data, "long term", "ltft");
+            this.ValueIndex = wideband >= 0 ? wideband : shortLeft;
+            this.TrimIndex = longLeft + 1;
+            this.OtherTrimIndex = shortRight + 1;
+            this.OtherLongTrimIndex = longRight + 1;
+            this.LoopIndex = this.words.Keys.Where(i => data.Columns[i].Heading.Contains("loop", StringComparison.OrdinalIgnoreCase)).Select(i => i + 1).FirstOrDefault();
+            this.EnrichmentIndex = this.words.Keys.Where(i => data.Columns[i].Heading.Contains("enrichment", StringComparison.OrdinalIgnoreCase)).Select(i => i + 1).FirstOrDefault();
+            this.MafWarning = DescribeMaf(data, LogBinning.FindColumn(data, "engine speed", "rpm"));
             this.Mode = this.ValueIndex >= 0 && data.Columns[this.ValueIndex].Name.Contains("term", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
 
             // The rules that keep the numbers honest: on whenever the log has the column for them.
@@ -165,6 +200,8 @@ public sealed partial class VeWizardViewModel : ObservableObject
         int rows = this.editor.Rows;
         int cols = this.editor.Columns;
         int trimColumn = this.TrimIndex - 1;
+        int otherShort = this.OtherTrimIndex - 1;
+        int otherLong = this.OtherLongTrimIndex - 1;
         int valueColumn = this.ValueIndex;
         bool afr = this.Mode == 0;
         double target = this.Target;
@@ -183,6 +220,10 @@ public sealed partial class VeWizardViewModel : ObservableObject
             FuelCutBelow = this.InjectorIndex > 0 && data.Columns[this.InjectorIndex - 1].Units.Contains('%') ? 1.0 : 0.3,
             SteadyMs = this.SteadyMs,
             LoadTolerance = Math.Max(1, loadSpan * 0.05),
+
+            // Open loop and enrichment only spoil the trims. Wideband tuning is often done in open loop on purpose.
+            OpenLoop = afr ? null : this.Flags(this.LoopIndex - 1, "Open"),
+            Enrichment = afr ? null : this.Flags(this.EnrichmentIndex - 1, "Active"),
         };
         SampleFilterResult filtered = SampleFilter.Evaluate(data, this.elapsed, rules, this.RpmIndex, this.LoadIndex);
 
@@ -207,15 +248,21 @@ public sealed partial class VeWizardViewModel : ObservableObject
                     reading = data.Samples[later[index]];
                 }
 
-                double value = reading[valueColumn];
-                double trim = trimColumn >= 0 ? sample[trimColumn] : 0;
-                if (double.IsNaN(value) || double.IsNaN(trim))
+                double factor;
+                if (afr)
                 {
-                    return double.NaN;
+                    factor = reading[valueColumn] / target;
+                }
+                else
+                {
+                    // Each bank is short term plus long term; with two banks, the average of the two.
+                    double first = reading[valueColumn] + (trimColumn >= 0 ? sample[trimColumn] : 0);
+                    double second = otherShort < 0 ? double.NaN : sample[otherShort] + (otherLong >= 0 ? sample[otherLong] : 0);
+                    double total = double.IsNaN(second) ? first : double.IsNaN(first) ? second : (first + second) / 2;
+                    factor = 1 + total / 100.0;
                 }
 
-                double factor = afr ? value / target : 1 + (value + trim) / 100.0;
-                return factor <= 0 ? double.NaN : factor;
+                return double.IsNaN(factor) || factor <= 0 ? double.NaN : factor;
             },
             colAxis,
             rowAxis,
@@ -263,12 +310,74 @@ public sealed partial class VeWizardViewModel : ObservableObject
             this.Summary += $" Left out: {filtered.Describe()}.";
         }
 
+        if (!afr && rules.OpenLoop == null && rules.Enrichment == null)
+        {
+            this.Summary += " No loop status or power enrichment column is chosen, so open-loop samples could not be left out.";
+        }
+
         if (filtered.SkippedForWantOfTime)
         {
             this.Summary += " This log has no readable elapsed times, so the throttle and steady rules were skipped.";
         }
 
         this.Status = this.Summary;
+    }
+
+    private bool[]? Flags(int column, string word) =>
+        this.words.TryGetValue(column, out string[]? text)
+            ? text.Select(t => t.Equals(word, StringComparison.OrdinalIgnoreCase)).ToArray()
+            : null;
+
+    // The columns for the two banks of a trim: left (or bank 1) first, right (or bank 2) second; -1 for one that is not there.
+    private static (int Left, int Right) Banks(LoggedData data, params string[] words)
+    {
+        List<int> found = new();
+        for (int i = 0; i < data.Columns.Count; i++)
+        {
+            string heading = data.Columns[i].Heading;
+            if (words.Any(w => heading.Contains(w, StringComparison.OrdinalIgnoreCase)))
+            {
+                found.Add(i);
+            }
+        }
+
+        int Pick(string side, string bank) => found
+            .Where(i => data.Columns[i].Heading.Contains(side, StringComparison.OrdinalIgnoreCase)
+                        || data.Columns[i].Heading.Contains(bank, StringComparison.OrdinalIgnoreCase))
+            .DefaultIfEmpty(-1)
+            .First();
+
+        int left = Pick("left", "bank 1");
+        int right = Pick("right", "bank 2");
+        if (left < 0)
+        {
+            left = found.Where(i => i != right).DefaultIfEmpty(-1).First();
+        }
+
+        return (left, right);
+    }
+
+    private static string DescribeMaf(LoggedData data, int rpmIndex)
+    {
+        for (int i = 0; i < data.Columns.Count; i++)
+        {
+            string heading = data.Columns[i].Heading;
+            string units = data.Columns[i].Units;
+            if (!heading.Contains("maf", StringComparison.OrdinalIgnoreCase)
+                || !(units.StartsWith("g/s", StringComparison.OrdinalIgnoreCase) || units.Equals("Hz", StringComparison.OrdinalIgnoreCase)))
+            {
+                continue;
+            }
+
+            // Above 1 (g/s or Hz) with the engine turning: the sensor is reading air.
+            bool reading = data.Samples.Any(s => s[i] > 1 && (rpmIndex < 0 || s[rpmIndex] > 0));
+            return reading
+                ? "The MAF sensor is reading in this log. If the PCM was fuelling from it, the corrections mostly reflect MAF and injector error, " +
+                  "not the VE table. VE is normally tuned in speed density."
+                : string.Empty;
+        }
+
+        return string.Empty;
     }
 
     /// <summary>Put the proposed values into the open table as one undoable edit.</summary>

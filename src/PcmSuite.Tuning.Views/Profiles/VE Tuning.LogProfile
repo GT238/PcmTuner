@@ -11,6 +11,8 @@
         <PidParameter id="ShortTermFTRightBank" units="%" zoom="False" />
         <PidParameter id="LongTermFTRightBank" units="%" zoom="False" />
         <PidParameter id="TargetAFRatio" units="AFR" zoom="False" />
+        <PidParameter id="LoopStatus" units="Boolean" zoom="False" />
+        <PidParameter id="PowerEnrichment" units="Boolean" zoom="False" />
         <PidParameter id="ECTSensor" units="°F" zoom="False" />
         <PidParameter id="IATSensor" units="°F" zoom="False" />
     </PidParameters>

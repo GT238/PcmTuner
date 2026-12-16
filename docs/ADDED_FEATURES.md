@@ -3,6 +3,15 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-16
+
+**VE wizard accuracy (version 0.2.8)** - menu, Tools, VE wizard
+
+- Fuel trim mode averages both banks. Before, only one bank was used.
+- Leaves out open-loop and power-enrichment samples (from the Loop Status and Power Enrichment columns) in fuel trim mode, and says so when the log has neither.
+- Warns when the log shows the MAF sensor reading air.
+- The shipped VE Tuning log profile now logs loop status and power enrichment. An existing copy in your Profiles folder is not overwritten.
+
 ## 2027-01-04
 
 **The release no longer contains PCM Hammer's PCM-side images (version 0.2.7)**
