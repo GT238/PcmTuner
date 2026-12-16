@@ -78,6 +78,33 @@ public sealed partial class ValueEditorViewModel : ObservableObject
 
     public string YAxisTitle => this.table.YUnits;
 
+    /// <summary>One line saying what the headings and the values are, e.g. "Down: RPM   Across: Load   Values: degrees". Empty when the definition names none.</summary>
+    public string AxisCaption
+    {
+        get
+        {
+            List<string> parts = new();
+            if (this.HasRowLabels && !string.IsNullOrWhiteSpace(this.YAxisTitle))
+            {
+                parts.Add("Down: " + this.YAxisTitle.Trim());
+            }
+
+            if (this.HasColumnLabels && !string.IsNullOrWhiteSpace(this.XAxisTitle))
+            {
+                parts.Add("Across: " + this.XAxisTitle.Trim());
+            }
+
+            if (!string.IsNullOrWhiteSpace(this.Units))
+            {
+                parts.Add("Values: " + this.Units.Trim());
+            }
+
+            return string.Join("    ", parts);
+        }
+    }
+
+    public bool HasAxisCaption => this.AxisCaption.Length > 0;
+
     /// <summary>The column heading: read from the BIN when the table says where its axis is stored, otherwise the label written in the definition.</summary>
     public string ColumnLabel(int column) =>
         this.table.XAxis != null && column < this.table.XAxis.Count ? this.table.XAxis.Label(this.bin, column, this.crossRef) :

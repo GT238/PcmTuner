@@ -275,7 +275,14 @@
 
 
             <!-- Three panes. Wide window: tree | editor over details. Narrow window: one at a time. -->
-            <Grid x:Name="Body" Grid.Row="1" ColumnDefinitions="280,6,*" RowDefinitions="*,Auto">
+            <Grid x:Name="Body" Grid.Row="1" RowDefinitions="*,Auto">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="280" MaxWidth="640"/>
+                    <ColumnDefinition Width="6"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <GridSplitter x:Name="TreeSplitter" Grid.Column="1" Grid.RowSpan="2" ResizeDirection="Columns" Background="Transparent"
+                              Cursor="SizeWestEast" DragCompleted="OnTreeSplitterDragCompleted" ToolTip.Tip="Drag to make the parameter list wider or narrower"/>
 
                 <Border x:Name="TreePane" BorderThickness="1" BorderBrush="{DynamicResource ControlElevationBorderBrush}">
                     <Grid RowDefinitions="Auto,Auto,*">
@@ -367,7 +374,12 @@
                     <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding Patch, Converter={x:Static ObjectConverters.IsNull}}">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Editor.Name}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Editor.Name}" FontSize="16" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Editor.AxisCaption}" FontSize="12" Opacity="0.92" Margin="0,2,0,0"
+                                               IsVisible="{Binding Editor.HasAxisCaption}"
+                                               ToolTip.Tip="What the row headings, the column headings and the cell values measure, from the definition"/>
+                                </StackPanel>
                                 <TextBlock x:Name="SelectionText" VerticalAlignment="Center" FontSize="12" Opacity="0.92"
                                            ToolTip.Tip="Click a cell, drag or Shift+click for a block; click a heading for a row or column. Type to edit, Enter to commit (Shift+Enter fills the block), +/- nudge, Ctrl+C/V/Z/Y"/>
                                 <TextBlock x:Name="LiveStatus" VerticalAlignment="Center" IsVisible="False" Foreground="#4FC3F7" FontSize="12"/>

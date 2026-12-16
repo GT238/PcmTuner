@@ -84,6 +84,17 @@ public partial class TuneView : UserControl
         }
     }
 
+    // The parameter list's width: 280 until the user drags the splitter, then whatever they chose (this session).
+    private double treeWidth = 280;
+
+    private void OnTreeSplitterDragCompleted(object? sender, Avalonia.Input.VectorEventArgs e)
+    {
+        if (this.wide && this.Body.ColumnDefinitions[0].Width.IsAbsolute && this.Body.ColumnDefinitions[0].Width.Value > 0)
+        {
+            this.treeWidth = this.Body.ColumnDefinitions[0].Width.Value;
+        }
+    }
+
     private void OnHideListChanged(object? sender, RoutedEventArgs e)
     {
         this.ListToggle.Content = this.ListToggle.IsChecked == true ? "Show list" : "Hide list";
@@ -115,7 +126,8 @@ public partial class TuneView : UserControl
         if (this.wide)
         {
             bool hideList = this.ListToggle.IsChecked == true;
-            this.Body.ColumnDefinitions[0].Width = new GridLength(hideList ? 0 : 280);
+            this.Body.ColumnDefinitions[0].Width = new GridLength(hideList ? 0 : this.treeWidth);
+            this.TreeSplitter.IsVisible = !hideList;
             this.Body.ColumnDefinitions[1].Width = new GridLength(hideList ? 0 : 6);
             this.Body.RowDefinitions[1].Height = GridLength.Auto;
             Grid.SetColumn(this.TreePane, 0);
@@ -134,6 +146,7 @@ public partial class TuneView : UserControl
             return;
         }
 
+        this.TreeSplitter.IsVisible = false;
         this.Body.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
         this.Body.ColumnDefinitions[1].Width = new GridLength(0);
         this.Body.RowDefinitions[1].Height = new GridLength(0);
@@ -1015,10 +1028,17 @@ public partial class TuneView : UserControl
     {
         box.Background = new SolidColorBrush(color);
 
-        // Vivid backgrounds need a text colour chosen per cell: dark on the bright greens,
-        // cyans and yellows, white on the deep blues and reds.
-        double luminance = (0.299 * color.R + 0.587 * color.G + 0.114 * color.B) / 255.0;
-        box.Foreground = luminance > 0.55 ? Brushes.Black : Brushes.White;
+        // Text colour chosen per cell: whichever of black and white has the higher WCAG contrast against it.
+        static double Linear(byte v)
+        {
+            double s = v / 255.0;
+            return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4);
+        }
+
+        double luminance = 0.2126 * Linear(color.R) + 0.7152 * Linear(color.G) + 0.0722 * Linear(color.B);
+        double contrastWithBlack = (luminance + 0.05) / 0.05;
+        double contrastWithWhite = 1.05 / (luminance + 0.05);
+        box.Foreground = contrastWithBlack >= contrastWithWhite ? Brushes.Black : Brushes.White;
     }
 
     private static Color Blend(Color a, Color b, double t)
@@ -1034,12 +1054,12 @@ public partial class TuneView : UserControl
     /// </summary>
     private static readonly Color[] HeatStops =
     {
-        Color.FromRgb(0x3A, 0x6E, 0xC0),
-        Color.FromRgb(0x2B, 0x9C, 0xA8),
-        Color.FromRgb(0x4F, 0xB0, 0x6A),
-        Color.FromRgb(0xD9, 0xC5, 0x4A),
-        Color.FromRgb(0xE8, 0x8A, 0x3A),
-        Color.FromRgb(0xCF, 0x45, 0x3F),
+        Color.FromRgb(0x4A, 0x78, 0xB8),
+        Color.FromRgb(0x3A, 0x9A, 0xA6),
+        Color.FromRgb(0x5D, 0xAE, 0x78),
+        Color.FromRgb(0xD8, 0xC5, 0x66),
+        Color.FromRgb(0xE0, 0x95, 0x5A),
+        Color.FromRgb(0xC8, 0x57, 0x5A),
     };
 
     private static Color Heat(double t)
