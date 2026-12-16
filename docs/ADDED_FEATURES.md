@@ -3,6 +3,14 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2027-01-03
+
+**Log tuning: better column guesses, clearer menu names, a how-to**
+
+- The VE wizard and Log map match column names by whole words and never pick a target or commanded column. Before, a Logger CSV with no wideband had the *Target A/F* column taken as the measurement and *Injector PWM* as the coolant ("ect" inside "Injector").
+- Tools menu: "VE wizard (correct from a log)" and "Log map (view only)".
+- Manual: new "Tuning from a log" section; the Live trace section says the button stays off in the standalone program.
+
 ## 2027-01-02
 
 **Third-party notices, light-theme warning colours, version 0.2.5**

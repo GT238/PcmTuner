@@ -160,6 +160,35 @@ public class LogBinningTests
         }
     }
 
+    [Fact]
+    public async Task VeWizard_PicksMeasuredColumns_FromALoggerHeader()
+    {
+        ValueEditorViewModel editor = Table(out _);
+        string path = Path.Combine(Path.GetTempPath(), "pcmsuite-pick-" + Guid.NewGuid().ToString("N") + ".csv");
+        try
+        {
+            // No wideband: a target ratio and an injector column must not be taken for the measurement or the coolant.
+            await File.WriteAllLinesAsync(path, new[]
+            {
+                "Clock, Elapsed, PID 000C: Engine Speed (RPM), PID 125A: Injector PWM Left Bank Average (ms), PID 0005: ECT Sensor (°F), PID 0007: Long Term FT Left Bank (%), PID 000B: MAP Sensor (kPa), PID 0006: Short Term FT Left Bank (%), PID 119E: Target A/F Ratio (AFR)",
+                "2026-01-01 00:00:00Z, 0, 2000, 3.0, 190, 2, 60, 1, 14.7",
+            });
+
+            VeWizardViewModel wizard = new(editor);
+            await wizard.LoadAsync(path);
+
+            Assert.Equal(5, wizard.ValueIndex);        // short term trim
+            Assert.Equal(1, wizard.Mode);              // so: fuel trim percent
+            Assert.Equal(4, wizard.TrimIndex);         // long term (the optional list counts "(none)" first)
+            Assert.Equal(3, wizard.CoolantIndex);      // the ECT sensor, not the injector column
+            Assert.Equal(2, wizard.InjectorIndex);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     private const string FilterHeader =
         "Clock, Elapsed, PID 000C: Engine Speed (RPM), PID 000B: MAP Sensor (kPa), PID 0005: ECT Sensor (°F), PID 0011: Throttle Position (%), PID 125A: Injector PWM (ms), PID 0034: Air/Fuel Ratio (AFR)";
 

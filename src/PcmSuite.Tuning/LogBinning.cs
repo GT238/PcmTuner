@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using PcmHacking;
 
 namespace PcmSuite.Tune;
@@ -205,9 +206,19 @@ public static class LogBinning
     {
         foreach (string keyword in keywords)
         {
+            // Whole words only: "ect" must not match inside "Injector".
+            Regex word = new("(?<![a-z])" + Regex.Escape(keyword) + "(?![a-z])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             for (int i = 0; i < data.Columns.Count; i++)
             {
-                if (data.Columns[i].Heading.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+                string heading = data.Columns[i].Heading;
+
+                // A target or commanded value is what the PCM wanted, not what the engine did, so it is never the automatic choice.
+                if (heading.Contains("target", StringComparison.OrdinalIgnoreCase) || heading.Contains("commanded", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (word.IsMatch(heading))
                 {
                     return i;
                 }

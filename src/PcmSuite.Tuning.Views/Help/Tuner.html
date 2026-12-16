@@ -18,6 +18,7 @@
     <li><a target="_self" href="#workbench">Compare workbench</a></li>
     <li><a target="_self" href="#saving">Saving, checksums and Send to Flash</a></li>
     <li><a target="_self" href="#records">Change log, notes and data export</a></li>
+    <li><a target="_self" href="#log-tuning">Tuning from a log</a></li>
     <li><a target="_self" href="#ve-wizard">VE wizard</a></li>
     <li><a target="_self" href="#log-map">Log map</a></li>
     <li><a target="_self" href="#live">Live trace</a></li>
@@ -274,6 +275,23 @@
     numbers (cut off, not rounded, as TunerPro does), and one with no output type shows its decimal places.
 </p>
 
+<h3 id="log-tuning">Tuning from a log</h3>
+<p>
+    Two tools under <b>Tools</b> read a recorded drive. <b>Log map</b> only shows it. The <b>VE wizard</b> suggests corrections and applies them when you ask.
+    Neither needs a connection to the car.
+</p>
+<ol>
+    <li><b>Record a drive</b> with PCM Logger. The engine must be running and fully warm, and the Logger must be showing live values before you start.
+        Log engine speed, MAP, coolant temperature, throttle position, injector pulse width, and either short and long term fuel trims or a wideband air/fuel reading.
+        Drive steadily over a range of speeds and loads for 15 to 20 minutes.</li>
+    <li><b>Check coverage</b> with <a target="_self" href="#log-map">Log map</a>. Empty cells were never visited, so the log says nothing about them.</li>
+    <li><b>Correct the table</b> with the <a target="_self" href="#ve-wizard">VE wizard</a>. Use a wideband air/fuel column if you have one; otherwise use fuel trims,
+        with short term as the measurement and long term as the second trim. A <i>target</i> or <i>commanded</i> ratio is not a measurement.</li>
+    <li><b>Check the column choices</b> before you press Calculate. They are guessed from the column names, and a wrong one gives wrong corrections
+        or leaves out every sample.</li>
+    <li><b>Save As</b>, flash the file with your flash tool, record a new drive and repeat until the trims are close to zero.
+        The old log cannot show whether a change worked.</li>
+</ol>
 <h3 id="ve-wizard">VE wizard</h3>
 <p>
     The wizard suggests corrections to the open table (for example the main VE table) from a Logger recording. Open the table, then menu, Tools, <b>VE wizard...</b>.
@@ -321,7 +339,8 @@
 
 <h3 id="live">Live trace</h3>
 <p>
-    <b>Live</b> outlines, in blue, the cell the engine is in right now. It needs:
+    <b>Live</b> outlines, in blue, the cell the engine is in right now. PCM Tuner on its own has no connection to the car, so the button stays greyed out;
+    it works when the Tuner runs inside a larger program that includes the Logger. It then needs:
 </p>
 <ul>
     <li>the Logger connected and <b>logging</b> (it stays connected when you switch to the Tuner),</li>
