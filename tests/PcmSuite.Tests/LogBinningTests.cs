@@ -189,6 +189,50 @@ public class LogBinningTests
         }
     }
 
+    [Fact]
+    public async Task VeWizard_AveragesBothBanks_LeavesOutOpenLoopAndEnrichment_AndWarnsAboutTheMaf()
+    {
+        ValueEditorViewModel editor = Table(out _);
+        string path = Path.Combine(Path.GetTempPath(), "pcmsuite-banks-" + Guid.NewGuid().ToString("N") + ".csv");
+        try
+        {
+            // Right bank columns come first, so picking by name matters. Left is 8% lean, right 12%.
+            List<string> lines = new()
+            {
+                "Clock, Elapsed, PID 000C: Engine Speed (RPM), PID 000B: MAP Sensor (kPa), PID 0008: Short Term FT Right Bank (%), PID 0009: Long Term FT Right Bank (%), " +
+                "PID 0006: Short Term FT Left Bank (%), PID 0007: Long Term FT Left Bank (%), PID 1105: Loop Status (Boolean), PID 1922: Power Enrichment (Boolean), PID 0010: MAF Sensor (g/s)",
+            };
+            for (int i = 0; i < 6; i++)
+            {
+                lines.Add($"2026-01-01 00:00:{i:00}Z, {i}, 2000, 60, 7, 5, 3, 5, Closed, Inactive, 12.5");
+            }
+
+            lines.Add("2026-01-01 00:00:06Z, 6, 2000, 60, 30, 0, 30, 0, Open, Inactive, 12.5");
+            lines.Add("2026-01-01 00:00:07Z, 7, 2000, 60, 30, 0, 30, 0, Open, Active, 40");
+            await File.WriteAllLinesAsync(path, lines);
+
+            VeWizardViewModel wizard = new(editor);
+            await wizard.LoadAsync(path);
+
+            Assert.Equal(4, wizard.ValueIndex);          // left short term
+            Assert.Equal(6, wizard.TrimIndex);           // left long term (the optional list counts "(none)" first)
+            Assert.Equal(3, wizard.OtherTrimIndex);      // right short term
+            Assert.Equal(4, wizard.OtherLongTrimIndex);
+            Assert.True(wizard.HasMafWarning);
+
+            wizard.Calculate();
+
+            VeCellResult cell = Assert.Single(wizard.Results);
+            Assert.Equal(6, cell.Samples);
+            Assert.Equal(10.0, cell.Percent, 1);
+            Assert.Contains("1 power enrichment, 1 open loop", wizard.Summary);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     private const string FilterHeader =
         "Clock, Elapsed, PID 000C: Engine Speed (RPM), PID 000B: MAP Sensor (kPa), PID 0005: ECT Sensor (°F), PID 0011: Throttle Position (%), PID 125A: Injector PWM (ms), PID 0034: Air/Fuel Ratio (AFR)";
 

@@ -16,7 +16,7 @@
             <Button Grid.Column="2" Content="Close" Click="OnClose" Margin="8,0,0,0"/>
         </Grid>
 
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="#E8A838"/>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource WarnText}"/>
 
         <ScrollViewer>
             <StackPanel>
@@ -27,6 +27,9 @@
                                Text="Each logged sample is placed in the nearest cell using the table's own axes. A cell's correction is the average over its samples. Only meaningful for driving where this table actually sets the fuelling (for example speed-density, or MAF failure), so treat the result as a suggestion to review."/>
                 </StackPanel>
 
+                <TextBlock Text="{Binding MafWarning}" IsVisible="{Binding HasMafWarning}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Foreground="{DynamicResource WarnText}"/>
+
                 <StackPanel Spacing="8" Margin="0,10,0,10">
                     <WrapPanel>
                         <Button Content="Open log..." Click="OnOpenLog" Margin="0,0,8,6"/>
@@ -35,7 +38,7 @@
                         <TextBlock Text="{Binding LogName}" VerticalAlignment="Center" FontWeight="SemiBold"/>
                     </WrapPanel>
 
-                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
                         <TextBlock Text="Engine speed" VerticalAlignment="Center"/>
                         <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Headings}" SelectedIndex="{Binding RpmIndex}"/>
                         <TextBlock Grid.Row="1" Text="Load (MAP)" VerticalAlignment="Center"/>
@@ -49,6 +52,12 @@
                             <ComboBoxItem Content="Air/fuel ratio or lambda (divided by the target)"/>
                             <ComboBoxItem Content="Fuel trim percent (added to the second trim, if chosen)"/>
                         </ComboBox>
+                        <TextBlock Grid.Row="5" Text="Other bank, short" VerticalAlignment="Center" IsVisible="{Binding IsTrimMode}"/>
+                        <ComboBox Grid.Row="5" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HeadingsOptional}" SelectedIndex="{Binding OtherTrimIndex}"
+                                  IsVisible="{Binding IsTrimMode}" ToolTip.Tip="The second bank's short term trim. The two banks are averaged"/>
+                        <TextBlock Grid.Row="6" Text="Other bank, long" VerticalAlignment="Center" IsVisible="{Binding IsTrimMode}"/>
+                        <ComboBox Grid.Row="6" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HeadingsOptional}" SelectedIndex="{Binding OtherLongTrimIndex}"
+                                  IsVisible="{Binding IsTrimMode}"/>
                     </Grid>
 
                     <WrapPanel>
@@ -69,8 +78,8 @@
                     <Expander Header="Leave out samples that cannot be trusted" IsExpanded="True" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="6">
                             <TextBlock TextWrapping="Wrap" Opacity="0.92"
-                                       Text="A cold engine, a closed throttle (fuel cut) and a throttle that is moving all give readings that do not belong to the cell they landed in. Each rule works when its column is chosen; pick (none) to switch it off. After Calculate, the summary says how many samples each rule left out."/>
-                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                                       Text="A cold engine, a closed throttle (fuel cut), open loop, power enrichment and a throttle that is moving all give readings that do not belong to the cell they landed in. Each rule works when its column is chosen; pick (none) to switch it off. After Calculate, the summary says how many samples each rule left out."/>
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
                                 <TextBlock Text="Coolant" VerticalAlignment="Center"/>
                                 <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HeadingsOptional}" SelectedIndex="{Binding CoolantIndex}"/>
                                 <TextBlock Grid.Column="2" Text="at least" VerticalAlignment="Center"/>
@@ -85,6 +94,13 @@
                                 <TextBlock Grid.Row="2" Text="Fuel cut" VerticalAlignment="Center"/>
                                 <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HeadingsOptional}" SelectedIndex="{Binding InjectorIndex}"
                                           ToolTip.Tip="An injector pulse or duty column. A reading near zero means the fuel was cut (deceleration)"/>
+
+                                <TextBlock Grid.Row="3" Text="Loop status" VerticalAlignment="Center" IsVisible="{Binding IsTrimMode}"/>
+                                <ComboBox Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HeadingsOptional}" SelectedIndex="{Binding LoopIndex}"
+                                          IsVisible="{Binding IsTrimMode}" ToolTip.Tip="Samples reading Open are left out: the trims are not working then"/>
+                                <TextBlock Grid.Row="4" Text="Power enrichment" VerticalAlignment="Center" IsVisible="{Binding IsTrimMode}"/>
+                                <ComboBox Grid.Row="4" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding HeadingsOptional}" SelectedIndex="{Binding EnrichmentIndex}"
+                                          IsVisible="{Binding IsTrimMode}" ToolTip.Tip="Samples reading Active are left out"/>
                             </Grid>
                             <WrapPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,12,6">

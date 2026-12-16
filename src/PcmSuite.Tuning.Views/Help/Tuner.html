@@ -282,11 +282,12 @@
 </p>
 <ol>
     <li><b>Record a drive</b> with PCM Logger. The engine must be running and fully warm, and the Logger must be showing live values before you start.
-        Log engine speed, MAP, coolant temperature, throttle position, injector pulse width, and either short and long term fuel trims or a wideband air/fuel reading.
+        Log engine speed, MAP, coolant temperature, throttle position, injector pulse width, and either short and long term fuel trims for both banks or a wideband air/fuel reading.
+        With trims, also log loop status and power enrichment.
         Drive steadily over a range of speeds and loads for 15 to 20 minutes.</li>
     <li><b>Check coverage</b> with <a target="_self" href="#log-map">Log map</a>. Empty cells were never visited, so the log says nothing about them.</li>
     <li><b>Correct the table</b> with the <a target="_self" href="#ve-wizard">VE wizard</a>. Use a wideband air/fuel column if you have one; otherwise use fuel trims,
-        with short term as the measurement and long term as the second trim. A <i>target</i> or <i>commanded</i> ratio is not a measurement.</li>
+        with short term as the measurement, long term as the second trim, and the other bank's two trims. A <i>target</i> or <i>commanded</i> ratio is not a measurement.</li>
     <li><b>Check the column choices</b> before you press Calculate. They are guessed from the column names, and a wrong one gives wrong corrections
         or leaves out every sample.</li>
     <li><b>Save As</b>, flash the file with your flash tool, record a new drive and repeat until the trims are close to zero.
@@ -298,7 +299,7 @@
 </p>
 <ol>
     <li>Press <b>Newest Logger log</b> (the project's <code>logs</code> folder, or the Logger's folder) or <b>Open log...</b>.</li>
-    <li>Check the columns it picked: engine speed, load (MAP), the measurement, and an optional second trim.</li>
+    <li>Check the columns it picked: engine speed, load (MAP), the measurement, the second trim and, with fuel trims, the other bank's short and long term trims. The two banks are averaged.</li>
     <li>Choose what the measurement is: an air/fuel ratio or lambda (divided by the target you enter), or a fuel trim percent (added to the second trim if chosen).</li>
     <li>Look at <b>Leave out samples that cannot be trusted</b> (below). The wizard fills it in from the log's own columns.</li>
     <li>Set <b>Min samples per cell</b> and <b>Max change %</b>, tick <b>RPM runs along the table's columns</b> if it does, and press <b>Calculate</b>.</li>
@@ -312,11 +313,15 @@
     <li><b>Coolant at least</b> - a cold engine runs warm-up enrichment, which is not the table's job. The limit is in the column's own units, so the wizard starts at 160 for a Fahrenheit column and 70 for Celsius.</li>
     <li><b>Throttle moves under</b> - while the throttle is moving fast, the fuel the sensor reports belongs to an earlier moment. The default is 50 % per second.</li>
     <li><b>Fuel cut</b> - choose an injector pulse or duty column. A reading near zero means the fuel was cut (deceleration), which reads lean by definition.</li>
+    <li><b>Loop status</b> and <b>Power enrichment</b> (fuel trims only) - in open loop or enrichment the trims are not correcting anything, so samples reading Open or Active are left out.</li>
     <li><b>Steady for</b> - engine speed and load must have stayed put for this many milliseconds before a sample counts. It is off to begin with; try 800. It leaves fewer samples, covering fewer cells, but the ones that remain are more honest.</li>
     <li><b>Wideband delay</b> - a wideband sensor reads the exhaust a moment after the burn (often about half a second). Each sample is paired with the reading that much later, so the correction goes to the cell that actually made it. It is off to begin with.</li>
 </ul>
 <p>
     The throttle, steady and delay rules need the log's elapsed times. Logs from the Logger have them; if one does not, the page says so and the summary notes that those rules were skipped.
+</p>
+<p>
+    <b>MAF warning.</b> When the log shows the MAF sensor reading air, the page says so: if the PCM was fuelling from the MAF, the trims describe MAF and injector error rather than the VE table.
 </p>
 <p>
     Each logged sample goes into the nearest cell using the table's own axes, and a cell's correction is the average over its samples. The table's axes must list real values
