@@ -10,6 +10,8 @@
             <ResourceDictionary x:Key="Light">
                 <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#000000"/>
                 <SolidColorBrush x:Key="TabHeaderText" Color="#000000"/>
+                <SolidColorBrush x:Key="WarnText" Color="#9A5200"/>
+                <SolidColorBrush x:Key="ErrText" Color="#B3261E"/>
                 <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#4A4A4A"/>
                 <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#4A4A4A"/>
                 <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#4A4A4A"/>
@@ -40,6 +42,8 @@
             <ResourceDictionary x:Key="Dark">
                 <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#E0E0E0"/>
                 <SolidColorBrush x:Key="TabHeaderText" Color="#FFFFFF"/>
+                <SolidColorBrush x:Key="WarnText" Color="#E8A838"/>
+                <SolidColorBrush x:Key="ErrText" Color="#E5675F"/>
                 <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPointerOver" Color="#FFFFFF"/>
                 <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#FFFFFF"/>
                 <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="#FFFFFF"/>

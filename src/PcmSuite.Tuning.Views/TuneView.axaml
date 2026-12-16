@@ -49,10 +49,10 @@
             <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
         </Style>
         <Style Selector="TextBlock#StatusText.warn">
-            <Setter Property="Foreground" Value="#E8A838"/>
+            <Setter Property="Foreground" Value="{DynamicResource WarnText}"/>
         </Style>
         <Style Selector="TextBlock#StatusText.err">
-            <Setter Property="Foreground" Value="#E5675F"/>
+            <Setter Property="Foreground" Value="{DynamicResource ErrText}"/>
         </Style>
         <!-- Icons inside buttons dim with their button when it is disabled -->
         <Style Selector="Button:disabled PathIcon">
@@ -256,7 +256,7 @@
                                    IsVisible="{Binding IsStockOrNoRecord}"
                                    ToolTip.Tip="Each segment's CVN compared with GM's record for its part number. Check checksums shows the segment table."/>
                         <TextBlock Text="{Binding GmCheckSummary}" FontSize="12" TextTrimming="CharacterEllipsis"
-                                   Foreground="#E8A838" FontWeight="SemiBold" IsVisible="{Binding IsNotStock}"
+                                   Foreground="{DynamicResource WarnText}" FontWeight="SemiBold" IsVisible="{Binding IsNotStock}"
                                    ToolTip.Tip="At least one segment differs from what GM released under its part number: expected for a tune, a warning for a file sold or filed as stock. Check checksums shows which."/>
                     </StackPanel>
                     <TextBlock Grid.Column="1" Opacity="0.92" FontSize="12" Margin="10,0,0,0"
@@ -266,7 +266,7 @@
                 </Grid>
             </Grid>
             <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                <TextBlock Text="● MODIFIED" Foreground="#E8A838" FontWeight="SemiBold"
+                <TextBlock Text="● MODIFIED" Foreground="{DynamicResource WarnText}" FontWeight="SemiBold"
                            VerticalAlignment="Center" IsVisible="{Binding IsDirty}"/>
                 <Button Content="?" Click="OnHelp" Tag="tuner" Padding="12,4" FontWeight="SemiBold"
                         ToolTip.Tip="Open the Tuner manual"/>
@@ -353,7 +353,7 @@
                     <!-- A binary patch from the XDF, shown instead of a table -->
                     <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,*" IsVisible="{Binding Patch, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <TextBlock Text="{Binding Patch.Name}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                        <TextBlock Grid.Row="1" Text="{Binding Patch.State}" Margin="0,6,0,0" Foreground="#E8A838"/>
+                        <TextBlock Grid.Row="1" Text="{Binding Patch.State}" Margin="0,6,0,0" Foreground="{DynamicResource WarnText}"/>
                         <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" Margin="0,8,0,8">
                             <Button Content="Apply patch" Click="OnApplyPatch" IsEnabled="{Binding Patch.CanApply}"/>
                             <Button Content="Take patch back" Click="OnRevertPatch" IsEnabled="{Binding Patch.CanRevert}"

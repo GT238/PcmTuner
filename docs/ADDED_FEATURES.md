@@ -3,6 +3,14 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2027-01-02
+
+**Third-party notices, light-theme warning colours, version 0.2.5**
+
+- `THIRD-PARTY-NOTICES.txt` (repo root and inside the release zip): copyright lines and licence texts for the MIT and BSD components the program ships with, the Inter font's licence, and the .NET runtime pointer. The release workflow copies it into the zip.
+- The orange "Not stock" / "MODIFIED" text and the red error text use theme-aware brushes (`WarnText`, `ErrText`): darker on the light theme, where the old pale orange was hard to read; unchanged on the dark theme.
+- About page version 0.2.5.
+
 ## 2027-01-01
 
 **Toolbar groups**

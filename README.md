@@ -40,4 +40,4 @@ A prototype, built by one person. The checksum fixing is tested against PCM Hamm
 
 ## Credits and licence
 
-Licensed under the **GNU General Public License, version 3** (see [LICENSE](LICENSE)). See [CREDITS.md](CREDITS.md) for the people and projects this builds on.
+Licensed under the **GNU General Public License, version 3** (see [LICENSE](LICENSE)). See [CREDITS.md](CREDITS.md) for the people and projects this builds on. Components it ships with are listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
