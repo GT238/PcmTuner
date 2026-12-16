@@ -295,6 +295,12 @@
                         <CheckBox Grid.Row="1" Margin="8,0,0,4" Content="Changed tables only"
                                   IsVisible="{Binding IsComparing}" IsChecked="{Binding ChangedOnly}"/>
                         <TreeView x:Name="NodeTree" Grid.Row="2" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedNode}">
+                            <TreeView.Styles>
+                                <!-- A search or tag filter hands back folders already open (FilterNode), so the matches show without clicking through -->
+                                <Style Selector="TreeViewItem" x:DataType="core:ParameterNode">
+                                    <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                                </Style>
+                            </TreeView.Styles>
                             <TreeView.ItemTemplate>
                                 <TreeDataTemplate DataType="core:ParameterNode" ItemsSource="{Binding Children}">
                                     <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" MinHeight="24" Background="Transparent">
@@ -379,6 +385,12 @@
                                     <TextBlock Text="{Binding Editor.AxisCaption}" FontSize="12" Opacity="0.92" Margin="0,2,0,0"
                                                IsVisible="{Binding Editor.HasAxisCaption}"
                                                ToolTip.Tip="What the row headings, the column headings and the cell values measure, from the definition"/>
+                                    <StackPanel x:Name="HeatLegend" Orientation="Horizontal" Spacing="6" Margin="0,4,0,0" IsVisible="False"
+                                                ToolTip.Tip="The colour scale: lowest value in this table on the left, highest on the right">
+                                        <TextBlock x:Name="LegendLow" FontSize="11" VerticalAlignment="Center" Opacity="0.92"/>
+                                        <Border x:Name="LegendBar" Width="120" Height="8" CornerRadius="4" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="LegendHigh" FontSize="11" VerticalAlignment="Center" Opacity="0.92"/>
+                                    </StackPanel>
                                 </StackPanel>
                                 <TextBlock x:Name="SelectionText" VerticalAlignment="Center" FontSize="12" Opacity="0.92"
                                            ToolTip.Tip="Click a cell, drag or Shift+click for a block; click a heading for a row or column. Type to edit, Enter to commit (Shift+Enter fills the block), +/- nudge, Ctrl+C/V/Z/Y"/>
