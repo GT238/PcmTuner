@@ -10,6 +10,8 @@ It builds on [PCM Hammer](https://github.com/PcmHammer/PcmHammer): its file vali
 
 Windows testers: download the latest zip from the [Releases](../../releases) page, unzip it anywhere and run `PcmTuner.exe`. Nothing needs installing. Read `TESTING.txt` in the zip first.
 
+Linux testers (x64): download the `linux-x64.tar.gz` from the same page, extract it and run `PcmTuner/PcmTuner`.
+
 To build it yourself you need the **.NET 10 SDK**:
 
 ```
