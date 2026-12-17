@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a tag such as v0.1.0-prototype builds the standalone Tuner for Windows and attaches it to a GitHub pre-release.
+# Pushing a tag such as v0.1.0-prototype builds the standalone Tuner for Windows and Linux and attaches both to a GitHub pre-release.
 on:
   push:
     tags: [ 'v*' ]
@@ -72,5 +72,62 @@ jobs:
           prerelease: true
           generate_release_notes: true
           body: |
-            Prototype of the standalone Tuner for Windows (no adapter, no kernels, cannot talk to a PCM). Unzip and run `PcmTuner.exe`.
-            Read `TESTING.txt` in the zip first. Source: this repository, built from the commit this tag points at.
+            Prototype of the standalone Tuner (no adapter, no kernels, cannot talk to a PCM).
+            Windows: unzip and run `PcmTuner.exe`. Linux (x64): extract the .tar.gz and run `PcmTuner/PcmTuner`.
+            Read `TESTING.txt` first. Source: this repository, built from the commit this tag points at.
+
+  # After the Windows job, so that one job creates the release and this one only adds its file. If this fails, the Windows download is unaffected.
+  tuner-linux:
+    needs: tuner-windows
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout (with the PcmHammer submodule)
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.x'
+
+      # As in the Windows job: the PCM-side images are never redistributed.
+      - name: Leave out PCM Hammer's PCM-side images
+        run: |
+          git -C extern/PcmHammer ls-files -z "SlaveLibrary/*.bin" | xargs -0 git -C extern/PcmHammer update-index --skip-worktree
+          rm extern/PcmHammer/SlaveLibrary/*.bin
+
+      - name: Test
+        run: dotnet test tests/PcmSuite.Tests --configuration Release
+
+      - name: Publish the standalone Tuner
+        run: dotnet publish src/PcmSuite.Tuner.Desktop --configuration Release -r linux-x64 --self-contained -p:DebugType=none -p:DebugSymbols=false -o publish/linux/PcmTuner
+
+      - name: Add the licence and the testing guide
+        run: |
+          mv publish/linux/PcmTuner/PcmTunerApp publish/linux/PcmTuner/PcmTuner
+          cp LICENSE publish/linux/PcmTuner/LICENSE.txt
+          cp THIRD-PARTY-NOTICES.txt publish/linux/PcmTuner/THIRD-PARTY-NOTICES.txt
+          cp docs/TESTING.md publish/linux/PcmTuner/TESTING.txt
+          find publish/linux/PcmTuner -name '*.pdb' -delete
+          chmod +x publish/linux/PcmTuner/PcmTuner
+
+      - name: Check that no PCM-side code is included
+        shell: pwsh
+        run: |
+          $dll = (Resolve-Path publish/linux/PcmTuner/PcmLibrary.dll).Path
+          $embedded = [System.Reflection.Assembly]::Load([IO.File]::ReadAllBytes($dll)).GetManifestResourceNames() |
+            Where-Object { $_ -match 'SlaveLibrary|Kernel|Loader|\.bin$' }
+          $loose = Get-ChildItem publish/linux/PcmTuner -Recurse -Include *.bin, *.phz
+          if ($embedded -or $loose) { throw "PCM-side files in the release: $embedded $loose" }
+
+      # A tar.gz keeps the permission to run the program, which a zip would lose.
+      - name: Pack
+        run: tar -czf "PcmTuner-${{ github.ref_name }}-linux-x64.tar.gz" -C publish/linux PcmTuner
+
+      - name: Add it to the pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: PcmTuner-${{ github.ref_name }}-linux-x64.tar.gz
+          prerelease: true

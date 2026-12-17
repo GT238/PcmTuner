@@ -20,12 +20,16 @@ Table positions in a BIN without its own XDF are **derived from other BINs, not 
 
 ## Starting
 
-1. Unzip into a new empty folder and run `PcmTuner.exe`.
+1. **Windows:** unzip into a new empty folder and run `PcmTuner.exe`. (Linux is below.)
    - **Windows may stop it with a blue "Windows protected your PC" box.** The program is not code-signed, so Windows does this to any new
      download. Click **More info**, then **Run anyway**.
    - **Security software may react to it too** (Webroot has called one of its files a threat). The program is open source and the zip is built
      by GitHub from this repository's code, but it is new and unsigned. If your software removes a file (usually `PcmTunerApp.dll`) or blocks the
      program, tell us which software and what it said, and allow the folder you unzipped into. Please do not turn your protection off.
+   - **Linux (64-bit x86):** extract with `tar -xzf PcmTuner-<version>-linux-x64.tar.gz`, then run `./PcmTuner/PcmTuner`. .NET is included.
+     A desktop system normally has the rest; if the Help page shows as plain text or stays blank, install WebKitGTK
+     (`libwebkit2gtk-4.1-0` on Debian and Ubuntu), or use **Open in your browser**. The Linux build passes the automated tests but has had
+     little hands-on use, so please say which distribution you tried it on.
 2. Use the **File** menu: **Projects...** to make a project for a vehicle, or **Add BIN...** (or the **Open BIN...** button) to open one.
 3. Put your XDFs in `Documents\PcmTuner Projects\XDFs`. The Tuner picks the one whose file name carries the BIN's operating system number.
    **Use unprotected XDFs.** Some XDFs (including many downloaded for TunerPro) are protected: the author has scrambled the file, so only TunerPro can
@@ -63,6 +67,6 @@ file paths (so your user name), but never the contents of your BIN files.
 
 - Projects, XDFs and Reference BINs: `Documents\PcmTuner Projects`
 - BINs saved outside a project: `Documents\PcmTuner Saves` (Save As will not write into a Tuning Files catalogue clone)
-- Settings and crash logs: `%APPDATA%\PcmTuner`
+- Settings and crash logs: `%APPDATA%\PcmTuner` (on Linux, `~/.config/PcmTuner`)
 
 To remove the program, delete its folder. Your projects stay where they are.

@@ -3,6 +3,12 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-17
+
+**Linux download (version 0.2.10)** - the Releases page
+
+- Each release now carries `PcmTuner-<tag>-linux-x64.tar.gz` beside the Windows zip, built and tested on Linux by GitHub.
+
 ## 2026-12-16
 
 **Fixes from a screen-by-screen checkout (version 0.2.9)**
