@@ -28,8 +28,9 @@ Table positions in a BIN without its own XDF are **derived from other BINs, not 
      program, tell us which software and what it said, and allow the folder you unzipped into. Please do not turn your protection off.
    - **Linux (64-bit x86):** extract with `tar -xzf PcmTuner-<version>-linux-x64.tar.gz`, then run `./PcmTuner/PcmTuner`. .NET is included.
      A desktop system normally has the rest; if the Help page shows as plain text or stays blank, install WebKitGTK
-     (`libwebkit2gtk-4.1-0` on Debian and Ubuntu), or use **Open in your browser**. The Linux build passes the automated tests but has had
-     little hands-on use, so please say which distribution you tried it on.
+     (`libwebkit2gtk-4.1-0` on Debian and Ubuntu), or use **Open in your browser**. **In a virtual machine** (seen with VMware) the Help page can be a blank
+     box although the rest of the program works; it shows on a real PC, and **Open in your browser** works either way. The Linux build has
+     had little hands-on use, so please say which distribution you tried it on.
 2. Use the **File** menu: **Projects...** to make a project for a vehicle, or **Add BIN...** (or the **Open BIN...** button) to open one.
 3. Put your XDFs in `Documents\PcmTuner Projects\XDFs`. The Tuner picks the one whose file name carries the BIN's operating system number.
    **Use unprotected XDFs.** Some XDFs (including many downloaded for TunerPro) are protected: the author has scrambled the file, so only TunerPro can
