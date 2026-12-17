@@ -320,7 +320,8 @@ public sealed partial class VeWizardViewModel : ObservableObject
             this.Summary += " This log has no readable elapsed times, so the throttle and steady rules were skipped.";
         }
 
-        this.Status = this.Summary;
+        // The summary line already says what happened; this one says what to do next.
+        this.Status = this.HasResults ? "Review the corrections, then Apply to table." : "Nothing to apply.";
     }
 
     private bool[]? Flags(int column, string word) =>

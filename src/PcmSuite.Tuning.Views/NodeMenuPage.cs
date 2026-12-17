@@ -105,7 +105,7 @@ public sealed class NodeMenuPage : OverlayPage
     {
         Button button = new()
         {
-            Content = text,
+            Content = text.Replace("_", "__"),
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Left,
         };

@@ -8,11 +8,11 @@
         <StackPanel Spacing="4">
             <TextBlock Text="Projects" FontSize="16" FontWeight="SemiBold"/>
             <TextBlock TextWrapping="Wrap" Opacity="0.92"
-                       Text="One folder per vehicle holds its reads, saved tunes, logger recordings, change log and notes. While a project is open, the Tuner saves there and the Logger records there."/>
+                       Text="One folder per vehicle holds its reads, saved tunes, logger recordings, change log and notes. While a project is open, the Tuner saves there. Set PCM Logger to record into its logs folder."/>
             <TextBlock x:Name="RootText" Opacity="0.8" FontSize="12" TextWrapping="Wrap"/>
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" Margin="0,10,0,10">
+        <ScrollViewer Grid.Row="1" Margin="0,10,0,10" Padding="0,0,14,0">
             <ItemsControl x:Name="List">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="core:ProjectInfo">

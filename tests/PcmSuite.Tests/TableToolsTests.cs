@@ -26,12 +26,17 @@ public class TableToolsTests
     }
 
     [Fact]
-    public void Add_changes_the_selection_or_the_whole_table_when_one_cell_is_selected()
+    public void Add_changes_only_the_selected_cell_and_the_whole_table_when_nothing_is_selected()
     {
         ValueEditorViewModel e = Table();
         e.Select(0, 0);
-        Assert.True(e.Add(5) > 0);
+        Assert.Equal(1, e.Add(5));
         Assert.Equal(15, e.Scaled(0, 0));
+        Assert.Equal(50, e.Scaled(0, 2));
+
+        e.ClearSelection();
+        Assert.Equal(9, e.Add(5));
+        Assert.Equal(20, e.Scaled(0, 0));
         Assert.Equal(55, e.Scaled(0, 2));
         Assert.Equal(75, e.Scaled(2, 2));
     }

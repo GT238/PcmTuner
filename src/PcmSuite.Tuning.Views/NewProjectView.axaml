@@ -3,7 +3,7 @@
         xmlns:local="using:PcmSuite.Tune"
         x:Class="PcmSuite.Tune.NewProjectView">
 
-    <ScrollViewer>
+    <ScrollViewer Padding="0,0,14,0">
         <StackPanel Spacing="10">
             <TextBlock Text="New vehicle project" FontSize="16" FontWeight="SemiBold"/>
 
@@ -15,19 +15,19 @@
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="10">
                 <StackPanel Spacing="4">
                     <TextBlock Text="Year" FontSize="12" Opacity="0.92"/>
-                    <TextBox x:Name="YearBox" PlaceholderText="2002"/>
+                    <TextBox x:Name="YearBox" PlaceholderText="e.g. 2002"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Spacing="4">
                     <TextBlock Text="Make" FontSize="12" Opacity="0.92"/>
-                    <TextBox x:Name="MakeBox" PlaceholderText="Chevrolet"/>
+                    <TextBox x:Name="MakeBox" PlaceholderText="e.g. Chevrolet"/>
                 </StackPanel>
                 <StackPanel Grid.Row="1" Spacing="4">
                     <TextBlock Text="Model" FontSize="12" Opacity="0.92"/>
-                    <TextBox x:Name="ModelBox" PlaceholderText="Tahoe"/>
+                    <TextBox x:Name="ModelBox" PlaceholderText="e.g. Tahoe"/>
                 </StackPanel>
                 <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
                     <TextBlock Text="Engine" FontSize="12" Opacity="0.92"/>
-                    <TextBox x:Name="EngineBox" PlaceholderText="5.3L LM7"/>
+                    <TextBox x:Name="EngineBox" PlaceholderText="e.g. 5.3L LM7"/>
                 </StackPanel>
             </Grid>
 
@@ -45,7 +45,7 @@
             <StackPanel Spacing="6">
                 <TextBlock Text="Where does the tune start?" FontWeight="SemiBold"/>
                 <RadioButton x:Name="StartRead" GroupName="Start" IsChecked="True"
-                             Content="Read it from the PCM (with PCM Hammer or the Flash tab, then open the file here)"/>
+                             Content="Read it from the PCM (with PCM Hammer, then open the file here)"/>
                 <RadioButton x:Name="StartFile" GroupName="Start" Content="Start from a BIN file I already have"/>
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding #StartFile.IsChecked}">
                     <TextBox x:Name="StartPath" PlaceholderText="Choose a BIN (it is copied into the project, never changed)" IsReadOnly="True"/>

@@ -5,6 +5,18 @@ Each entry names where the feature lives and what it does.
 
 ## 2026-12-16
 
+**Fixes from a screen-by-screen checkout (version 0.2.9)**
+
+- Searching the table list, or clearing the search, keeps the open table and tabs.
+- Scale and Add with one cell selected change that cell only; with nothing selected they change the whole table.
+- Importing a definitions CSV no longer adds a second copy of tables whose names start with spaces.
+- Underscores in file names show in Recent BINs, the "Compare with" menu item and the edit history.
+- Set equal, Across and Down are hidden for single values; trouble-code and flag tables no longer show a "0.00" heading.
+- Compare shows the stored values when two cells read the same after rounding.
+- Layout: 3D view labels, scrollbar room on the long pages, the definition editor's Description box, the tag badge in the list, and example text that looked like a filled-in value.
+- The status line shows its full text in a tooltip; wording and plurals tidied; references to tabs the standalone program does not have removed.
+- Release builds no longer show "+changes" after the PCM Hammer commit in About.
+
 **VE wizard accuracy (version 0.2.8)** - menu, Tools, VE wizard
 
 - Fuel trim mode averages both banks. Before, only one bank was used.

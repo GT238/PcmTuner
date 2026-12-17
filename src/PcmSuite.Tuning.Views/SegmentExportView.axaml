@@ -21,7 +21,7 @@
                     ToolTip.Tip="Choose a .segment.bin file; its .json sidecar must match the open BIN's segment and operating system"/>
         </WrapPanel>
 
-        <ScrollViewer Grid.Row="2">
+        <ScrollViewer Grid.Row="2" Padding="0,0,14,0">
             <ItemsControl ItemsSource="{Binding Segments}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="vm:SegmentExportRow">

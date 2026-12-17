@@ -18,7 +18,7 @@
 
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource WarnText}"/>
 
-        <ScrollViewer>
+        <ScrollViewer Padding="0,0,14,0">
             <StackPanel>
                 <StackPanel Spacing="4">
                     <TextBlock Text="Suggest corrections from a log" FontSize="16" FontWeight="SemiBold"/>
@@ -33,8 +33,8 @@
                 <StackPanel Spacing="8" Margin="0,10,0,10">
                     <WrapPanel>
                         <Button Content="Open log..." Click="OnOpenLog" Margin="0,0,8,6"/>
-                        <Button Content="Newest Logger log" Click="OnNewestLog" Margin="0,0,8,6"
-                                ToolTip.Tip="The most recent PcmLog file in the Logger's log folder"/>
+                        <Button Content="Newest log" Click="OnNewestLog" Margin="0,0,8,6"
+                                ToolTip.Tip="The most recent log file in the project's logs folder"/>
                         <TextBlock Text="{Binding LogName}" VerticalAlignment="Center" FontWeight="SemiBold"/>
                     </WrapPanel>
 

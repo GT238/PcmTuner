@@ -134,6 +134,23 @@ public sealed class DelimitedImportTests : IDisposable
     }
 
     [Fact]
+    public async Task A_name_indented_with_spaces_is_not_imported_a_second_time()
+    {
+        byte[] image = SyntheticPcm.Stock(SyntheticPcm.P01Size, 12212156, 4);
+        string binPath = Path.Combine(this.scratch, "stock.bin");
+        await File.WriteAllBytesAsync(binPath, image);
+        string csvPath = Path.Combine(this.scratch, "defs.csv");
+        await File.WriteAllTextAsync(csvPath, "Name,Address,Bits\n   Indented Table,0x2000,16\n");
+        TuneViewModel tune = new();
+        await tune.OpenBinAsync(binPath);
+        tune.ApplyDefinition(null, new TableDefinition { Name = "   Indented Table", Address = 0x2000 });
+        int before = tune.AllTables.Count;
+
+        Assert.Equal(0, tune.ImportDefinitions(csvPath, ',', null, true));
+        Assert.Equal(before, tune.AllTables.Count);
+    }
+
+    [Fact]
     public async Task A_file_that_cannot_be_used_adds_nothing_and_says_why()
     {
         byte[] image = SyntheticPcm.Stock(SyntheticPcm.P01Size, 12212156, 4);

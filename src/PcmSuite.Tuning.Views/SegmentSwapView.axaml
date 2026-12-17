@@ -19,7 +19,7 @@
 
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding Preview}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="#E8A838"/>
 
-        <ScrollViewer>
+        <ScrollViewer Padding="0,0,14,0">
             <StackPanel>
                 <StackPanel Spacing="4">
                     <TextBlock Text="Copy segments from another BIN into the open BIN" FontSize="16" FontWeight="SemiBold"

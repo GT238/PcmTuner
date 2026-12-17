@@ -11,7 +11,7 @@
             <TextBlock x:Name="FolderText" Opacity="0.8" FontSize="12" TextWrapping="Wrap"/>
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" Margin="0,10,0,10">
+        <ScrollViewer Grid.Row="1" Margin="0,10,0,10" Padding="0,0,14,0">
             <ItemsControl x:Name="List">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="local:LogProfileInfo">
