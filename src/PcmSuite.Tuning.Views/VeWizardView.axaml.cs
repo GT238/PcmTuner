@@ -61,7 +61,7 @@ public partial class VeWizardView : OverlayPage
         string? folder = this.logFolder?.Invoke();
         if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
         {
-            this.model.Status = "The Logger's log folder does not exist yet. Record a log in the Logger tab first.";
+            this.model.Status = "There is no log folder yet. Record with PCM Logger into the project's logs folder, or use Open log.";
             return;
         }
 

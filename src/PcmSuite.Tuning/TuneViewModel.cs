@@ -710,6 +710,12 @@ public partial class TuneViewModel : ObservableObject
             return;
         }
 
+        // The TreeView drops its selection when the selected row is filtered out of view; the table stays open.
+        if (value == null && this.ActiveTab != null)
+        {
+            return;
+        }
+
         this.Details = value?.TooltipText ?? "Select a parameter to see its details.";
         this.RefreshPanel(value);
         this.ShowPatch(value);
@@ -1171,7 +1177,10 @@ public partial class TuneViewModel : ObservableObject
         }
 
         List<TableDefinition> before = this.tablesByName.Values.ToList();
-        List<TableDefinition> fresh = imported.Where(t => !this.tablesByName.ContainsKey(t.Name)).ToList();
+        // The reader trims every cell, and some XDFs indent their names with spaces: compare trimmed, or a definition's own
+        // CSV export imports as a second copy of every indented table.
+        HashSet<string> taken = new(this.tablesByName.Keys.Select(k => k.Trim()), StringComparer.OrdinalIgnoreCase);
+        List<TableDefinition> fresh = imported.Where(t => !taken.Contains(t.Name)).ToList();
         int existing = imported.Count - fresh.Count;
         if (existing > 0)
         {
@@ -1283,7 +1292,7 @@ public partial class TuneViewModel : ObservableObject
         {
             List<TableDefinition> edited = this.tablesByName.Values.ToList();
             XdfPatchResult result = await Task.Run(() => XdfPatcher.Apply(source, original, edited, outPath));
-            this.Status = $"Wrote {result.Changed:N0} edited definitions to {Path.GetFileName(outPath)}." +
+            this.Status = $"Wrote {result.Changed:N0} edited {(result.Changed == 1 ? "definition" : "definitions")} to {Path.GetFileName(outPath)}." +
                           (result.BackupPath != null ? $" The file it replaced is kept as {Path.GetFileName(result.BackupPath)}." : string.Empty) +
                           (result.Unsupported.Count > 0 ? $" {result.Unsupported.Count:N0} other change(s) are not in the file: {result.Unsupported[0]}" : string.Empty);
             this.AppendChangeLog($"Saved {result.Changed:N0} edited definitions into {Path.GetFileName(outPath)}");
@@ -1791,7 +1800,7 @@ public partial class TuneViewModel : ObservableObject
         }
         else
         {
-            this.Status = $"Project '{project.DisplayName}' has no BIN yet. Read one from the PCM on the Flash tab (save it in {project.ReadsFolder}), or use Add BIN.";
+            this.Status = $"Project '{project.DisplayName}' has no BIN yet. Read one from the PCM {(this.FlashAvailable ? "on the Flash tab" : "with PCM Hammer")} (save it in {project.ReadsFolder}), or use Add BIN.";
         }
     }
 
@@ -1865,8 +1874,8 @@ public partial class TuneViewModel : ObservableObject
     /// </summary>
     private void ResetLoadedState()
     {
-        this.SelectedNode = null;
         this.CloseAllTabs();
+        this.SelectedNode = null;
         this.Editor = null;
         this.Patch = null;
         this.patchViewModels = new Dictionary<PatchDefinition, PatchViewModel>();
@@ -2314,8 +2323,10 @@ public partial class TuneViewModel : ObservableObject
         }
 
         int missing = result.Library.Signatures.Count - result.Hits.Count;
-        this.Status = $"Found {added} tables from the code of this BIN ({result.Coverage:P0} of the {result.Library.Signatures.Count} {result.Library.Platform} tables are known" +
-                      (missing > 0 ? $"; {missing} could not be placed in this OS" : string.Empty) + "). " +
+        int already = result.Hits.Count - added;
+        this.Status = $"Added {added} tables found from the code of this BIN. The code placed {result.Hits.Count} of the {result.Library.Signatures.Count} known {result.Library.Platform} tables" +
+                      (already > 0 ? $"; {already} of those were in the definition already" : string.Empty) +
+                      (missing > 0 ? $"; {missing} could not be placed in this OS" : string.Empty) + ". " +
                       "They were not checked by anyone: open a few and see that the numbers look right. Use Save as my definition to keep them as an XDF.";
         return added;
     }
@@ -2568,8 +2579,8 @@ public partial class TuneViewModel : ObservableObject
             this.IsComparing = false;
             this.ChangedOnly = false;
             this.IsDirty = keepEdits;
-            this.SelectedNode = null;
             this.CloseAllTabs();
+            this.SelectedNode = null;
             this.Editor = null;
             this.tablesByName = new Dictionary<string, TableDefinition>(StringComparer.OrdinalIgnoreCase);
             foreach (TableDefinition table in tables)
@@ -2727,6 +2738,23 @@ public partial class TuneViewModel : ObservableObject
     }
 
     private void ApplyFilter(string text)
+    {
+        // Rebuilding the list makes the TreeView report "nothing selected"; that must not close the open table.
+        ParameterNode? selected = this.SelectedNode;
+        bool wasRebuilding = this.rebuildingTree;
+        this.rebuildingTree = true;
+        try
+        {
+            this.FillCategories(text);
+            this.SelectedNode = selected;
+        }
+        finally
+        {
+            this.rebuildingTree = wasRebuilding;
+        }
+    }
+
+    private void FillCategories(string text)
     {
         this.Categories.Clear();
         string tagFilter = this.TagFilter == "All tags" ? string.Empty : this.TagFilter;

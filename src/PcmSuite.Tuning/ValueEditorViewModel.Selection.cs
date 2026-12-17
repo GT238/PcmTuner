@@ -157,7 +157,7 @@ public sealed partial class ValueEditorViewModel
         return this.ApplyBatch(edits, $"Fill {this.table.FormatValue(scaled)} ({range.Rows}x{range.Columns} cells)");
     }
 
-    /// <summary>Multiply by a factor: the selected cells when several are selected, otherwise the whole table.</summary>
+    /// <summary>Multiply by a factor: the selected cells, or the whole table when nothing is selected.</summary>
     public int Scale(double factor)
     {
         if (Math.Abs(factor) < 1e-10)
@@ -165,7 +165,7 @@ public sealed partial class ValueEditorViewModel
             return 0;
         }
 
-        CellRange range = this.Selection is { Count: > 1 } sel ? sel : new CellRange(0, 0, this.Rows - 1, this.Columns - 1);
+        CellRange range = this.Selection ?? new CellRange(0, 0, this.Rows - 1, this.Columns - 1);
         List<(int, int, double)> edits = new();
         for (int r = range.Row0; r <= range.Row1; r++)
         {
@@ -190,7 +190,7 @@ public sealed partial class ValueEditorViewModel
         return this.Fill(this.Scaled(a.Row, a.Column));
     }
 
-    /// <summary>Add an amount: to the selected cells when several are selected, otherwise to the whole table.</summary>
+    /// <summary>Add an amount: to the selected cells, or to the whole table when nothing is selected.</summary>
     public int Add(double amount)
     {
         if (Math.Abs(amount) < 1e-12)
@@ -198,7 +198,7 @@ public sealed partial class ValueEditorViewModel
             return 0;
         }
 
-        CellRange range = this.Selection is { Count: > 1 } sel ? sel : new CellRange(0, 0, this.Rows - 1, this.Columns - 1);
+        CellRange range = this.Selection ?? new CellRange(0, 0, this.Rows - 1, this.Columns - 1);
         List<(int, int, double)> edits = new();
         for (int r = range.Row0; r <= range.Row1; r++)
         {

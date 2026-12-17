@@ -55,8 +55,13 @@ public sealed partial class ValueEditorViewModel : ObservableObject
 
     public bool IsSingleValue => this.Rows == 1 && this.Columns == 1;
 
+    /// <summary>Set equal, Across and Down need more than one cell, and mean nothing for on/off flags.</summary>
+    public bool HasBlockTools => !this.IsFlag && !this.IsSingleValue;
+
     /// <summary>A single column of values with a trouble code on each row. The XDF gives its one column a placeholder label ("0.00"), which is not worth showing.</summary>
-    public bool IsTroubleCodeList => this.Columns == 1 && this.Rows > 1 && DtcCatalog.IsCode(this.RowLabel(0));
+    public bool IsTroubleCodeList => this.Columns == 1 && this.Rows > 1
+        // Some lists start with a "No fault" row, so the second row counts too.
+        && (DtcCatalog.IsCode(this.RowLabel(0)) || DtcCatalog.IsCode(this.RowLabel(1)));
 
     public bool HasColumnLabels => !this.IsTroubleCodeList && (this.Columns > 1 || (this.table.XLabels.Count > 0 || this.table.XAxis != null) && this.Rows > 1);
 

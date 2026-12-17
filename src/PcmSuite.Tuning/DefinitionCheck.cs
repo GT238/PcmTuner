@@ -166,8 +166,8 @@ public static class DefinitionCheck
     /// <summary>A short text of the result for the status line and the report.</summary>
     public static string Summary(DefinitionCheckResult r)
     {
-        string text = $"{r.Confirmed.Count:N0} of {r.Total:N0} tables are confirmed by the code of this BIN, {r.Moved.Count:N0} are somewhere else, " +
-                      $"and {r.Unchecked:N0} cannot be checked (no signature speaks about them).";
+        string text = $"{r.Confirmed.Count:N0} of {r.Total:N0} tables are confirmed by the code of this BIN, {r.Moved.Count:N0} {(r.Moved.Count == 1 ? "is" : "are")} somewhere else, " +
+                      $"and {r.Unchecked:N0} have no signature to check them against.";
         if (r.CommonShift.Count >= 3)
         {
             text += $" {r.CommonShift.Count:N0} of the moved tables are {r.CommonShift.Delta:+#;-#;0} bytes away ({(r.CommonShift.Delta >= 0 ? "+" : "-")}0x{Math.Abs(r.CommonShift.Delta):X}), which is what a variant OS looks like.";

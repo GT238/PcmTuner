@@ -202,6 +202,12 @@ public sealed class CompareView : OverlayPage
 
                 string mine = table.FormatValue(table.GetScaledValue(open, r, c));
                 string theirs = table.FormatValue(table.GetScaledValue(bytes, r, c));
+                if (mine == theirs)
+                {
+                    // The difference is smaller than the table's decimals show; give the stored numbers instead.
+                    theirs += $"  (stored {table.GetRawValue(open, r, c)} -> {table.GetRawValue(bytes, r, c)})";
+                }
+
                 string where = rows > 1 && columns > 1 ? $"row {r + 1}, col {c + 1}" : $"cell {r * columns + c + 1}";
                 text.AppendLine($"{where,-16} {mine,10}  ->  {theirs,-10} {table.ZUnits}");
                 shown++;

@@ -259,7 +259,7 @@ public sealed class DefinitionCheckPage : OverlayPage
             lines.Add("Note: " + note);
         }
 
-        Button apply = new() { Content = $"Move {result.Moved.Count:N0} tables to the code's addresses", IsDefault = true, IsEnabled = result.Moved.Count > 0 };
+        Button apply = new() { Content = $"Move {result.Moved.Count:N0} {(result.Moved.Count == 1 ? "table" : "tables")} to the code's addresses", IsDefault = true, IsEnabled = result.Moved.Count > 0 };
         Button close = new() { Content = "Close" };
         close.Click += (_, _) => this.RequestClose();
         apply.Click += (_, _) =>

@@ -139,14 +139,7 @@ public sealed class SurfaceView : Control
             Text(ctx, e.RowLabel(r), origin + r * yStep + new Vector(-8, 0), 9, right: true);
         }
 
-        Text(ctx, e.YAxisTitle, origin + lastRow / 2.0 * yStep + new Vector(-8, -12), 9, right: true);
-
-        Text(ctx, this.min.ToString("F1", CultureInfo.InvariantCulture), origin + new Vector(-6, 0), 9, right: true);
-        Text(ctx, this.max.ToString("F1", CultureInfo.InvariantCulture), origin + zStep + new Vector(-6, 0), 9, right: true);
-        if (!string.IsNullOrEmpty(e.Units))
-        {
-            Text(ctx, "[" + e.Units + "]", origin + zStep + new Vector(0, -14), 9, center: true);
-        }
+        Text(ctx, e.YAxisTitle, origin + lastRow / 2.0 * yStep + new Vector(-40, -6), 9, right: true);
 
         // Colour legend.
         const double lx = 16, lw = 12, lh = 100, ly = margin;
@@ -159,6 +152,11 @@ public sealed class SurfaceView : Control
 
         Text(ctx, this.max.ToString("F1", CultureInfo.InvariantCulture), new Point(lx + lw + 4, ly + 4), 9);
         Text(ctx, this.min.ToString("F1", CultureInfo.InvariantCulture), new Point(lx + lw + 4, ly + lh - 4), 9);
+        if (!string.IsNullOrEmpty(e.Units))
+        {
+            // Above the legend, where it cannot run into the axis labels.
+            Text(ctx, e.Units, new Point(lx, ly - 12), 9);
+        }
     }
 
     private double Norm(double v) =>

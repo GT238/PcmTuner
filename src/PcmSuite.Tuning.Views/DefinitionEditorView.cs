@@ -55,11 +55,12 @@ public sealed class DefinitionEditorView : OverlayPage
         description.TextWrapping = TextWrapping.Wrap;
         description.MinHeight = 56;
         description.MaxHeight = 90;
+        description.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
         form.Children.Add(Field("Description (optional)", description));
 
         form.Children.Add(Heading("Where the values are"));
         form.Children.Add(this.Wrap(
-            Field("Address (hex)", this.Text(draft.Address, 110, v => draft.Address = v, "0x8360")),
+            Field("Address (hex)", this.Text(draft.Address, 110, v => draft.Address = v, "e.g. 0x8360")),
             Field("Rows", this.Text(draft.Rows, 70, v => draft.Rows = v)),
             Field("Columns", this.Text(draft.Columns, 70, v => draft.Columns = v)),
             Field("Value size", this.Bits(draft.ElementBits, v => draft.ElementBits = v)),

@@ -27,7 +27,11 @@ jobs:
       # The Tuner never talks to a PCM and must not redistribute them, so they are removed from this throwaway checkout before building.
       - name: Leave out PCM Hammer's PCM-side images
         shell: pwsh
-        run: Remove-Item extern/PcmHammer/SlaveLibrary/*.bin
+        run: |
+          # skip-worktree keeps git from reporting the removal, so About shows the plain commit and not "+changes".
+          $images = git -C extern/PcmHammer ls-files "SlaveLibrary/*.bin"
+          git -C extern/PcmHammer update-index --skip-worktree $images
+          Remove-Item extern/PcmHammer/SlaveLibrary/*.bin
 
       - name: Test
         run: dotnet test tests/PcmSuite.Tests --configuration Release

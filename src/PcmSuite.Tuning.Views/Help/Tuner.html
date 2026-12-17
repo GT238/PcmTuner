@@ -2,7 +2,7 @@
 
 <p>
     The Tuner edits the calibration inside a BIN file, using an XDF definition that says where each table is and how to
-    scale it. It never talks to the PCM: it works on files. Reading and writing are done on the Flash tab.
+    scale it. It never talks to the PCM: it works on files. Reading and writing the PCM are done with your flash tool, such as PCM Hammer.
 </p>
 
 <ol>
@@ -16,7 +16,7 @@
     <li><a target="_self" href="#compare">Compare</a></li>
     <li><a target="_self" href="#hex">Hex view</a></li>
     <li><a target="_self" href="#workbench">Compare workbench</a></li>
-    <li><a target="_self" href="#saving">Saving, checksums and Send to Flash</a></li>
+    <li><a target="_self" href="#saving">Saving and checksums</a></li>
     <li><a target="_self" href="#records">Change log, notes and data export</a></li>
     <li><a target="_self" href="#log-tuning">Tuning from a log</a></li>
     <li><a target="_self" href="#ve-wizard">VE wizard</a></li>
@@ -39,13 +39,13 @@
     <li><code>project.json</code> - the name, vehicle details, the XDF and BIN last used, and which BIN is the base.</li>
     <li><code>reads</code> - BINs read from the PCM. The first one is the untouched base; never edit it.</li>
     <li><code>edits</code> - the tunes you save from the Tuner (<code>Name_v1.bin</code>, <code>Name_v2.bin</code> ...).</li>
-    <li><code>logs</code> - Logger recordings. While a project is open, the Logger records here.</li>
+    <li><code>logs</code> - Logger recordings. Set PCM Logger's log folder to this one.</li>
     <li><code>changes.log</code> - every edit, with time, BIN, table and old and new values.</li>
     <li><code>notes.json</code> - your notes, kept by BIN file name so the folder can be copied to another computer.</li>
 </ul>
 <p>
     Open the menu (the <b>&#9776;</b> button), then <b>Project</b>, then <b>Projects...</b> to see your projects, open one, or
-    make a new one. A new project asks how the tune starts: <b>read it from the PCM</b> (you are taken to the Flash tab),
+    make a new one. A new project asks how the tune starts: <b>read it from the PCM</b> (with PCM Hammer, then open the file here),
     <b>start from a BIN you already have</b> (it is copied into <code>reads</code> as the base), or <b>decide later</b>.
 </p>
 <p>
@@ -143,11 +143,11 @@
 <h4>Block tools</h4>
 <ul>
     <li><b>+</b> and <b>-</b> nudge the selection by the smallest step the BIN can hold (hold Shift for ten steps).</li>
-    <li><b>Scale &times;</b> multiplies the selected cells by a factor (1.05 is +5%). With a single cell selected it scales the whole table.</li>
+    <li><b>Scale &times;</b> multiplies the selected cells by a factor (1.05 is +5%). With nothing selected it scales the whole table (press Esc to clear the selection).</li>
     <li><b>Interpolate</b> (Ctrl+I) fills a selected block by blending between its four corners; the corners stay as they are.</li>
     <li><b>Across</b> and <b>Down</b> blend each selected row (or column) between its first and last cell; those two stay as they are.</li>
     <li><b>Set equal</b> makes every selected cell equal to the one you started the selection from.</li>
-    <li><b>Add</b> adds an amount (in the table's own units, negative to subtract) to the selected cells, or to the whole table when only one cell is selected, the way <b>Scale</b> multiplies.</li>
+    <li><b>Add</b> adds an amount (in the table's own units, negative to subtract) to the selected cells, or to the whole table when nothing is selected, the way <b>Scale</b> multiplies.</li>
     <li><b>Smooth</b> averages each selected cell with its neighbours inside the block; the corners stay fixed.</li>
     <li><b>Copy</b> copies the whole table with its axes for a spreadsheet; Ctrl+C copies the selection and Ctrl+V pastes numbers copied from a
         spreadsheet (one pasted value fills the whole selection).</li>
@@ -243,7 +243,7 @@
     Copying a table brings its values only. If the other tune changed an axis that is a separate table, it is listed as its own table; copy it too if the two belong together.
 </p>
 
-<h3 id="saving">Saving, checksums and Send to Flash</h3>
+<h3 id="saving">Saving and checksums</h3>
 <p>
     <b>Save As...</b> writes your edited BIN to a new file (it never overwrites the BIN you opened). In a project it starts in <code>edits</code> and suggests the next
     version name. Before writing, it <b>corrects the checksums</b> and then checks the result with PCM Hammer's own validator. The status bar says whether the file
@@ -258,7 +258,7 @@
     <li><b>GM check</b>, under the file name: for a P01, P59, E38, E92 or E39, each segment's CVN (Calibration Verification Number) compared with GM's record for its part
         number. <i>Matches GM</i> means every segment is byte for byte what GM released; <i>Not stock</i> (in orange) names the segments that differ, which is
         expected for a tune and a warning for a file sold or filed as stock; <i>No GM record</i> means GM's list does not have those part numbers. It is worked out
-        when a BIN opens, after Save As (so it describes the file Send to Flash would write) and on Check checksums, which also lists every segment in the details.
+        when a BIN opens, after Save As (so it describes the file you would flash) and on Check checksums, which also lists every segment in the details.
         A match does not prove the segments were shipped together: a whole segment copied in from another genuine calibration matches too.</li>
     <li>Closing the window, or switching project, asks before throwing away unsaved edits.</li>
 </ul>
@@ -298,7 +298,7 @@
     The wizard suggests corrections to the open table (for example the main VE table) from a Logger recording. Open the table, then menu, Tools, <b>VE wizard...</b>.
 </p>
 <ol>
-    <li>Press <b>Newest Logger log</b> (the project's <code>logs</code> folder, or the Logger's folder) or <b>Open log...</b>.</li>
+    <li>Press <b>Newest log</b> (the project's <code>logs</code> folder) or <b>Open log...</b>.</li>
     <li>Check the columns it picked: engine speed, load (MAP), the measurement, the second trim and, with fuel trims, the other bank's short and long term trims. The two banks are averaged.</li>
     <li>Choose what the measurement is: an air/fuel ratio or lambda (divided by the target you enter), or a fuel trim percent (added to the second trim if chosen).</li>
     <li>Look at <b>Leave out samples that cannot be trusted</b> (below). The wizard fills it in from the log's own columns.</li>

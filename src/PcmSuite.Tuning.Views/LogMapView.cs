@@ -34,10 +34,10 @@ public sealed class LogMapView : OverlayPage
         this.rpmColumns.IsChecked = model.RpmOnColumns;
 
         Button open = new() { Content = "Open log..." };
-        Button newest = new() { Content = "Newest Logger log" };
+        Button newest = new() { Content = "Newest log" };
         open.Click += async (_, _) => await this.OnOpenLog();
         newest.Click += async (_, _) => await this.OnNewestLog();
-        ToolTip.SetTip(newest, "The most recent PcmLog file in the Logger's log folder");
+        ToolTip.SetTip(newest, "The most recent log file in the project's logs folder");
 
         this.rpmBox.SelectionChanged += (_, _) => this.OnChoice();
         this.loadBox.SelectionChanged += (_, _) => this.OnChoice();
@@ -141,7 +141,7 @@ public sealed class LogMapView : OverlayPage
         string? folder = this.logFolder?.Invoke();
         if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
         {
-            this.status.Text = "The Logger's log folder does not exist yet. Record a log in the Logger tab first.";
+            this.status.Text = "There is no log folder yet. Record with PCM Logger into the project's logs folder, or use Open log.";
             return;
         }
 

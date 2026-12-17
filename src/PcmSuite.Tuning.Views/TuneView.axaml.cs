@@ -650,7 +650,7 @@ public partial class TuneView : UserControl
 
         for (int i = 0; i < history.Count; i++)
         {
-            Button item = new() { Content = history[i], Tag = i, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
+            Button item = new() { Content = history[i].Replace("_", "__"), Tag = i, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
             item.Click += this.OnHistoryItem;
             this.historyList.Children.Add(item);
         }
@@ -1382,7 +1382,7 @@ public partial class TuneView : UserControl
 
         IStorageFile? file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = $"Save {pending:N0} edited definitions into an XDF",
+            Title = $"Save {pending:N0} edited {(pending == 1 ? "definition" : "definitions")} into an XDF",
             SuggestedFileName = Path.GetFileNameWithoutExtension(source) + " (edited).xdf",
             DefaultExtension = "xdf",
             FileTypeChoices = new[] { new FilePickerFileType("XDF files") { Patterns = new[] { "*.xdf" } } },
@@ -1453,7 +1453,8 @@ public partial class TuneView : UserControl
         foreach (string path in this.ViewModel.RecentBins)
         {
             string captured = path;
-            MenuItem item = new() { Header = Path.GetFileName(path) };
+            // A single underscore in a menu header marks an access key and is not shown; two show one.
+            MenuItem item = new() { Header = Path.GetFileName(path).Replace("_", "__") };
             ToolTip.SetTip(item, path);
             item.Click += async (_, _) =>
             {
