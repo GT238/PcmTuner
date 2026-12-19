@@ -11,8 +11,8 @@ namespace PcmSuite.Tune.Live
         Serial,
     }
 
-    /// <summary>An interface the Live page can offer: what to show, and what to open.</summary>
-    public sealed record LiveInterface(LiveInterfaceKind Kind, string Name, string Display)
+    /// <summary>An interface the Live page can offer: what to show, and what to open. <see cref="Problem"/> says why it cannot be used here, when it cannot.</summary>
+    public sealed record LiveInterface(LiveInterfaceKind Kind, string Name, string Display, string? Problem = null)
     {
         public override string ToString() => this.Display;
     }
@@ -74,6 +74,7 @@ namespace PcmSuite.Tune.Live
         private LoggingController? controller;
         private ParameterDatabase? database;
         private uint osId;
+        private bool recordingClosed;
 
         public LiveSession(string? dataFolder = null)
             : this(dataFolder, DefaultOpenAsync)
@@ -134,7 +135,8 @@ namespace PcmSuite.Tune.Live
             {
                 foreach (J2534DotNet.J2534Device j in J2534DeviceFinder.FindInstalledJ2534DLLs(quiet))
                 {
-                    found.Add(new LiveInterface(LiveInterfaceKind.J2534, j.Name, "J2534: " + j.Name));
+                    string? problem = DriverProblem(j.FunctionLibrary);
+                    found.Add(new LiveInterface(LiveInterfaceKind.J2534, j.Name, "J2534: " + j.Name + (problem == null ? string.Empty : " (32-bit driver, not usable here)"), problem));
                 }
             }
             catch
@@ -159,6 +161,53 @@ namespace PcmSuite.Tune.Live
             return found;
         }
 
+        /// <summary>
+        /// A J2534 driver is a DLL loaded into this program, so a 32-bit driver cannot be used by a 64-bit program. Most drivers install under
+        /// "Program Files (x86)" because they are 32-bit. Returns why the driver cannot be loaded, or null when it can.
+        /// </summary>
+        internal static string? DriverProblem(string? library)
+        {
+            if (!Environment.Is64BitProcess || string.IsNullOrEmpty(library) || !IsPe32(library))
+            {
+                return null;
+            }
+
+            return "This J2534 driver is 32-bit and the Tuner is 64-bit, so it cannot load the driver. If the same adapter has a serial (COM) entry in the list, use that.";
+        }
+
+        /// <summary>True when a DLL file is a 32-bit (x86) image, read from its header. False when it is 64-bit or cannot be read.</summary>
+        internal static bool IsPe32(string path)
+        {
+            try
+            {
+                using FileStream stream = File.OpenRead(path);
+                byte[] head = new byte[4096];
+                int read = stream.Read(head, 0, head.Length);
+                return IsPe32(head.AsSpan(0, read));
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        internal static bool IsPe32(ReadOnlySpan<byte> image)
+        {
+            // "MZ", then the offset of the "PE\0\0" signature at 0x3C, then the machine type: 0x014C is x86.
+            if (image.Length < 0x40 || image[0] != 'M' || image[1] != 'Z')
+            {
+                return false;
+            }
+
+            int pe = BitConverter.ToInt32(image.Slice(0x3C, 4));
+            if (pe < 0 || pe + 6 > image.Length || image[pe] != 'P' || image[pe + 1] != 'E' || image[pe + 2] != 0 || image[pe + 3] != 0)
+            {
+                return false;
+            }
+
+            return BitConverter.ToUInt16(image.Slice(pe + 4, 2)) == 0x014C;
+        }
+
         private static async Task<Device?> DefaultOpenAsync(LiveInterface choice, ILogger logger)
         {
 #if PCM_DEVICES
@@ -177,6 +226,12 @@ namespace PcmSuite.Tune.Live
             if (this.IsConnected)
             {
                 return true;
+            }
+
+            if (choice.Problem != null)
+            {
+                this.Status?.Invoke(choice.Problem);
+                return false;
             }
 
             try
@@ -353,10 +408,17 @@ namespace PcmSuite.Tune.Live
             };
             this.controller.RecordingStopped += rows =>
             {
+                this.recordingClosed = true;
                 this.Status?.Invoke($"Recording stopped: {rows} rows saved.");
                 this.StateChanged?.Invoke();
             };
-            this.controller.Reconfigured += count => this.Status?.Invoke($"Reading {count} values.");
+            this.controller.Reconfigured += count =>
+            {
+                // Changing the chosen values closes a recording, because its columns would no longer match. Say so, so a log is not lost by surprise.
+                bool closed = this.recordingClosed;
+                this.recordingClosed = false;
+                this.Status?.Invoke($"Reading {count} values." + (closed ? " The recording was saved and closed because the values changed; press Start recording for a new one." : string.Empty));
+            };
 
             this.controller.Start(columns);
             this.IsLogging = true;

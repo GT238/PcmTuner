@@ -64,6 +64,8 @@ opens your web browser only if you click it.
   changing; tick or untick values (the reading adjusts without stopping), and change a value's units. **Start recording**, then **Stop recording**: a
   `PcmLog_<date>.csv` appears in the open project's `logs` folder, and the VE wizard and log map open it. Please say which adapter and PCM you
   used, and whether the values looked right against another gauge. If the PCM does not answer, the page should say so rather than hang.
+  A J2534 entry marked "32-bit driver, not usable here" is expected on most systems; use the serial (COM) entry of the same adapter if it has one,
+  and tell us if yours has only a J2534 driver.
 - Anything that looks wrong, confusing, slow or ugly.
 
 ## Reporting a problem

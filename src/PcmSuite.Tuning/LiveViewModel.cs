@@ -120,7 +120,8 @@ public sealed partial class LiveViewModel : ObservableObject, IDisposable
             this.Interfaces.Add(i);
         }
 
-        this.SelectedInterface = this.Interfaces.FirstOrDefault();
+        // Start on one that can be used: a 32-bit driver is listed (so people can see why) but not chosen first.
+        this.SelectedInterface = this.Interfaces.FirstOrDefault(i => i.Problem == null) ?? this.Interfaces.FirstOrDefault();
         if (LiveSession.IsSupported && !this.IsConnected)
         {
             this.Status = this.Interfaces.Count == 0

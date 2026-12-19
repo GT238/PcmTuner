@@ -368,13 +368,14 @@
         The page names the PCM's operating system and lists every value that PCM can report.</li>
     <li>Tick the values you want (or <b>Open profile...</b> for a PcmLogger profile). Search the list, or tick <b>Only the chosen values</b> to see just yours.
         Each value has its own units.</li>
-    <li><b>Start reading</b> shows the values as they arrive. Ticking or unticking a value, or changing its units, updates the reading without stopping it.</li>
+    <li><b>Start reading</b> shows the values as they arrive. Ticking or unticking a value, or changing its units, updates the reading without stopping it. (A recording in progress is saved and closed when you do this, because its columns would no longer match: press <b>Start recording</b> again for a new file.)</li>
     <li><b>Start recording</b> saves the values to a new <code>PcmLog_&lt;date&gt;.csv</code> in the open project's <b>logs</b> folder (or in <b>Live logs</b> in your
         projects folder when no project is open). <b>Stop recording</b> keeps reading. Open the file from the log tools, such as the VE wizard.</li>
     <li><b>Disconnect</b> lets go of the adapter. Closing the Tuner does the same.</li>
 </ol>
 <p>
-    If the PCM does not answer, the page says so: check that the ignition is on and the cable is in the OBD port. Keep the engine running and the battery
+    A J2534 driver that is 32-bit (most install under <i>Program Files (x86)</i>) cannot be loaded by this 64-bit program; the list marks it, and Connect says so.
+    Many adapters, such as the OBDX Pro, also appear as a serial (COM) entry, which works. If the PCM does not answer, the page says so: check that the ignition is on and the cable is in the OBD port. Keep the engine running and the battery
     healthy while you log, as with any tool on the OBD port.
 </p>
 
