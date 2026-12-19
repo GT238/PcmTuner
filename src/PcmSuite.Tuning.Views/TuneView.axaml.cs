@@ -1172,6 +1172,74 @@ public partial class TuneView : UserControl
         }
     }
 
+    private async void OnOpenXdfWeb(object? sender, RoutedEventArgs e)
+    {
+        if (this.ViewModel == null || !await this.ConfirmDiscardAsync())
+        {
+            return;
+        }
+
+        XdfWebView page = new();
+        await this.ShowOverlayAsync(page);
+        if (page.DownloadedPath is { } path)
+        {
+            await this.ViewModel.OpenXdfAsync(path);
+        }
+    }
+
+    private async void OnCompareXdfs(object? sender, RoutedEventArgs e)
+    {
+        if (this.ViewModel != null)
+        {
+            await this.ShowOverlayAsync(new XdfCompareView(this.ViewModel));
+        }
+    }
+
+    private async void OnChooseXdfFolder(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is not { } top || this.ViewModel == null)
+        {
+            return;
+        }
+
+        IReadOnlyList<IStorageFolder> folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Choose the folder where your XDF files are kept",
+            AllowMultiple = false,
+            SuggestedStartLocation = await PickerStart.XdfFolderAsync(top),
+        });
+        if (folders.Count == 1 && folders[0].TryGetLocalPath() is { } folder)
+        {
+            try
+            {
+                XdfLocation.Choose(folder);
+                this.ViewModel.Status = "XDF folder: " + XdfLocation.Folder + ". Open XDF starts there and Auto-detect looks there.";
+            }
+            catch (Exception ex)
+            {
+                this.ViewModel.Status = "Could not use that folder: " + ex.Message;
+            }
+        }
+    }
+
+    private async void OnShowXdfFolder(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is not { } top)
+        {
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(XdfLocation.Folder);
+            await top.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(XdfLocation.Folder));
+        }
+        catch (Exception ex)
+        {
+            this.ViewModel!.Status = "Could not open the XDF folder: " + ex.Message;
+        }
+    }
+
     private async void OnAutoXdf(object? sender, RoutedEventArgs e)
     {
         if (this.ViewModel != null && await this.ConfirmDiscardAsync())
@@ -2171,7 +2239,9 @@ public partial class TuneView : UserControl
         string? folder = typeName == "BIN files" ? this.ViewModel?.LastFolder : null;
         IStorageFolder? start = preferStock && typeName == "BIN files"
             ? await PickerStart.StockBinsAsync(top, folder)
-            : folder != null && Directory.Exists(folder)
+            : typeName == "XDF files"
+                ? await PickerStart.XdfFolderAsync(top)
+                : folder != null && Directory.Exists(folder)
                 ? await top.StorageProvider.TryGetFolderFromPathAsync(folder)
                 : null;
 

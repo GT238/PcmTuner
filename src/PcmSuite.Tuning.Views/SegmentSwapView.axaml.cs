@@ -60,7 +60,7 @@ public partial class SegmentSwapView : OverlayPage
                     "The catalogue is the Tuning Files archive on GitHub Pages. To list the segments that fit this BIN the Tuner will download " +
                     "its public index, and the archive BIN a segment comes from when you pick one. Nothing about your BIN, your files or you is sent: " +
                     "only the addresses of those public files are requested. Each download is checked against the archive's checksum. " +
-                    "This is the only thing in the Tuner that uses the internet, and you can turn it off again in settings.json (UseCatalogue).",
+                    "Apart from an XDF download you start yourself, this is the only thing in the Tuner that uses the internet, and you can turn it off again in settings.json (UseCatalogue).",
                     "Connect"))
             {
                 return;

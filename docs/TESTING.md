@@ -56,6 +56,8 @@ opens your web browser only if you click it.
 - **Find tables from a similar BIN...** on a BIN that has no XDF, with a similar BIN that does. The page suggests references from your other BINs;
   pick one, read the list, add the tables and open a few: do the numbers look believable? This has only been measured on one pair of operating
   systems, so results on other families (P59, other P01 OS versions, trucks and cars) are very welcome, good or bad.
+- **Definitions > Choose XDF folder...** (pick the folder where your XDFs live), then **Open XDF...**: it should start in that folder.
+  **Open XDF from a web address...** keeps a list of links; **Compare two XDF files...** lists what two XDFs share and where they disagree.
 - Anything that looks wrong, confusing, slow or ugly.
 
 ## Reporting a problem
@@ -66,7 +68,7 @@ file paths (so your user name), but never the contents of your BIN files.
 
 ## Where things are kept
 
-- Projects, XDFs and Reference BINs: `Documents\PcmTuner Projects`
+- Projects, XDFs and Reference BINs: `Documents\PcmTuner Projects` (the XDF folder can be moved: Definitions, Choose XDF folder)
 - BINs saved outside a project: `Documents\PcmTuner Saves` (Save As will not write into a Tuning Files catalogue clone)
 - Settings and crash logs: `%APPDATA%\PcmTuner` (on Linux, `~/.config/PcmTuner`)
 

@@ -8,8 +8,8 @@ namespace PcmSuite.Tuning.Core.Catalogue;
 public sealed record CatalogueLoad(CatalogueIndex? Index, bool FromCache, string? Problem, DateTime? CachedAt = null);
 
 /// <summary>
-/// Reads the Tuning Files archive: its index.json and the BINs its segments come from. This is the only thing in the Tuner that
-/// contacts the internet, and it only runs after the person has switched it on. It sends nothing but the address of a public file: no
+/// Reads the Tuning Files archive: its index.json and the BINs its segments come from. Apart from an XDF download the person starts
+/// themselves (<see cref="XdfDownloader"/>), this is the only thing in the Tuner that contacts the internet, and it only runs after the person has switched it on. It sends nothing but the address of a public file: no
 /// BIN, no name, no setting. Every download is checked against the sha256 the index lists before it is used or kept.
 /// </summary>
 public sealed class CatalogueClient

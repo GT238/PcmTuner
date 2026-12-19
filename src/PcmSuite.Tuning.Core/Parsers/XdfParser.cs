@@ -268,6 +268,17 @@ namespace PcmSuite.Tuning.Core.Parsers
             return tmp;
         }
 
+        /// <summary>The description in the XDF's header and how many checksum definitions it holds (what a person checks to judge where a file came from).</summary>
+        public static (string Description, int Checksums) ReadHeader(string xdfPath)
+        {
+            var doc = LoadXdf(xdfPath);
+            string text = doc.Descendants().FirstOrDefault(x => x.Name.LocalName == "XDFHEADER")
+                ?.Elements().FirstOrDefault(x => x.Name.LocalName == "description")?.Value ?? string.Empty;
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ").Trim();
+            int checksums = doc.Descendants().Count(x => x.Name.LocalName == "XDFCHECKSUM");
+            return (text, checksums);
+        }
+
         public static List<TableDefinition> Parse(string xdfPath)
         {
             var doc = LoadXdf(xdfPath);

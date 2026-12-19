@@ -116,6 +116,22 @@
                               ToolTip.Tip="Forget a manually chosen XDF and pick one from the OS ID of the BIN">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Wand}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
+                    <MenuItem Header="Open XDF from a web address..." Click="OnOpenXdfWeb"
+                              ToolTip.Tip="Pick from your saved list of links, download that one XDF into your XDF folder and open it">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}" Foreground="#4CC38A"/></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Compare two XDF files..." Click="OnCompareXdfs"
+                              ToolTip.Tip="See what two XDFs hold, what only one has, and where their scaling or table shapes disagree">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Compare}" Foreground="#4CC38A"/></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Choose XDF folder..." Click="OnChooseXdfFolder"
+                              ToolTip.Tip="The folder where your XDF files are kept. Open XDF starts there, Auto-detect looks there, and downloads are saved there">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Folder}" Foreground="#4CC38A"/></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Show XDF folder" Click="OnShowXdfFolder"
+                              ToolTip.Tip="Show your XDF folder in your file manager">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.OpenExternal}" Foreground="#4CC38A"/></MenuItem.Icon>
+                    </MenuItem>
                     <Separator/>
                     <MenuItem Header="New table..." Click="OnNewTable"
                               ToolTip.Tip="Describe a table that the XDF does not have: its address, size, scaling and headings">
