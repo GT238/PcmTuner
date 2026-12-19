@@ -5,6 +5,13 @@ Each entry names where the feature lives and what it does.
 
 ## 2026-12-19
 
+**The Live tab: read values from a PCM and record them (version 0.3.0)** - tab, Live
+
+- A new **Live** tab connects to a PCM through your adapter (J2534 drivers and serial ports are listed), names the PCM's operating system, lists every value it can report, and shows the chosen ones as they arrive. Values can be searched, filtered to the chosen ones, switched on and off while reading, and given their own units. **Open profile...** takes a PcmLogger profile.
+- **Start recording** writes a `PcmLog_<date>.csv` into the open project's logs folder (the file format PcmLogger writes), so the VE wizard and log map open it directly.
+- It only reads. It is built on PCM Hammer's logging engine, behind one project (`PcmSuite.Tuning.Live`), so a later change to PCM Hammer's connection code touches only that project. Windows only for now; elsewhere the tab explains this. Not yet done: the live outline on the open table, and tuning from a live capture without a file.
+- Tested with PCM Hammer's simulated PCM (connect, the value list, the starting profile, filters, refusals). Not yet tested with a real adapter and PCM: see the Live tab step in docs/TESTING.md.
+
 **Find an XDF online (version 0.2.12)** - menu, Definitions
 
 - The saved list is now for websites: Open page in browser, download there, then Pick the downloaded file (starts in Downloads). Direct .xdf links can still be downloaded in one step. This replaces "Open XDF from a web address" below.

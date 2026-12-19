@@ -1,6 +1,6 @@
 # PCM Tuner (prototype)
 
-Opens a GM PCM's BIN with its XDF to edit tables, compare BINs, correct checksums and save. It needs no adapter and no kernels, and it cannot talk to a PCM.
+Opens a GM PCM's BIN with its XDF to edit tables, compare BINs, correct checksums and save. Editing files needs no adapter and no kernels. On Windows its **Live** tab can read values from a PCM and record them to a log the Tuner opens; it only reads, and nothing in the Tuner writes to a PCM.
 
 The Tuner runs on its own (`PcmTuner`). It is built so that a larger program can host it as a tab (see "Inside a host program").
 

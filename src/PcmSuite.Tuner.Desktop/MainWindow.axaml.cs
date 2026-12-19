@@ -3,17 +3,18 @@ using Avalonia.Controls;
 namespace PcmSuite;
 
 /// <summary>
-/// The Tuner on its own. It is the same TuneViewModel and TuneView the full suite hosts; this shell leaves out the pieces that
-/// need an adapter (live trace, Send to Flash, reading the PCM) and says where to go instead.
+/// The Tuner on its own. It is the same TuneViewModel and TuneView the full suite hosts, plus the Live tab (reading values from a PCM).
+/// This shell leaves out what writes to a PCM (Send to Flash, reading or flashing a BIN) and says where to go instead.
 /// </summary>
 public partial class MainWindow : Window
 {
     private const int TuneTab = 0;
-    private const int HelpTab = 2;
+    private const int HelpTab = 3;
 
     private readonly HelpView helpView;
     private readonly Tune.TuneViewModel tune;
     private readonly Tune.TuneView tuneView;
+    private readonly Tune.LiveViewModel live;
     private bool closeConfirmed;
 
     // A BIN or XDF given on the command line (for example "Open with" from Explorer), opened at start.
@@ -63,14 +64,17 @@ public partial class MainWindow : Window
             }
         };
 
-        // No Logger here: log files come from the project's logs folder, and there is no live source.
-        // Logging profiles belong to the host with the Logger (PCM Hammer or the full PcmSuite), so this
-        // app neither seeds nor offers them.
+        // The Live tab records into the project's logs folder, and log files come from there. There is no live feed into the open table yet.
+        // The Live tab opens a logging profile from a file the person chooses; nothing is seeded into a Logger from here.
         this.tune = new Tune.TuneViewModel();
         this.tune.LogFolderProvider = () => this.tune.CurrentProject?.LogsFolder;
 
         this.tuneView = new Tune.TuneView { DataContext = this.tune };
         this.TuneHost.Content = this.tuneView;
+        // Live: reading values from a PCM and recording them into the open project's logs folder, where the Tuner's log tools find them.
+        this.live = new Tune.LiveViewModel { LogFolderProvider = () => this.tune.CurrentProject?.LogsFolder };
+        this.live.RecordingSaved += path => this.live.Status = "Recording saved: " + path + ". Open it from the Tuner's log tools.";
+        this.LiveHost.Content = new Tune.LiveView(this.live);
         this.helpView = new HelpView(TunerHelp.Topics, TunerHelp.Tasks);
         this.HelpHost.Content = this.helpView;
         this.LogsHost.Content = new LogsView("PcmTuner");
@@ -96,6 +100,9 @@ public partial class MainWindow : Window
         // There is no Send to Flash here: it is shown only where TuneViewModel.FlashAvailable is set, which the PcmSuite host does.
         this.tune.FlashReadRequested += project =>
             this.tune.Status = $"Read the PCM with PCM Hammer, then save the file in {project.ReadsFolder} and open it here.";
+
+        // Let go of the interface when the window closes.
+        this.Closed += (_, _) => this.live.Dispose();
 
         // Closing must not lose unsaved edits.
         this.Closing += async (_, e) =>

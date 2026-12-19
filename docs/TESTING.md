@@ -5,7 +5,8 @@ Thank you for trying this. It is a prototype built by one person, so please expe
 ## What this is
 
 The standalone Tuner opens a BIN with its XDF, lets you edit tables, compare BINs, and **Save As** a new file with the checksums corrected.
-It has no adapter support and no kernels, so it **cannot read or write a PCM**. Nothing it does can touch a vehicle.
+It has no kernels and no flashing, so it **cannot write to a PCM**. The **Live** tab (Windows only for now) can *read* values from a PCM through your adapter
+and record them; it sends only read requests. Everything else works on files and never touches a vehicle.
 
 ## The one safety rule
 
@@ -58,6 +59,11 @@ opens your web browser only if you click it.
   systems, so results on other families (P59, other P01 OS versions, trucks and cars) are very welcome, good or bad.
 - **Definitions > Choose XDF folder...** (pick the folder where your XDFs live), then **Open XDF...**: it should start in that folder.
   **Find an XDF online...** keeps a list of websites to browse; **Compare two XDF files...** lists what two XDFs share and where they disagree.
+- **Live tab (Windows, needs an adapter and a PCM; read-only).** Open the **Live** tab: your adapters should be listed (J2534 drivers and serial ports).
+  With the ignition on, **Connect**: the page names the PCM's operating system and lists the values it can report. **Start reading** shows them
+  changing; tick or untick values (the reading adjusts without stopping), and change a value's units. **Start recording**, then **Stop recording**: a
+  `PcmLog_<date>.csv` appears in the open project's `logs` folder, and the VE wizard and log map open it. Please say which adapter and PCM you
+  used, and whether the values looked right against another gauge. If the PCM does not answer, the page should say so rather than hang.
 - Anything that looks wrong, confusing, slow or ugly.
 
 ## Reporting a problem

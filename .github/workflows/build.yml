@@ -2,9 +2,9 @@ name: Build and test
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, logger-integration ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, logger-integration ]
 
 jobs:
   build:
