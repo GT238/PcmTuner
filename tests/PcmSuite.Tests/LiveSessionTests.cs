@@ -156,4 +156,51 @@ namespace PcmSuite.Tests
             Assert.Contains("Start reading", vm.Status);
         }
     }
+
+    /// <summary>Which J2534 drivers the 64-bit Tuner can load.</summary>
+    public class LiveDriverTests
+    {
+        private static byte[] Pe(ushort machine)
+        {
+            byte[] image = new byte[0x100];
+            image[0] = (byte)'M';
+            image[1] = (byte)'Z';
+            BitConverter.GetBytes(0x80).CopyTo(image, 0x3C);
+            image[0x80] = (byte)'P';
+            image[0x81] = (byte)'E';
+            BitConverter.GetBytes(machine).CopyTo(image, 0x84);
+            return image;
+        }
+
+        [Fact]
+        public void A_32_bit_image_is_recognised_by_its_header()
+        {
+            Assert.True(LiveSession.IsPe32(Pe(0x014C)));
+            Assert.False(LiveSession.IsPe32(Pe(0x8664)));
+            Assert.False(LiveSession.IsPe32(new byte[10]));
+            Assert.False(LiveSession.IsPe32(new byte[0x100]));
+        }
+
+        [Fact]
+        public void A_missing_or_unreadable_driver_is_not_reported_as_a_problem()
+        {
+            Assert.Null(LiveSession.DriverProblem(null));
+            Assert.Null(LiveSession.DriverProblem(Path.Combine(Path.GetTempPath(), "no-such-driver-" + Guid.NewGuid().ToString("N") + ".dll")));
+        }
+
+        [Fact]
+        public async Task Connecting_to_an_interface_with_a_problem_says_why_and_opens_nothing()
+        {
+            bool opened = false;
+            List<string> messages = new();
+            using LiveSession session = new(null, (_, _) => { opened = true; return Task.FromResult<Device?>(null); });
+            session.Status += messages.Add;
+
+            bool connected = await session.ConnectAsync(new LiveInterface(LiveInterfaceKind.J2534, "Old driver", "J2534: Old driver", "It is 32-bit."));
+
+            Assert.False(connected);
+            Assert.False(opened);
+            Assert.Contains("It is 32-bit.", messages);
+        }
+    }
 }
