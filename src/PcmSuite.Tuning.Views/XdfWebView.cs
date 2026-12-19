@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using PcmSuite.Tuning.Core.Catalogue;
 using PcmSuite.Tuning.Core.Models;
 
@@ -16,10 +17,11 @@ public sealed class XdfWebView : OverlayPage
     private readonly List<XdfSource> sources = XdfSources.Load();
     private readonly ListBox list = new();
     private readonly TextBox name = new() { Watermark = "A name for it (optional)" };
-    private readonly TextBox address = new() { Watermark = "https://... link to the .xdf file" };
+    private readonly TextBox address = new() { Watermark = "https://... website or link to an .xdf file" };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, Opacity = 0.85 };
-    private readonly Button download = new() { Content = "Download and open", IsEnabled = false };
+    private readonly Button download = new() { Content = "Download this file and open", IsEnabled = false };
     private readonly Button remove = new() { Content = "Remove", IsEnabled = false };
+    private readonly Button browse = new() { Content = "Open page in browser", IsEnabled = false };
 
     /// <summary>The XDF that was downloaded, or null when the page was closed without one.</summary>
     public string? DownloadedPath { get; private set; }
@@ -27,12 +29,15 @@ public sealed class XdfWebView : OverlayPage
     public XdfWebView()
     {
         this.RefreshList();
-        this.list.SelectionChanged += (_, _) => this.download.IsEnabled = this.remove.IsEnabled = this.list.SelectedItem is XdfSource;
+        this.list.SelectionChanged += (_, _) => this.download.IsEnabled = this.remove.IsEnabled = this.browse.IsEnabled = this.list.SelectedItem is XdfSource;
 
         Button add = new() { Content = "Add to list" };
         add.Click += (_, _) => this.OnAdd();
         this.remove.Click += (_, _) => this.OnRemove();
         this.download.Click += async (_, _) => await this.OnDownload();
+        this.browse.Click += async (_, _) => await this.OnBrowse();
+        Button picked = new() { Content = "Pick the downloaded file..." };
+        picked.Click += async (_, _) => await this.OnPickDownloaded();
         Button close = new() { Content = "Close", HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => this.RequestClose();
 
@@ -44,21 +49,22 @@ public sealed class XdfWebView : OverlayPage
         add2.Children.Add(add);
 
         Grid layout = new() { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto,Auto,Auto,Auto"), RowSpacing = 8 };
-        Place(layout, new TextBlock { Text = "Open an XDF from a saved web address", FontSize = 16, FontWeight = FontWeight.SemiBold }, 0);
+        Place(layout, new TextBlock { Text = "Find an XDF online", FontSize = 16, FontWeight = FontWeight.SemiBold }, 0);
         Place(layout, new TextBlock
         {
-            Text = "Your list of places to get XDFs from. Choose one and press Download: that one file is fetched (https only) and saved in your XDF folder, " +
-                   "then opened. A file with the same name is kept as .bak. Nothing is contacted until you press Download. " +
-                   "A GitHub page link (github.com/.../blob/...) is turned into the link to the file itself.",
+            Text = "Your list of websites and links for XDFs. Choose a website and press Open page in browser to search it and download an XDF there. " +
+                   "Then press Pick the downloaded file: it starts in your Downloads folder, and the XDF you pick is opened (a readable XDF is copied into your XDF folder). " +
+                   "If a link points straight at an .xdf file, Download this file and open fetches just that file (https only) into your XDF folder. " +
+                   "Nothing is contacted until you press one of those buttons.",
             TextWrapping = TextWrapping.Wrap,
         }, 1);
         Place(layout, this.list, 2);
-        Place(layout, new WrapPanel { Children = { Spaced(this.download), Spaced(this.remove) } }, 3);
+        Place(layout, new WrapPanel { Children = { Spaced(this.browse), Spaced(picked), Spaced(this.download), Spaced(this.remove) } }, 3);
         Place(layout, add2, 4);
         Place(layout, this.status, 5);
         Place(layout, close, 6);
         this.Content = layout;
-        this.status.Text = (this.sources.Count == 0 ? "Your list is empty: type a link below and press Add to list.  " : string.Empty) + "Saved in: " + XdfLocation.Folder;
+        this.status.Text = (this.sources.Count == 0 ? "Your list is empty: type a website below and press Add to list.  " : string.Empty) + "Saved in: " + XdfLocation.Folder;
     }
 
     private static Control Spaced(Control c)
@@ -98,7 +104,7 @@ public sealed class XdfWebView : OverlayPage
         this.Persist();
         this.name.Text = this.address.Text = string.Empty;
         this.RefreshList();
-        this.status.Text = "Added. Choose it and press Download.";
+        this.status.Text = "Added. Choose it and press Open page in browser.";
     }
 
     private void OnRemove()
@@ -121,6 +127,44 @@ public sealed class XdfWebView : OverlayPage
         catch (Exception ex)
         {
             this.status.Text = "Could not save the list: " + ex.Message;
+        }
+    }
+
+    private async Task OnBrowse()
+    {
+        if (this.list.SelectedItem is XdfSource s && TopLevel.GetTopLevel(this) is { } top)
+        {
+            try
+            {
+                await top.Launcher.LaunchUriAsync(new Uri(s.Url));
+                this.status.Text = "Opened in your browser. Download the XDF there, then press Pick the downloaded file.";
+            }
+            catch (Exception ex)
+            {
+                this.status.Text = "Could not open the browser: " + ex.Message;
+            }
+        }
+    }
+
+    private async Task OnPickDownloaded()
+    {
+        if (TopLevel.GetTopLevel(this) is not { } top)
+        {
+            return;
+        }
+
+        IStorageFolder? start = await top.StorageProvider.TryGetWellKnownFolderAsync(WellKnownFolder.Downloads);
+        IReadOnlyList<IStorageFile> files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Pick the XDF you downloaded",
+            AllowMultiple = false,
+            SuggestedStartLocation = start,
+            FileTypeFilter = new[] { new FilePickerFileType("XDF files") { Patterns = new[] { "*.xdf", "*.XDF" } } },
+        });
+        if (files.Count == 1 && files[0].TryGetLocalPath() is { } path)
+        {
+            this.DownloadedPath = path;
+            this.RequestClose();
         }
     }
 

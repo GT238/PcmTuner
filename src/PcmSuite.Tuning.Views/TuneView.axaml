@@ -116,8 +116,8 @@
                               ToolTip.Tip="Forget a manually chosen XDF and pick one from the OS ID of the BIN">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Wand}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
-                    <MenuItem Header="Open XDF from a web address..." Click="OnOpenXdfWeb"
-                              ToolTip.Tip="Pick from your saved list of links, download that one XDF into your XDF folder and open it">
+                    <MenuItem Header="Find an XDF online..." Click="OnOpenXdfWeb"
+                              ToolTip.Tip="Keep a list of websites that have XDFs: open one in your browser, then pick what you downloaded. A direct link to an .xdf file can be downloaded here">
                         <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Document}" Foreground="#4CC38A"/></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Compare two XDF files..." Click="OnCompareXdfs"
