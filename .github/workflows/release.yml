@@ -72,7 +72,8 @@ jobs:
           prerelease: true
           generate_release_notes: true
           body: |
-            Prototype of the standalone Tuner (no adapter, no kernels, cannot talk to a PCM).
+            Prototype of the Tuner with the Live tab (PCM Hammer's logger). Editing files needs no adapter and no kernels. The Live tab (Windows) reads values and trouble codes from a PCM and records them; it never writes a PCM's calibration or program, and the one thing it can change is erasing stored trouble codes after you confirm.
+            This is the logger-integration line, separate from the standalone Tuner releases.
             Windows: unzip and run `PcmTuner.exe`. Linux (x64): extract the .tar.gz and run `PcmTuner/PcmTuner`.
             Read `TESTING.txt` first. Source: this repository, built from the commit this tag points at.
 

@@ -5,14 +5,13 @@ Each entry names where the feature lives and what it does.
 
 ## 2026-12-19
 
-**The Live tab: read values from a PCM and record them (version 0.3.0)** - tab, Live
+**The Live tab: PCM Hammer's logger inside the Tuner (version 0.3.1)** - tab, Live
 
-- A new **Live** tab connects to a PCM through your adapter (J2534 drivers and serial ports are listed), names the PCM's operating system, lists every value it can report, and shows the chosen ones as they arrive. Values can be searched, filtered to the chosen ones, switched on and off while reading, and given their own units. **Open profile...** takes a PcmLogger profile.
-- **Start recording** writes a `PcmLog_<date>.csv` into the open project's logs folder (the file format PcmLogger writes), so the VE wizard and log map open it directly.
-- It only reads. It is built on PCM Hammer's logging engine, behind one project (`PcmSuite.Tuning.Live`), so a later change to PCM Hammer's connection code touches only that project. Windows only for now; elsewhere the tab explains this. Not yet done: the live outline on the open table, and tuning from a live capture without a file.
-- Tested with PCM Hammer's simulated PCM (connect, the value list, the starting profile, filters, refusals), and on 2026-12-19 with a real OBDX Pro on a PCM with nothing wired to it (operating system 12212156), over the serial entry: it connected, listed 199 values, read 15 of them about ten times a second, and recorded a CSV in the same format PcmLogger writes. The values were checked only for being sensible on that bench PCM (14.8 V on the ignition line, sensors at their open-circuit readings); they have not been compared with a gauge on a running engine.
-- A J2534 driver that is 32-bit (most are) cannot be loaded by this 64-bit program. The list marks it and Connect says why, instead of failing with "Could not initialize J2534". Many adapters, including the OBDX Pro, also have a serial (COM) entry, which works. A 32-bit build for those drivers is not made yet.
-- Changing the chosen values while recording saves and closes the recording (its columns would no longer match), and the status line now says so.
+- The Logger's pages are now in the Tuner, on one **Live** tab: **Configuration**, **Parameters**, **Live Values**, **Debug**, **Dashboard** (gauges), **Monitors** (strip charts, with playback of a recorded log), **Zoom** and **Trouble Codes** (read and, after a confirmation, clear). **Connect**, **Start Logging** and **Record** sit above them. Recordings go to the open project's logs folder (or to *Live logs* in the projects folder when no project is open), so the VE wizard and log map open them.
+- It is PCM Hammer's own logger code (PCMLoggerAvalonia), taken into this repository as the project `PcmSuite.Tuning.Logger` (see its PROVENANCE.md), with the Android parts and the logger's own theme switch removed. It never writes a PCM's calibration or program; the one thing it can change in a PCM is erasing stored trouble codes, after you confirm.
+- Windows only for now (the adapter layer is Windows-only); elsewhere the tab says so.
+- Found on a real OBDX Pro: its J2534 driver is a 32-bit DLL and the Tuner is 64-bit, so Connect now says so instead of "Could not initialize J2534". The adapter's serial (COM) entry works. A 32-bit build for J2534-only adapters is not made yet.
+- Tested on 2026-12-19 with a real OBDX Pro on a PCM with nothing wired to it (operating system 12212156), serial entry: it connected, listed 199 values, drew the gauges and the strip chart live, showed the bus traffic on Debug, recorded 58 rows to a CSV, and Read Codes answered "No trouble codes". Values were checked only for being sensible on that bench PCM (14.8 V battery, sensors at their open-circuit readings); not compared with a gauge on a running engine. Not tested: Clear Codes, saving and loading a dashboard or profile, the J2534 path with a 64-bit driver.
 
 **Find an XDF online (version 0.2.12)** - menu, Definitions
 

@@ -14,7 +14,7 @@ public partial class MainWindow : Window
     private readonly HelpView helpView;
     private readonly Tune.TuneViewModel tune;
     private readonly Tune.TuneView tuneView;
-    private readonly Tune.LiveViewModel live;
+    private readonly PCMLoggerAvalonia.ViewModels.MainWindowViewModel live;
     private bool closeConfirmed;
 
     // A BIN or XDF given on the command line (for example "Open with" from Explorer), opened at start.
@@ -72,9 +72,23 @@ public partial class MainWindow : Window
         this.tuneView = new Tune.TuneView { DataContext = this.tune };
         this.TuneHost.Content = this.tuneView;
         // Live: reading values from a PCM and recording them into the open project's logs folder, where the Tuner's log tools find them.
-        this.live = new Tune.LiveViewModel { LogFolderProvider = () => this.tune.CurrentProject?.LogsFolder };
-        this.live.RecordingSaved += path => this.live.Status = "Recording saved: " + path + ". Open it from the Tuner's log tools.";
-        this.LiveHost.Content = new Tune.LiveView(this.live);
+        PCMLoggerAvalonia.Services.PlatformPaths.ResourceDirectory = Path.Combine(AppContext.BaseDirectory, "LiveData");
+        this.live = new PCMLoggerAvalonia.ViewModels.MainWindowViewModel();
+        this.LiveHost.Content = new PCMLoggerAvalonia.Views.MainView { DataContext = this.live };
+        if (!PCMLoggerAvalonia.ViewModels.MainWindowViewModel.DevicesAvailable)
+        {
+            this.live.StatusText = "Reading values from a PCM is available on Windows for now. A log recorded with PcmLogger still opens in the Tuner on every system.";
+        }
+
+        // Recordings go to the open project's logs folder, where the Tuner's log tools look; Set Log Folder can still change it.
+        this.tune.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(Tune.TuneViewModel.CurrentProject))
+            {
+                this.live.LogFolder = this.tune.CurrentProject?.LogsFolder ?? Path.Combine(PcmSuite.Tuning.Core.Models.ProjectsLocation.Root, "Live logs");
+            }
+        };
+        this.live.LogFolder = this.tune.CurrentProject?.LogsFolder ?? Path.Combine(PcmSuite.Tuning.Core.Models.ProjectsLocation.Root, "Live logs");
         this.helpView = new HelpView(TunerHelp.Topics, TunerHelp.Tasks);
         this.HelpHost.Content = this.helpView;
         this.LogsHost.Content = new LogsView("PcmTuner");
@@ -102,7 +116,7 @@ public partial class MainWindow : Window
             this.tune.Status = $"Read the PCM with PCM Hammer, then save the file in {project.ReadsFolder} and open it here.";
 
         // Let go of the interface when the window closes.
-        this.Closed += (_, _) => this.live.Dispose();
+        this.Closed += (_, _) => this.live.Shutdown();
 
         // Closing must not lose unsaved edits.
         this.Closing += async (_, e) =>

@@ -110,5 +110,5 @@ does not include or redistribute the code that PCM Hammer runs on a PCM (its
 kernels and slave-processor images); that part is not open source. The release
 build removes those images before compiling PcmLibrary.
 
-The Live tab (Windows) also uses PCM Hammer's PcmLibraryWindowsApi and J2534DotNet projects, unmodified, and these NuGet packages, all MIT-licensed:
+The Live tab is PCM Hammer's logger (PCMLoggerAvalonia, GPLv3) taken into this repository with changes, see src/PcmSuite.Tuning.Logger/PROVENANCE.md. On Windows it also uses PCM Hammer's PcmLibraryWindowsApi and J2534DotNet projects, unmodified, and these NuGet packages, all MIT-licensed:
 InTheHand.Net.Bluetooth, System.IO.Ports, System.Management and System.Configuration.ConfigurationManager.
