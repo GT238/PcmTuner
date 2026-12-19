@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The PCM Hammer logger's pages, inside the Tuner: Configuration, Parameters, Live Values, Debug, Dashboard, Monitors, Zoom and Trouble Codes.
+       This is the one place in the Tuner that talks to a PCM, and it reads values and trouble codes and never writes a PCM's calibration or program. The code is PCM Hammer's PCMLoggerAvalonia, taken into this
+       repository so the Tuner does not depend on PCM Hammer's apps (see PROVENANCE.md for what came from where and what was changed). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PCMLoggerAvalonia</RootNamespace>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PcmSuite.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="FluentAvaloniaUI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(PcmHammerDir)Apps/PcmLibrary/PcmLibrary.csproj" />
+  </ItemGroup>
+
+  <!-- The device layer (J2534 pass-through drivers and serial interfaces) is Windows-only for now. Elsewhere the project still builds, with
+       stand-ins that find no devices, and the Live tab says that connecting needs Windows. -->
+  <PropertyGroup>
+    <HasDevices Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(NoPcmDevices)' != 'true'">true</HasDevices>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(HasDevices)' == 'true'">
+    <ProjectReference Include="$(PcmHammerDir)Apps/J2534DotNet/J2534DotNet/J2534DotNet.csproj" />
+    <ProjectReference Include="$(PcmHammerDir)Apps/PcmLibraryWindowsApi/PcmLibraryWindowsApi.csproj" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(HasDevices)' == 'true'">
+    <DefineConstants>$(DefineConstants);PCM_DEVICES</DefineConstants>
+  </PropertyGroup>
+
+  <!-- The parameter definitions (what each PID is called and how to scale it), the trouble-code descriptions and the starting profile,
+       as PCM Hammer's own logger ships them. -->
+  <ItemGroup>
+    <Content Include="$(PcmHammerDir)Apps/UI/WindowsForms/PcmLogger/Parameters*.xml">
+      <Link>LiveData\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="$(PcmHammerDir)Apps/UI/WindowsForms/PcmLogger/DiagnosticCodes.txt">
+      <Link>LiveData\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Data\Overview.LogProfile">
+      <Link>LiveData\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>
