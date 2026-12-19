@@ -28,6 +28,7 @@ public static class TunerHelp
         new("Keep a record of every edit", "The change log", "tuner", "records"),
         new("Write notes about a table", "Notes, pins and tags", "tuner", "meta"),
         new("Get VE table corrections from a log", "The VE wizard", "tuner", "ve-wizard"),
+        new("Read values from the PCM while the engine runs, and record a log", "The Live tab", "tuner", "live-tab"),
         new("Watch which cell the engine is in", "Live trace", "tuner", "live"),
         new("Move a definition to another operating system", "Check it against the BIN's code, move the tables and save the XDF", "tuner", "definitions"),
         new("Edit an XDF and save the changes into it", "Save edits into an XDF file, with a backup", "tuner", "definitions"),
