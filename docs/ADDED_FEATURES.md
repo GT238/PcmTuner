@@ -5,10 +5,14 @@ Each entry names where the feature lives and what it does.
 
 ## 2026-12-19
 
+**Find an XDF online (version 0.2.12)** - menu, Definitions
+
+- The saved list is now for websites: Open page in browser, download there, then Pick the downloaded file (starts in Downloads). Direct .xdf links can still be downloaded in one step. This replaces "Open XDF from a web address" below.
+
 **Your XDF folder, XDF downloads and XDF comparison (version 0.2.11)** - menu, Definitions
 
 - **Choose XDF folder...** sets the folder where you keep your XDFs. Open XDF starts there (it used to start in the project folder), auto-detect looks there, and downloads and "Save as my definition" go there. **Show XDF folder** opens it in your file manager.
-- **Open XDF from a web address...** keeps your own list of https links to XDF files. Pick one and press Download and open: that one file is saved in the XDF folder (a replaced file is kept as .bak) and opened. Nothing is contacted until you press the button, and a link that gives a web page instead of an XDF is refused.
+- **Find an XDF online...** keeps your own list of websites for XDFs. Open one in your browser, download there, then Pick the downloaded file (starts in Downloads) to open it. A link straight to an .xdf file can be downloaded in one step into the XDF folder (a replaced file is kept as .bak). Nothing is contacted until you press a button.
 - **Compare two XDF files...** reports what each XDF holds, what only one has, and where they disagree in scaling and table shape, with the header of each file and, with a BIN open, the value each differing equation gives. Copy or save the full report.
 
 ## 2026-12-17
