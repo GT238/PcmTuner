@@ -5,6 +5,10 @@ Each entry names where the feature lives and what it does.
 
 ## 2026-12-19
 
+**Find an XDF online (version 0.2.12)** - menu, Definitions
+
+- The saved list is now for websites: Open page in browser, download there, then Pick the downloaded file (starts in Downloads). Direct .xdf links can still be downloaded in one step. This replaces "Open XDF from a web address" below.
+
 **Your XDF folder, XDF downloads and XDF comparison (version 0.2.11)** - menu, Definitions
 
 - **Choose XDF folder...** sets the folder where you keep your XDFs. Open XDF starts there (it used to start in the project folder), auto-detect looks there, and downloads and "Save as my definition" go there. **Show XDF folder** opens it in your file manager.
