@@ -63,9 +63,23 @@
 <p>
     Open a BIN and the Tuner looks for its XDF by the part numbers (OS IDs) inside the BIN: it wants an XDF with that number in
     its <b>file name</b>, in the BIN's folder, the project folder or the shared XDF library
-    (<code>Documents\PcmTuner Projects\XDFs</code>). The top bar shows which XDF was found. If none is found, the status bar lists the part
+    (<code>Documents\PcmTuner Projects\XDFs</code>, or the folder you chose with <b>Choose XDF folder...</b>). The top bar shows which XDF was found. If none is found, the status bar lists the part
     numbers and where it looked. <b>Open XDF...</b> (in the menu) picks one yourself, and <b>Auto-detect XDF</b> goes back to the automatic choice.
     A readable XDF you choose is copied into the library.
+</p>
+<p>
+    <b>Your XDF folder.</b> If you already keep your XDFs in one folder, choose it once with <b>Definitions &gt; Choose XDF folder...</b>. From then on
+    <b>Open XDF</b> starts there, auto-detect looks there, and <b>Show XDF folder</b> opens it in your file manager.
+    <b>Open XDF from a web address...</b> keeps your own list of links (a name and an https address each); pick one and press <b>Download and open</b>
+    and that one file is saved in your XDF folder (a file with the same name is kept as <code>.bak</code>) and opened. A GitHub page link
+    (<code>github.com/.../blob/...</code>) works. Nothing is downloaded until you press the button, and an address that gives a web page instead of an XDF is refused.
+</p>
+<p>
+    <b>Compare two XDF files...</b> (Definitions menu) reads two XDFs and reports what each holds (tables, constants, flags, addresses, size, checksum definitions),
+    what only one has, and where they disagree: <b>scaling</b> (an equation that differs only by a rounded number is counted apart from one that really differs;
+    with a BIN open, the value each equation gives is shown) and <b>table shape</b> (rows and columns swapped, which only changes how it is shown, are counted apart from
+    dimensions that really differ). The file's own header is quoted so you can see where each came from. It tells you what the files say, not which is right:
+    check a differing scaling against a BIN or a log. <b>Copy report</b> and <b>Save report</b> give the whole list.
 </p>
 <p>
     <b>Protected XDFs.</b> Some XDFs (often named <code>Operating System ... .xdf</code> or <code>OS... .xdf</code>) are protected by their author and are
@@ -109,7 +123,7 @@
 <p>
     The menu bar across the top has <b>File</b> (Add BIN, Import BIN from S-record or Intel HEX, Patch BIN from S-record or Intel HEX, Save As, Send to Flash,
     Recent BINs, Projects, Open current project folder, Reference BINs folder),
-    <b>Definitions</b> (Open XDF, Auto-detect, New table, Create definition from this BIN, Find tables from a similar BIN, Import definitions from CSV,
+    <b>Definitions</b> (Open XDF, Auto-detect, Open XDF from a web address, Compare two XDF files, Choose XDF folder, Show XDF folder, New table, Create definition from this BIN, Find tables from a similar BIN, Import definitions from CSV,
     Export definitions to CSV, Check definition against this BIN, Bulk edit, Undo definition change, Save edits into an XDF file, Save as my definition),
     <b>Tools</b> (Swap segments, Segment files, Undo segment swap, VE wizard, Log map, Compare workbench, Hex view),
     <b>Records</b> (Open change log, Export data to text file, Export notes) and <b>Checks</b> (Check checksums, Compare with a matching BIN, Compare with BIN).
@@ -422,7 +436,7 @@
         open BIN: the same kind of segment, at the same place and size, in an image of the same size. Those seen with the same operating system come first;
         stock segments only. When the catalogue recognises your BIN's own engine or transmission calibration, the ones that state the same engine or transmission are listed first (nothing is hidden because a label differs). <b>Use</b> downloads the archive BIN the segment came from, checks it against the archive's checksum, loads it as the donor and ticks the segment,
         and then it is the ordinary swap with all the checks above.
-        <br/>This is the only part of the Tuner that uses the internet, and it is <b>off until you agree</b> (the first click asks). Only the addresses of public files are
+        <br/>This is one of two things in the Tuner that use the internet (the other is an XDF download you start yourself), and it is <b>off until you agree</b> (the first click asks). Only the addresses of public files are
         requested: nothing about your BIN or you is sent. The list is kept for the next time you are offline. To switch it off again, set <code>UseCatalogue</code> to
         <code>false</code> in <code>settings.json</code>.</li>
 </ul>

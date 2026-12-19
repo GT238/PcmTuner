@@ -6,7 +6,7 @@
   -->
   <PropertyGroup>
     <!-- Raise this to match the tag (v0.2.3-prototype = 0.2.3) in the commit before tagging a release; the About page shows it. -->
-    <PcmTunerVersion>0.2.10</PcmTunerVersion>
+    <PcmTunerVersion>0.2.11</PcmTunerVersion>
     <Version>$(PcmTunerVersion)</Version>
   </PropertyGroup>
 

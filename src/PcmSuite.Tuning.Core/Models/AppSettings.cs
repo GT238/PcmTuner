@@ -20,7 +20,7 @@ namespace PcmSuite.Tuning.Core.Models
 
         /// <summary>
         /// Allow the Tuner to read the Tuning Files archive over the internet (the segment swap's "From the catalogue"). Off until the person
-        /// switches it on; nothing else in the Tuner contacts the internet, and what is sent is only the address of a public file.
+        /// switches it on; nothing else, except an XDF download the person starts, contacts the internet, and what is sent is only the address of a public file.
         /// </summary>
         public bool UseCatalogue { get; set; } = false;
 

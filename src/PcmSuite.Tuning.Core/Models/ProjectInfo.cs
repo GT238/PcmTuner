@@ -235,9 +235,8 @@ namespace PcmSuite.Tuning.Core.Models
         /// <summary>The projects folder in use: the one chosen in settings, else "PcmTuner Projects" in Documents (see <see cref="ProjectsLocation"/>).</summary>
         public static string DefaultProjectsRoot => ProjectsLocation.Root;
 
-        /// <summary>Shared XDF library folder — one copy of each XDF, referenced by all projects.</summary>
-        public static string XdfLibraryFolder =>
-            Path.Combine(DefaultProjectsRoot, "XDFs");
+        /// <summary>Shared XDF library folder — one copy of each XDF, referenced by all projects. The person can choose another folder (see <see cref="XdfLocation"/>).</summary>
+        public static string XdfLibraryFolder => XdfLocation.Folder;
 
         /// <summary>Shared folder of reference BINs (factory files and others), for comparing against. See <see cref="StockBins"/>.</summary>
         public static string StockBinsFolder =>
