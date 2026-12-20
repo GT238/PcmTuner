@@ -6,6 +6,10 @@ These files are PCM Hammer's logger for Avalonia (`Apps/UI/Avalonia/PCMLoggerAva
 
 Namespaces and file names are kept as they were so the two can be compared with a diff.
 
+## Display follows the selection (Tuner change)
+
+In PCM Hammer's logger the gauges and strip charts come from a dashboard package, separate from the log profile. Here `MainWindowViewModel.RebuildDisplay` / `BuildDisplay` generate them from the enabled Parameters rows (one gauge and one trace each, six traces to a monitor tab), and `StartPlayback` builds them from the loaded recording's columns. A loaded `.plz`/`.adx` supplies only per-value appearance.
+
 ## What was changed
 
 - Left out: the phone layout (`MobileMainView`), the Android folders and every `#if ANDROID` block, the app and window shell, and the logger's own theme

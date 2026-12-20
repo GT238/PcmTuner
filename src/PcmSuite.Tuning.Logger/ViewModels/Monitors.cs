@@ -150,9 +150,9 @@ public sealed class MonitorTab
     }
 
     /// <summary>Add a trace (used when building a playback tab from a loaded log's columns).</summary>
-    public MonitorSeries AddSeries(string title, string units, double rangeLow, double rangeHigh)
+    public MonitorSeries AddSeries(string title, string units, double rangeLow, double rangeHigh, string? parameterId = null)
     {
-        MonitorSeries series = new(title, units, Palette[this.Series.Count % Palette.Length], rangeLow, rangeHigh);
+        MonitorSeries series = new(title, units, Palette[this.Series.Count % Palette.Length], rangeLow, rangeHigh, parameterId);
         this.Series.Add(series);
         return series;
     }

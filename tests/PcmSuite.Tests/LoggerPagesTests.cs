@@ -1,3 +1,4 @@
+using PcmHacking;
 using PCMLoggerAvalonia.Services;
 using PCMLoggerAvalonia.ViewModels;
 using Xunit;
@@ -53,6 +54,77 @@ namespace PcmSuite.Tests
             Assert.False(vm.IsLogging);
             Assert.NotEmpty(vm.Gauges);
             Assert.NotEmpty(vm.Monitors);
+            vm.Shutdown();
+        }
+
+        private static MainWindowViewModel ViewModelWithParameters(out List<ParameterRow> rows)
+        {
+            PlatformPaths.ResourceDirectory = Path.Combine(AppContext.BaseDirectory, "LiveData");
+            ParameterDatabase database = new(PlatformPaths.ResourceDirectory);
+            database.LoadDatabase();
+
+            MainWindowViewModel vm = new();
+            vm.PopulateParameterRows(database.ListParametersBySupportedOs(12212156).OrderBy(p => p.Name).ToList());
+            rows = vm.ParameterRows.ToList();
+            return vm;
+        }
+
+        [Fact]
+        public void The_gauges_and_strip_chart_follow_the_selected_parameters()
+        {
+            MainWindowViewModel vm = ViewModelWithParameters(out List<ParameterRow> rows);
+
+            foreach (ParameterRow row in rows.Where(r => r.SelectedConversion != null).Take(17))
+            {
+                row.Enabled = true;
+            }
+
+            Assert.Equal(17, vm.Gauges.Count);
+            Assert.Equal(17, vm.Monitors.Sum(m => m.Series.Count));
+            Assert.Equal(3, vm.Monitors.Count);
+            Assert.All(vm.Monitors, m => Assert.InRange(m.Series.Count, 1, 6));
+            Assert.Equal(
+                vm.ParameterRows.Where(r => r.Enabled).Select(r => r.Id).OrderBy(x => x),
+                vm.Gauges.Select(g => g.ParameterId).OrderBy(x => x));
+
+            // Untick one and it leaves both.
+            ParameterRow first = rows.First(r => r.Enabled);
+            first.Enabled = false;
+            Assert.Equal(16, vm.Gauges.Count);
+            Assert.DoesNotContain(vm.Gauges, g => g.ParameterId == first.Id);
+            Assert.DoesNotContain(vm.Monitors.SelectMany(m => m.Series), s => s.ParameterId == first.Id);
+            vm.Shutdown();
+        }
+
+        [Fact]
+        public void A_recording_is_shown_with_every_one_of_its_columns_and_the_gauges_follow_the_play_head()
+        {
+            MainWindowViewModel vm = ViewModelWithParameters(out _);
+
+            DateTime start = new(2026, 12, 19, 12, 0, 0, DateTimeKind.Utc);
+            List<LoggedColumn> columns = new();
+            for (int c = 0; c < 9; c++)
+            {
+                columns.Add(new LoggedColumn("Col" + c, null, "Col" + c, "u"));
+            }
+
+            List<DateTime> times = new();
+            List<double[]> samples = new();
+            for (int r = 0; r < 10; r++)
+            {
+                times.Add(start.AddSeconds(r));
+                samples.Add(Enumerable.Range(0, 9).Select(c => c * 100.0 + r).ToArray());
+            }
+
+            vm.StartPlayback(new LoggedData(columns, times, samples, 0), "test.csv");
+
+            Assert.True(vm.IsPlayback);
+            Assert.Equal(9, vm.Gauges.Count);
+            Assert.Equal(9, vm.Monitors.Sum(m => m.Series.Count));
+            Assert.Equal("309", vm.Gauges.First(g => g.ParameterId == "Col3").ValueText.Replace(".00", "").Replace(".0", ""));
+
+            vm.PlaybackSeconds = 2;   // the play-head moves, and the gauges with it
+            Assert.Equal("302", vm.Gauges.First(g => g.ParameterId == "Col3").ValueText.Replace(".00", "").Replace(".0", ""));
             vm.Shutdown();
         }
     }
