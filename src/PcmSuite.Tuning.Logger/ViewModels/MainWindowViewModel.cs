@@ -205,7 +205,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public string PauseButtonText => this.IsMonitorPaused ? "Resume" : "Pause";
 
     // --- Log playback (scrub through a loaded log) ------------------------------------------------
-    private MonitorTab? _playbackTab;
+    private readonly Dictionary<string, List<(DateTime T, double V)>> _playbackPoints = new();
     private DateTime _playbackStart;
 
     /// <summary>True while a loaded log is shown on the strip chart (the scrub bar is visible).</summary>
@@ -230,6 +230,7 @@ public partial class MainWindowViewModel : ViewModelBase
         if (this.IsPlayback)
         {
             this.PlaybackNow = _playbackStart + TimeSpan.FromSeconds(value);
+            this.UpdatePlaybackGauges();
         }
     }
 
@@ -328,14 +329,11 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Build a Playback monitor tab with one trace per column in the loaded log (auto-ranged),
-    /// select it, and set up the scrub bar over the log's time span.</summary>
-    private void StartPlayback(LoggedData data, string name)
+    /// <summary>Show a loaded log the same way live data is shown: one trace and one gauge per column in
+    /// the recording, with the scrub bar over its time span. The display is built from what was recorded,
+    /// not from whatever is currently selected.</summary>
+    internal void StartPlayback(LoggedData data, string name)
     {
-        this.ExitPlayback();
-
-        // Resolve each column to a parameter id (when a database is loaded), so a column can match a
-        // monitor series by id even where the series' label differs from the parameter name.
         Dictionary<string, string> nameToId = new(StringComparer.OrdinalIgnoreCase);
         if (_database != null)
         {
@@ -345,85 +343,49 @@ public partial class MainWindowViewModel : ViewModelBase
             }
         }
 
-        // Pre-build each column's points and resolved id.
-        List<(DateTime, double)>[] columnPoints = new List<(DateTime, double)>[data.Columns.Count];
-        string?[] columnId = new string?[data.Columns.Count];
-        bool[] consumed = new bool[data.Columns.Count];
+        List<DisplayItem> items = new();
+        _playbackPoints.Clear();
+        HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
         for (int i = 0; i < data.Columns.Count; i++)
         {
-            List<(DateTime, double)> points = new(data.Samples.Count);
+            string columnName = data.Columns[i].Name;
+            string id = nameToId.TryGetValue(columnName, out string? resolved) ? resolved : columnName;
+            if (!seen.Add(id))
+            {
+                continue;
+            }
+
+            List<(DateTime T, double V)> points = new(data.Samples.Count);
             for (int r = 0; r < data.Samples.Count; r++)
             {
                 points.Add((data.Timestamps[r], data.Samples[r][i]));
             }
 
-            columnPoints[i] = points;
-            columnId[i] = nameToId.TryGetValue(data.Columns[i].Name, out string? id) ? id : null;
+            // The parameter's own scale when it is known (connected), so a trace reads as it did live;
+            // otherwise the span of the recorded values.
+            Conversion? known = this.ParameterRows.FirstOrDefault(r => r.Id == id)?.Parameter.Conversions
+                .FirstOrDefault(c => c.Units == data.Columns[i].Units);
+            (double low, double high) = known != null && known.HasRange
+                ? (known.RangeLow, known.RangeHigh)
+                : ColumnRange(data, i);
+            double span = high - low;
+            int digits = known != null ? DigitsOf(known.Format) : span >= 1000 ? 0 : span >= 100 ? 1 : 2;
+            items.Add(new DisplayItem(id, columnName, data.Columns[i].Units, low, high, digits, false, null));
+            _playbackPoints[id] = points;
         }
 
-        // Feed the existing monitor tabs (Engine, Fuelling): each series takes the matching column by
-        // parameter id, or by name when no database is loaded. Series with no column in the log clear.
-        foreach (MonitorTab tab in this.Monitors)
+        this.BuildDisplay(items, keepHistory: false);
+        foreach (DisplayItem item in items)
         {
-            foreach (MonitorSeries series in tab.Series)
+            if (_seriesByPid.TryGetValue(item.Id, out List<MonitorSeries>? list))
             {
-                int match = -1;
-                for (int i = 0; i < data.Columns.Count; i++)
+                foreach (MonitorSeries series in list)
                 {
-                    if (consumed[i])
-                    {
-                        continue;
-                    }
-
-                    bool idMatch = !string.IsNullOrEmpty(series.ParameterId) && columnId[i] == series.ParameterId;
-                    bool nameMatch = string.Equals(data.Columns[i].Name, series.Title, StringComparison.OrdinalIgnoreCase);
-                    if (idMatch || nameMatch)
-                    {
-                        match = i;
-                        break;
-                    }
-                }
-
-                if (match >= 0)
-                {
-                    series.SetPoints(columnPoints[match]);
-                    series.Visible = true;
-                    consumed[match] = true;
-                }
-                else
-                {
-                    series.Clear();
+                    series.SetPoints(_playbackPoints[item.Id]);
                 }
             }
         }
 
-        // Anything the standard monitors didn't claim goes on an auto-created Log tab.
-        List<int> leftover = new();
-        for (int i = 0; i < data.Columns.Count; i++)
-        {
-            if (!consumed[i])
-            {
-                leftover.Add(i);
-            }
-        }
-
-        if (leftover.Count > 0)
-        {
-            MonitorTab log = new("Log: " + name, 20);
-            for (int k = 0; k < leftover.Count; k++)
-            {
-                int i = leftover[k];
-                (double low, double high) = ColumnRange(data, i);
-                MonitorSeries series = log.AddSeries(data.Columns[i].Name, data.Columns[i].Units, low, high);
-                series.Visible = k < 6;   // keep a wide overflow readable; the rest are in the Traces menu
-                series.SetPoints(columnPoints[i]);
-            }
-
-            this.Monitors.Add(log);
-            _playbackTab = log;
-        }
-
-        // Scrub over the whole span; show a tab that actually has data.
         _playbackStart = data.Timestamps[0];
         DateTime end = data.Timestamps[data.Timestamps.Count - 1];
         this.PlaybackMaxSeconds = Math.Max(0, (end - _playbackStart).TotalSeconds);
@@ -431,9 +393,51 @@ public partial class MainWindowViewModel : ViewModelBase
         this.IsPlayback = true;
         this.PlaybackSeconds = this.PlaybackMaxSeconds;   // start at the end (triggers PlaybackNow)
         this.PlaybackNow = _playbackStart + TimeSpan.FromSeconds(this.PlaybackSeconds);
+        this.UpdatePlaybackGauges();
+    }
 
-        bool anyStandardMatched = consumed.Any(c => c);
-        this.SelectedMonitor = anyStandardMatched ? this.Monitors.FirstOrDefault() : (_playbackTab ?? this.Monitors.FirstOrDefault());
+    /// <summary>Set every gauge to the loaded log's value at the play-head.</summary>
+    private void UpdatePlaybackGauges()
+    {
+        if (!this.IsPlayback || this.PlaybackNow == null)
+        {
+            return;
+        }
+
+        DateTime at = this.PlaybackNow.Value;
+        foreach (KeyValuePair<string, List<(DateTime T, double V)>> entry in _playbackPoints)
+        {
+            if (!_gaugesById.TryGetValue(entry.Key, out List<GaugeTile>? gauges))
+            {
+                continue;
+            }
+
+            List<(DateTime T, double V)> points = entry.Value;
+            int lo = 0;
+            int hi = points.Count - 1;
+            int found = -1;
+            while (lo <= hi)
+            {
+                int mid = (lo + hi) / 2;
+                if (points[mid].T <= at) { found = mid; lo = mid + 1; } else { hi = mid - 1; }
+            }
+
+            if (found < 0)
+            {
+                continue;
+            }
+
+            double value = points[found].V;
+            if (double.IsNaN(value))
+            {
+                continue;
+            }
+
+            foreach (GaugeTile gauge in gauges)
+            {
+                gauge.SetValue(value);
+            }
+        }
     }
 
     /// <summary>Min..max of a loaded column (ignoring unparseable values), padded a little.</summary>
@@ -493,21 +497,19 @@ public partial class MainWindowViewModel : ViewModelBase
         this.PlaybackSeconds = this.PlaybackMaxSeconds;
     }
 
-    /// <summary>Leave playback: drop the Playback tab and return the chart to live.</summary>
+    /// <summary>Leave playback: put the live selection's gauges and traces back.</summary>
     private void ExitPlayback()
     {
-        // Remove the overflow Log tab and clear any loaded points fed into the standard tabs.
-        if (_playbackTab != null)
-        {
-            this.Monitors.Remove(_playbackTab);
-            _playbackTab = null;
-        }
-
         if (this.IsPlayback)
         {
-            foreach (MonitorTab tab in this.Monitors)
+            _playbackPoints.Clear();
+            if (this.ParameterRows.Count > 0)
             {
-                tab.Clear();
+                this.RebuildDisplay();
+            }
+            else
+            {
+                this.BuildFromPackage(_sourcePackage);
             }
         }
 
@@ -515,11 +517,6 @@ public partial class MainWindowViewModel : ViewModelBase
         this.PlaybackNow = null;
         this.PlaybackMaxSeconds = 0;
         this.PlaybackSeconds = 0;
-
-        if (this.SelectedMonitor == null || !this.Monitors.Contains(this.SelectedMonitor))
-        {
-            this.SelectedMonitor = this.Monitors.FirstOrDefault();
-        }
     }
 
     [RelayCommand]
@@ -673,7 +670,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private bool _suppressReadingRebuild;
 
     /// <summary>Build the Parameters-tab rows from the supported PIDs and watch them for changes.</summary>
-    private void PopulateParameterRows(IEnumerable<Parameter> parameters)
+    internal void PopulateParameterRows(IEnumerable<Parameter> parameters)
     {
         this.ParameterRows.Clear();
         foreach (Parameter parameter in parameters)
@@ -764,6 +761,12 @@ public partial class MainWindowViewModel : ViewModelBase
         }
 
         this.HasZoomedReadings = this.ZoomedReadings.Count > 0;
+
+        // The gauges and strip chart follow the same selection.
+        if (!this.IsPlayback && this.ParameterRows.Count > 0)
+        {
+            this.RebuildDisplay();
+        }
     }
 
     /// <summary>The log columns for the enabled parameters - what Start logs.</summary>
@@ -886,7 +889,17 @@ public partial class MainWindowViewModel : ViewModelBase
                 ? LoggerPackage.FromAdx(AdxDocument.Load(path), Path.GetFileName(path))
                 : PlzFormat.Load(path);
 
-            this.BuildFromPackage(package);
+            if (this.ParameterRows.Count > 0)
+            {
+                // The selection decides what is shown; the file only supplies how each gauge looks.
+                _sourcePackage = package;
+                this.RebuildDisplay();
+            }
+            else
+            {
+                this.BuildFromPackage(package);
+            }
+
             this.StatusText = isAdx
                 ? $"Imported TunerPro dashboard '{Path.GetFileName(path)}'."
                 : $"Loaded dashboard '{Path.GetFileName(path)}'.";
@@ -1139,6 +1152,151 @@ public partial class MainWindowViewModel : ViewModelBase
         _queryTimeRow.Value = "--";
         this.UpdateDeviceSummary();
         this.BuildFromPackage(DefaultLoggerPackage.Create());
+    }
+
+    // --- One selection drives everything --------------------------------------------------------
+    // The enabled rows on the Parameters tab are the single list of variables. They decide what is
+    // requested from the PCM, what the Live Values page shows, which gauges and strip-chart traces
+    // exist, and what the recording contains. A dashboard file (.plz/.adx) only supplies appearance
+    // (kind, range, alarms, colours) for a variable it names.
+
+    /// <summary>Traces per monitor tab; a longer selection continues on further tabs.</summary>
+    private const int TracesPerMonitor = 6;
+
+    private sealed record DisplayItem(
+        string Id, string Title, string Units, double Low, double High, int Digits, bool Indicator, GaugeLayout? Template);
+
+    private static int DigitsOf(string? format)
+    {
+        int dot = (format ?? string.Empty).IndexOf('.');
+        if (dot < 0)
+        {
+            return 0;
+        }
+
+        int count = 0;
+        for (int i = dot + 1; i < format!.Length && (format[i] == '0' || format[i] == '#'); i++)
+        {
+            count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>Rebuild the gauges and monitors from the enabled parameter rows.</summary>
+    private void RebuildDisplay()
+    {
+        DashboardLayout? dashboard = _sourcePackage.Dashboards.FirstOrDefault();
+        List<DisplayItem> items = new();
+        foreach (ParameterRow row in this.ParameterRows)
+        {
+            Conversion? conversion = row.Enabled ? row.SelectedConversion : null;
+            if (conversion == null)
+            {
+                continue;
+            }
+
+            GaugeLayout? template = dashboard?.Gauges.FirstOrDefault(g =>
+                string.Equals(g.PidId, row.Id, StringComparison.OrdinalIgnoreCase) && g.Units == conversion.Units);
+
+            (double low, double high) = template != null
+                ? (template.RangeLow, template.RangeHigh)
+                : conversion.HasRange ? (conversion.RangeLow, conversion.RangeHigh) : (0.0, 100.0);
+
+            items.Add(new DisplayItem(
+                row.Id, row.Name, conversion.Units, low, high,
+                template?.Digits ?? DigitsOf(conversion.Format), conversion.IsBitMapped, template));
+        }
+
+        this.BuildDisplay(items, keepHistory: true);
+    }
+
+    /// <summary>Make one gauge and one strip-chart trace for each item, laid out to fit.</summary>
+    private void BuildDisplay(List<DisplayItem> items, bool keepHistory)
+    {
+        // Keep what is already on screen for a variable that stays: the gauge (with any edits made to it)
+        // and the trace's history.
+        Dictionary<string, GaugeTile> oldTiles = new();
+        foreach (GaugeTile tile in this.Gauges)
+        {
+            oldTiles.TryAdd(tile.ParameterId + "|" + tile.Units, tile);
+        }
+
+        Dictionary<string, List<(DateTime T, double V)>> oldPoints = new();
+        if (keepHistory)
+        {
+            foreach (MonitorTab tab in this.Monitors)
+            {
+                foreach (MonitorSeries series in tab.Series)
+                {
+                    oldPoints.TryAdd(series.ParameterId + "|" + series.Units, series.Points.ToList());
+                }
+            }
+        }
+
+        string? previousTab = this.SelectedMonitor?.Title;
+
+        this.Gauges.Clear();
+        this.Monitors.Clear();
+        _seriesByPid.Clear();
+
+        int count = items.Count;
+        int columns = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(count * 1.8)));
+        int rows = Math.Max(1, (int)Math.Ceiling(count / (double)columns));
+        for (int i = 0; i < count; i++)
+        {
+            DisplayItem item = items[i];
+            if (!oldTiles.TryGetValue(item.Id + "|" + item.Units, out GaugeTile? tile))
+            {
+                GaugeLayout layout = item.Template ?? new GaugeLayout
+                {
+                    Kind = item.Indicator ? GaugeKind.Indicator : GaugeKind.Round,
+                    PidId = item.Id,
+                    Title = item.Title,
+                    Units = item.Units,
+                    RangeLow = item.Low,
+                    RangeHigh = item.High,
+                    Digits = item.Digits,
+                };
+
+                tile = new GaugeTile(layout);
+            }
+
+            tile.Left = (i % columns) / (double)columns;
+            tile.Top = (i / columns) / (double)rows;
+            tile.RelWidth = 1.0 / columns;
+            tile.RelHeight = 1.0 / rows;
+            this.Gauges.Add(tile);
+        }
+
+        this.ReindexGauges();
+
+        int tabCount = Math.Max(1, (int)Math.Ceiling(count / (double)TracesPerMonitor));
+        for (int t = 0; t < tabCount && count > 0; t++)
+        {
+            MonitorTab tab = new(tabCount == 1 ? "Selected" : "Selected " + (t + 1), 20);
+            for (int i = t * TracesPerMonitor; i < Math.Min(count, (t + 1) * TracesPerMonitor); i++)
+            {
+                DisplayItem item = items[i];
+                MonitorSeries series = tab.AddSeries(item.Title, item.Units, item.Low, item.High, item.Id);
+                if (oldPoints.TryGetValue(item.Id + "|" + item.Units, out List<(DateTime T, double V)>? points))
+                {
+                    series.SetPoints(points);
+                }
+
+                if (!_seriesByPid.TryGetValue(item.Id, out List<MonitorSeries>? list))
+                {
+                    list = new List<MonitorSeries>();
+                    _seriesByPid[item.Id] = list;
+                }
+
+                list.Add(series);
+            }
+
+            this.Monitors.Add(tab);
+        }
+
+        this.SelectedMonitor = this.Monitors.FirstOrDefault(m => m.Title == previousTab) ?? this.Monitors.FirstOrDefault();
     }
 
     /// <summary>
