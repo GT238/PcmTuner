@@ -157,5 +157,73 @@ namespace PcmSuite.Tests
 
             vm.Shutdown();
         }
+
+        [Fact]
+        public void A_saved_setup_brings_back_the_values_the_units_and_the_layout()
+        {
+            MainWindowViewModel first = ViewModelWithParameters(out List<ParameterRow> rows);
+            foreach (ParameterRow row in rows.Where(r => r.SelectedConversion != null).Take(9))
+            {
+                row.Enabled = true;
+            }
+
+            ParameterRow zoomed = rows.First(r => r.Enabled);
+            zoomed.Zoom = true;
+
+            // Move a gauge, as a drag would.
+            GaugeTile moved = first.Gauges[2];
+            moved.Left = 0.31;
+            moved.Top = 0.42;
+            first.NoteGaugeMoved(moved);
+
+            string path = Path.Combine(Path.GetTempPath(), "setup-" + Guid.NewGuid().ToString("N") + ".plz");
+            try
+            {
+                PcmHacking.PlzFormat.Save(path, first.BuildSetupPackage("test.plz"));
+
+                MainWindowViewModel second = ViewModelWithParameters(out List<ParameterRow> others);
+                second.ApplySetup(PcmHacking.PlzFormat.Load(path), "test.plz");
+
+                Assert.Equal(
+                    rows.Where(r => r.Enabled).Select(r => r.Id).OrderBy(x => x),
+                    others.Where(r => r.Enabled).Select(r => r.Id).OrderBy(x => x));
+                Assert.True(others.First(r => r.Id == zoomed.Id).Zoom);
+                Assert.Equal(first.Gauges.Count, second.Gauges.Count);
+                Assert.Equal(first.Monitors.Select(m => m.Title), second.Monitors.Select(m => m.Title));
+
+                GaugeTile same = second.Gauges.First(g => g.ParameterId == moved.ParameterId);
+                Assert.Equal(0.31, same.Left, 3);
+                Assert.Equal(0.42, same.Top, 3);
+                second.Shutdown();
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+
+            first.Shutdown();
+        }
+
+        [Fact]
+        public void A_gauge_that_was_moved_stays_where_it_was_put_when_values_are_ticked()
+        {
+            MainWindowViewModel vm = ViewModelWithParameters(out List<ParameterRow> rows);
+            foreach (ParameterRow row in rows.Where(r => r.SelectedConversion != null).Take(6))
+            {
+                row.Enabled = true;
+            }
+
+            GaugeTile moved = vm.Gauges[1];
+            moved.Left = 0.55;
+            moved.Top = 0.1;
+            vm.NoteGaugeMoved(moved);
+            string id = moved.ParameterId;
+
+            rows.First(r => !r.Enabled && r.SelectedConversion != null).Enabled = true;
+
+            GaugeTile after = vm.Gauges.First(g => g.ParameterId == id);
+            Assert.Equal(0.55, after.Left, 3);
+            vm.Shutdown();
+        }
     }
 }

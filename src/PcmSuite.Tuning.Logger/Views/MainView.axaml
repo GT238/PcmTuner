@@ -23,6 +23,12 @@
             <Button Content="{Binding StartStopButtonText}" Command="{Binding ToggleLoggingCommand}" MinWidth="110"/>
             <Button Content="{Binding RecordButtonText}" Command="{Binding ToggleRecordingCommand}"
                     IsEnabled="{Binding IsLogging}" MinWidth="110"/>
+            <Button Content="Open…" Command="{Binding OpenSetupCommand}" Margin="18,0,0,0"
+                    ToolTip.Tip="Open a saved setup (.plz), a log profile or a TunerPro dashboard"/>
+            <Button Content="Save…" Command="{Binding SaveSetupCommand}"
+                    ToolTip.Tip="Save the ticked values and the gauge and chart layout in one file"/>
+            <TextBlock Text="{Binding ProfileName}" VerticalAlignment="Center" Opacity="0.7" Margin="6,0,0,0"
+                       TextTrimming="CharacterEllipsis" MaxWidth="320"/>
         </StackPanel>
 
         <!-- Content: the tab bar on the left, the always-visible live-value pane on the right -->
@@ -105,10 +111,8 @@
             <!-- Parameters: every supported PID; tick Enable to log it (the WinForms Parameters tab) -->
             <TabItem Header="Parameters">
                 <Grid RowDefinitions="Auto,Auto,*">
-                    <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,6">
-                        <Button Grid.Column="0" Content="Open Profile" Command="{Binding OpenProfileCommand}" Margin="0,0,6,0"/>
-                        <Button Grid.Column="1" Content="Save Profile" Command="{Binding SaveProfileCommand}" Margin="0,0,10,0"/>
-                        <TextBox Grid.Column="2" Watermark="Search…" Text="{Binding ParameterFilter}"/>
+                    <Grid Grid.Row="0" ColumnDefinitions="*" Margin="0,0,0,6">
+                        <TextBox Grid.Column="0" Watermark="Search…" Text="{Binding ParameterFilter}"/>
                     </Grid>
                     <Grid Grid.Row="1" ColumnDefinitions="60,60,*,150" Margin="2,2,2,4">
                         <TextBlock Grid.Column="0" Text="Enable" FontWeight="SemiBold" HorizontalAlignment="Center"/>
@@ -201,8 +205,6 @@
                 <Grid RowDefinitions="Auto,*">
                     <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
                         <Button Content="Add Gauge…" Click="AddGauge_Click"/>
-                        <Button Content="Load Dashboard…" Command="{Binding LoadDashboardCommand}"/>
-                        <Button Content="Save Dashboard…" Command="{Binding SaveDashboardCommand}"/>
                         <TextBlock Text="Double-click to edit · drag to move · right-click to remove"
                                    VerticalAlignment="Center" FontSize="11" Opacity="0.6" Margin="6,0,0,0"/>
                     </StackPanel>

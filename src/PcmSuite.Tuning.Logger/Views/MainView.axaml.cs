@@ -340,6 +340,11 @@ public partial class MainView : UserControl
 
     private void EndGaugeDrag()
     {
+        if (_dragging && _dragTile != null && this.DataContext is MainWindowViewModel moved)
+        {
+            moved.NoteGaugeMoved(_dragTile);
+        }
+
         _dragTile = null;
         _dragPanel = null;
         _dragging = false;

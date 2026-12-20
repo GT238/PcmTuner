@@ -10,6 +10,10 @@ Namespaces and file names are kept as they were so the two can be compared with 
 
 In PCM Hammer's logger the gauges and strip charts come from a dashboard package, separate from the log profile. Here `MainWindowViewModel.RebuildDisplay` / `BuildDisplay` generate them from the enabled Parameters rows (one gauge and one trace each, six traces to a monitor tab), and `StartPlayback` builds them from the loaded recording's columns. A loaded `.plz`/`.adx` supplies only per-value appearance.
 
+## One setup file (Tuner change)
+
+The separate Open/Save Profile and Load/Save Dashboard buttons are replaced by `OpenSetup`/`SaveSetup`, which read and write the shared `LoggerPackage` (.plz): values, gauge layout and chart tabs together. `.LogProfile` and `.adx` still open; Save can write a `.LogProfile`.
+
 ## What was changed
 
 - Left out: the phone layout (`MobileMainView`), the Android folders and every `#if ANDROID` block, the app and window shell, and the logger's own theme
