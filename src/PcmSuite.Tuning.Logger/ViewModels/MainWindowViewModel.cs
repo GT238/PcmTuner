@@ -854,107 +854,6 @@ public partial class MainWindowViewModel : ViewModelBase
         this.ReconfigureIfLogging();
     }
 
-    [RelayCommand]
-    private async Task LoadDashboard()
-    {
-        IStorageProvider? storage = GetStorageProvider();
-        if (storage == null)
-        {
-            return;
-        }
-
-        IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = "Load a dashboard",
-            AllowMultiple = false,
-            FileTypeFilter = new[]
-            {
-                new FilePickerFileType("Dashboards (.plz, .adx)") { Patterns = new[] { "*.plz", "*.adx" } },
-                new FilePickerFileType("PcmLogger dashboards (.plz)") { Patterns = new[] { "*.plz" } },
-                new FilePickerFileType("TunerPro definitions (.adx)") { Patterns = new[] { "*.adx" } },
-                new FilePickerFileType("All files") { Patterns = new[] { "*" } },
-            },
-        });
-
-        if (files.Count == 0)
-        {
-            return;
-        }
-
-        string path = files[0].Path.LocalPath;
-        try
-        {
-            bool isAdx = Path.GetExtension(path).Equals(".adx", StringComparison.OrdinalIgnoreCase);
-            LoggerPackage package = isAdx
-                ? LoggerPackage.FromAdx(AdxDocument.Load(path), Path.GetFileName(path))
-                : PlzFormat.Load(path);
-
-            if (this.ParameterRows.Count > 0)
-            {
-                // The selection decides what is shown; the file only supplies how each gauge looks.
-                _sourcePackage = package;
-                this.RebuildDisplay();
-            }
-            else
-            {
-                this.BuildFromPackage(package);
-            }
-
-            this.StatusText = isAdx
-                ? $"Imported TunerPro dashboard '{Path.GetFileName(path)}'."
-                : $"Loaded dashboard '{Path.GetFileName(path)}'.";
-        }
-        catch (Exception exception)
-        {
-            this.StatusText = "Load dashboard failed: " + exception.Message;
-        }
-    }
-
-    [RelayCommand]
-    private async Task SaveDashboard()
-    {
-        IStorageProvider? storage = GetStorageProvider();
-        if (storage == null)
-        {
-            return;
-        }
-
-        IStorageFile? file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            Title = "Save dashboard",
-            DefaultExtension = "plz",
-            SuggestedFileName = "dashboard.plz",
-            FileTypeChoices = new[] { new FilePickerFileType("PcmLogger dashboards (.plz)") { Patterns = new[] { "*.plz" } } },
-        });
-
-        if (file == null)
-        {
-            return;
-        }
-
-        string path = file.Path.LocalPath;
-        try
-        {
-            // Update the source package's dashboard with the current gauges, then write it back.
-            DashboardLayout? dashboard = _sourcePackage.Dashboards.FirstOrDefault();
-            if (dashboard != null)
-            {
-                dashboard.Gauges.Clear();
-                foreach (GaugeTile tile in this.Gauges)
-                {
-                    dashboard.Gauges.Add(tile.ToLayout());
-                }
-            }
-
-            PlzFormat.Save(path, _sourcePackage);
-            this.StatusText = $"Saved dashboard to '{Path.GetFileName(path)}'.";
-        }
-        catch (Exception exception)
-        {
-            this.StatusText = "Save dashboard failed: " + exception.Message;
-        }
-    }
-
     // --- Trouble Codes (mirrors the WinForms PcmLogger tab) --------------------------------------
     // The read/clear work lives in the shared PcmLibrary (Vehicle.ReadTroubleCodes / ClearTroubleCodes);
     // this only borrows the bus from the logging loop, calls the backend, and shows the result.
@@ -1183,6 +1082,19 @@ public partial class MainWindowViewModel : ViewModelBase
         return count;
     }
 
+    /// <summary>Where a value's gauge goes: where the user put it, else where the dashboard has it.</summary>
+    private (double Left, double Top, double Width, double Height)? GeometryOf(DisplayItem item)
+    {
+        if (_savedGeometry.TryGetValue(item.Id + "|" + item.Units, out (double, double, double, double) saved))
+        {
+            return saved;
+        }
+
+        return item.Template == null
+            ? null
+            : (item.Template.Left, item.Template.Top, item.Template.Width, item.Template.Height);
+    }
+
     /// <summary>Rebuild the gauges and monitors from the enabled parameter rows.</summary>
     private void RebuildDisplay()
     {
@@ -1208,11 +1120,23 @@ public partial class MainWindowViewModel : ViewModelBase
                 template?.Digits ?? DigitsOf(conversion.Format), conversion.IsBitMapped, template));
         }
 
-        this.BuildDisplay(items, keepHistory: true);
+        // Values the dashboard has a place for come first, in its reading order (top row left to right,
+        // then the next); the rest follow in list order.
+        items = items
+            .Select((item, index) => (item, index))
+            .OrderBy(x => this.GeometryOf(x.item) == null ? 1 : 0)
+            .ThenBy(x => this.GeometryOf(x.item)?.Top ?? 0)
+            .ThenBy(x => this.GeometryOf(x.item)?.Left ?? 0)
+            .ThenBy(x => x.index)
+            .Select(x => x.item)
+            .ToList();
+
+        this.BuildDisplay(items, keepHistory: true,
+            plan: _sourcePackage.Source.Kind == DefaultLoggerPackage.SourceKind ? null : _sourcePackage);
     }
 
     /// <summary>Make one gauge and one strip-chart trace for each item, laid out to fit.</summary>
-    private void BuildDisplay(List<DisplayItem> items, bool keepHistory)
+    private void BuildDisplay(List<DisplayItem> items, bool keepHistory, LoggerPackage? plan = null)
     {
         // Keep what is already on screen for a variable that stays: the gauge (with any edits made to it)
         // and the trace's history.
@@ -1241,44 +1165,114 @@ public partial class MainWindowViewModel : ViewModelBase
         _seriesByPid.Clear();
 
         int count = items.Count;
-        int columns = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(count * 1.8)));
-        int rows = Math.Max(1, (int)Math.Ceiling(count / (double)columns));
-        for (int i = 0; i < count; i++)
-        {
-            DisplayItem item = items[i];
-            if (!oldTiles.TryGetValue(item.Id + "|" + item.Units, out GaugeTile? tile))
-            {
-                GaugeLayout layout = item.Template ?? new GaugeLayout
-                {
-                    Kind = item.Indicator ? GaugeKind.Indicator : GaugeKind.Round,
-                    PidId = item.Id,
-                    Title = item.Title,
-                    Units = item.Units,
-                    RangeLow = item.Low,
-                    RangeHigh = item.High,
-                    Digits = item.Digits,
-                };
+        List<DisplayItem> placed = items.Where(i => this.GeometryOf(i) != null).ToList();
+        List<DisplayItem> extras = items.Where(i => this.GeometryOf(i) == null).ToList();
 
-                tile = new GaugeTile(layout);
+        // Values the dashboard has a place for keep that place and size. Anything else goes in a strip
+        // along the bottom (the dashboard shrinks a little to make room), or in a grid of its own when
+        // the dashboard knows none of them (a recording opened without a layout).
+        double dashboardHeight = placed.Count == 0 ? 0 : extras.Count == 0 ? 1.0 : 0.78;
+
+        GaugeTile MakeTile(DisplayItem item)
+        {
+            if (oldTiles.TryGetValue(item.Id + "|" + item.Units, out GaugeTile? existing))
+            {
+                return existing;
             }
 
-            tile.Left = (i % columns) / (double)columns;
-            tile.Top = (i / columns) / (double)rows;
-            tile.RelWidth = 1.0 / columns;
-            tile.RelHeight = 1.0 / rows;
+            GaugeLayout layout = item.Template ?? new GaugeLayout
+            {
+                Kind = item.Indicator ? GaugeKind.Indicator : GaugeKind.Round,
+                PidId = item.Id,
+                Title = item.Title,
+                Units = item.Units,
+                RangeLow = item.Low,
+                RangeHigh = item.High,
+                Digits = item.Digits,
+            };
+
+            return new GaugeTile(layout);
+        }
+
+        foreach (DisplayItem item in placed)
+        {
+            GaugeTile tile = MakeTile(item);
+            (double Left, double Top, double Width, double Height) place = this.GeometryOf(item)!.Value;
+            tile.Left = place.Left;
+            tile.Top = place.Top * dashboardHeight;
+            tile.RelWidth = place.Width;
+            tile.RelHeight = place.Height * dashboardHeight;
             this.Gauges.Add(tile);
+        }
+
+        if (extras.Count > 0)
+        {
+            double areaTop = dashboardHeight;
+            double areaHeight = 1.0 - areaTop;
+            int columns = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(extras.Count * (placed.Count == 0 ? 1.8 : 6.0))));
+            columns = Math.Min(columns, extras.Count);
+            int rows = (int)Math.Ceiling(extras.Count / (double)columns);
+            for (int i = 0; i < extras.Count; i++)
+            {
+                GaugeTile tile = MakeTile(extras[i]);
+                tile.Left = (i % columns) / (double)columns;
+                tile.Top = areaTop + areaHeight * (i / columns) / rows;
+                tile.RelWidth = 1.0 / columns;
+                tile.RelHeight = areaHeight / rows;
+                this.Gauges.Add(tile);
+            }
         }
 
         this.ReindexGauges();
 
-        int tabCount = Math.Max(1, (int)Math.Ceiling(count / (double)TracesPerMonitor));
-        for (int t = 0; t < tabCount && count > 0; t++)
+        // Chart tabs: as a saved setup groups them, then the rest six to a tab.
+        List<(string Title, List<DisplayItem> Items)> groups = new();
+        Dictionary<string, bool> shown = new(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> used = new(StringComparer.OrdinalIgnoreCase);
+        if (plan != null)
         {
-            MonitorTab tab = new(tabCount == 1 ? "Selected" : "Selected " + (t + 1), 20);
-            for (int i = t * TracesPerMonitor; i < Math.Min(count, (t + 1) * TracesPerMonitor); i++)
+            foreach (MonitorLayout layout in plan.Monitors.OrderBy(m => m.Order))
             {
-                DisplayItem item = items[i];
+                List<DisplayItem> members = new();
+                foreach (MonitorSeriesLayout seriesLayout in layout.Series)
+                {
+                    DisplayItem? match = items.FirstOrDefault(i =>
+                        !used.Contains(i.Id) && string.Equals(i.Id, seriesLayout.PidId, StringComparison.OrdinalIgnoreCase));
+                    if (match != null)
+                    {
+                        members.Add(match);
+                        used.Add(match.Id);
+                        shown[match.Id] = seriesLayout.Visible;
+                    }
+                }
+
+                if (members.Count > 0)
+                {
+                    groups.Add((layout.Title, members));
+                }
+            }
+        }
+
+        List<DisplayItem> rest = items.Where(i => !used.Contains(i.Id)).ToList();
+        string restName = groups.Count == 0 ? "Selected" : "Other";
+        int restTabs = (int)Math.Ceiling(rest.Count / (double)TracesPerMonitor);
+        for (int t = 0; t < restTabs; t++)
+        {
+            groups.Add((restTabs == 1 ? restName : restName + " " + (t + 1),
+                rest.Skip(t * TracesPerMonitor).Take(TracesPerMonitor).ToList()));
+        }
+
+        foreach ((string title, List<DisplayItem> members) in groups)
+        {
+            MonitorTab tab = new(title, 20);
+            foreach (DisplayItem item in members)
+            {
                 MonitorSeries series = tab.AddSeries(item.Title, item.Units, item.Low, item.High, item.Id);
+                if (shown.TryGetValue(item.Id, out bool visible))
+                {
+                    series.Visible = visible;
+                }
+
                 if (oldPoints.TryGetValue(item.Id + "|" + item.Units, out List<(DateTime T, double V)>? points))
                 {
                     series.SetPoints(points);
@@ -1490,7 +1484,15 @@ public partial class MainWindowViewModel : ViewModelBase
             }
 
             this.PopulateParameterRows(supported);
-            this.TryLoadDefaultProfile();
+            if (_pendingSetup != null)
+            {
+                LoggerPackage pending = _pendingSetup;
+                this.ApplySetup(pending, this.ProfileName);
+            }
+            else
+            {
+                this.TryLoadDefaultProfile();
+            }
 
             this.IsConnected = true;
             this.StatusText = $"Connected: {_device.GetDeviceType()}, OSID {_osid}.";
@@ -1507,52 +1509,77 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
-    private async Task OpenProfile()
+    // --- Setups: one file holds the ticked values and how they are shown ---------------------------
+    // A setup is PCM Hammer's .plz package: the values to log (with units and Zoom), the gauge layout and
+    // the chart tabs. Older .LogProfile files (values only) and TunerPro .adx files also open.
+
+    /// <summary>A setup opened before connecting; its values are ticked once the PCM is known.</summary>
+    private LoggerPackage? _pendingSetup;
+
+    /// <summary>Where the user has dragged a gauge to, by value and units, kept across rebuilds.</summary>
+    private readonly Dictionary<string, (double Left, double Top, double Width, double Height)> _savedGeometry = new();
+
+    /// <summary>Remember a gauge's place after it has been dragged.</summary>
+    public void NoteGaugeMoved(GaugeTile tile)
     {
-        if (!this.IsConnected || _database == null)
+        _savedGeometry[tile.ParameterId + "|" + tile.Units] = (tile.Left, tile.Top, tile.RelWidth, tile.RelHeight);
+    }
+
+    [RelayCommand]
+    private async Task OpenSetup()
+    {
+        IStorageProvider? storage = GetStorageProvider();
+        if (storage == null)
         {
-            this.StatusText = "Connect to a PCM before opening a profile.";
             return;
         }
 
+        IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Open a setup",
+            AllowMultiple = false,
+            FileTypeFilter = new[]
+            {
+                new FilePickerFileType("Setups, profiles and dashboards") { Patterns = new[] { "*.plz", "*.LogProfile", "*.adx" } },
+                new FilePickerFileType("Setups (.plz)") { Patterns = new[] { "*.plz" } },
+                new FilePickerFileType("Log profiles (.LogProfile)") { Patterns = new[] { "*.LogProfile" } },
+                new FilePickerFileType("TunerPro definitions (.adx)") { Patterns = new[] { "*.adx" } },
+                new FilePickerFileType("All files") { Patterns = new[] { "*" } },
+            },
+        });
+
+        if (files.Count == 0)
+        {
+            return;
+        }
+
+        string path = files[0].Path.LocalPath;
+        string name = Path.GetFileName(path);
         try
         {
-            IStorageProvider? storage = GetStorageProvider();
-            if (storage == null)
+            string extension = Path.GetExtension(path);
+            if (extension.Equals(".LogProfile", StringComparison.OrdinalIgnoreCase))
             {
-                return;
-            }
-
-            IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
-            {
-                Title = "Open a log profile",
-                AllowMultiple = false,
-                FileTypeFilter = new[]
+                if (!this.IsConnected || _database == null)
                 {
-                    new FilePickerFileType("Log profiles") { Patterns = new[] { "*.LogProfile" } },
-                    new FilePickerFileType("All files") { Patterns = new[] { "*" } },
-                },
-            });
+                    this.StatusText = "Connect to a PCM before opening a log profile (or open a .plz setup, which can be opened first).";
+                    return;
+                }
 
-            if (files.Count == 0)
+                LogProfileReader reader = new(_database, _osid, _logger);
+                _profile = reader.Read(path);
+                this.ApplyProfileToParameterRows(_profile);
+                this.ProfileName = name;
+                this.StatusText = $"Opened '{name}' ({this.Readings.Count - 1} values).";
+            }
+            else
             {
-                return;
+                LoggerPackage package = extension.Equals(".adx", StringComparison.OrdinalIgnoreCase)
+                    ? LoggerPackage.FromAdx(AdxDocument.Load(path), name)
+                    : PlzFormat.Load(path);
+                this.ApplySetup(package, name);
             }
 
-            string path = files[0].Path.LocalPath;
-
-            LogProfileReader reader = new(_database, _osid, _logger);
-            _profile = reader.Read(path);
-
-            // Apply the profile to the Parameters tab: enable the matching rows, set their units and
-            // zoom. The rows are the source of truth, so the live-value pane and Start follow from them.
-            this.ApplyProfileToParameterRows(_profile);
-
-            this.ProfileName = System.IO.Path.GetFileName(path);
-            this.StatusText = $"Loaded profile '{this.ProfileName}' ({this.Readings.Count} parameters).";
-
-            // Auto start logging if asked and already connected (the Configuration tab option).
             if (this.AutoStartLogging && this.IsConnected && !this.IsLogging)
             {
                 this.Start();
@@ -1560,19 +1587,78 @@ public partial class MainWindowViewModel : ViewModelBase
         }
         catch (Exception exception)
         {
-            this.StatusText = "Open profile failed: " + exception.Message;
+            this.StatusText = "Open failed: " + exception.Message;
         }
     }
 
-    /// <summary>Save the current Parameters-tab selection (enabled rows, with units and zoom) as a
-    /// .LogProfile, using the shared <see cref="LogProfileWriter"/>.</summary>
+    /// <summary>Tick the values a setup names, with their units and Zoom, and show them the way it lays
+    /// them out. Before a PCM is connected the setup is held and applied on connect.</summary>
+    internal void ApplySetup(LoggerPackage package, string name)
+    {
+        _sourcePackage = package;
+        _savedGeometry.Clear();
+        this.ProfileName = name;
+
+        if (this.ParameterRows.Count == 0)
+        {
+            _pendingSetup = package;
+            this.BuildFromPackage(package);
+            this.StatusText = $"Opened '{name}'. Its values are ticked when you connect.";
+            return;
+        }
+
+        _pendingSetup = null;
+        int missing = 0;
+        if (package.Pids.Count > 0)
+        {
+            _suppressReadingRebuild = true;
+            try
+            {
+                foreach (ParameterRow row in this.ParameterRows)
+                {
+                    row.Enabled = false;
+                }
+
+                foreach (PackagedPid pid in package.Pids)
+                {
+                    ParameterRow? row = this.ParameterRows.FirstOrDefault(r =>
+                        string.Equals(r.Id, pid.Id, StringComparison.OrdinalIgnoreCase));
+                    if (row == null)
+                    {
+                        missing++;
+                        continue;
+                    }
+
+                    if (!string.IsNullOrEmpty(pid.Units) && row.UnitOptions.Contains(pid.Units))
+                    {
+                        row.SelectedUnit = pid.Units;
+                    }
+
+                    row.Zoom = pid.Zoom;
+                    row.Enabled = true;
+                }
+            }
+            finally
+            {
+                _suppressReadingRebuild = false;
+            }
+        }
+
+        this.RebuildReadings();
+        this.ReconfigureIfLogging();
+
+        int count = this.ParameterRows.Count(r => r.Enabled);
+        this.StatusText = $"Opened '{name}': {count} values"
+            + (missing > 0 ? $", {missing} not available on this PCM." : ".");
+    }
+
     [RelayCommand]
-    private async Task SaveProfile()
+    private async Task SaveSetup()
     {
         List<LogColumn> columns = this.BuildSelectedColumns();
         if (columns.Count == 0)
         {
-            this.StatusText = "Enable parameters on the Parameters tab before saving a profile.";
+            this.StatusText = "Tick some values on the Parameters page before saving.";
             return;
         }
 
@@ -1584,12 +1670,13 @@ public partial class MainWindowViewModel : ViewModelBase
 
         IStorageFile? file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Save log profile",
-            DefaultExtension = "LogProfile",
-            SuggestedFileName = "Custom.LogProfile",
+            Title = "Save setup",
+            DefaultExtension = "plz",
+            SuggestedFileName = "Setup.plz",
             FileTypeChoices = new[]
             {
-                new FilePickerFileType("Log profiles (*.LogProfile)") { Patterns = new[] { "*.LogProfile" } },
+                new FilePickerFileType("Setup: values and layout (.plz)") { Patterns = new[] { "*.plz" } },
+                new FilePickerFileType("Log profile: values only (.LogProfile)") { Patterns = new[] { "*.LogProfile" } },
             },
         });
 
@@ -1601,21 +1688,96 @@ public partial class MainWindowViewModel : ViewModelBase
         string path = file.Path.LocalPath;
         try
         {
-            LogProfile profile = new();
-            foreach (LogColumn column in columns)
+            if (Path.GetExtension(path).Equals(".LogProfile", StringComparison.OrdinalIgnoreCase))
             {
-                profile.AddColumn(column);
+                LogProfile profile = new();
+                foreach (LogColumn column in columns)
+                {
+                    profile.AddColumn(column);
+                }
+
+                LogProfileWriter.Write(profile, path);
+                _profile = profile;
+            }
+            else
+            {
+                if (!Path.HasExtension(path))
+                {
+                    path += ".plz";
+                }
+
+                LoggerPackage package = this.BuildSetupPackage(Path.GetFileName(path));
+                PlzFormat.Save(path, package);
+                _sourcePackage = package;
+                _savedGeometry.Clear();
             }
 
-            LogProfileWriter.Write(profile, path);
-            _profile = profile;
             this.ProfileName = Path.GetFileName(path);
-            this.StatusText = $"Saved profile '{this.ProfileName}' ({columns.Count} parameters).";
+            this.StatusText = $"Saved '{this.ProfileName}' ({columns.Count} values).";
         }
         catch (Exception exception)
         {
-            this.StatusText = "Save profile failed: " + exception.Message;
+            this.StatusText = "Save failed: " + exception.Message;
         }
+    }
+
+    /// <summary>The ticked values and the gauges and charts as they are on screen now.</summary>
+    internal LoggerPackage BuildSetupPackage(string name)
+    {
+        LoggerPackage package = new()
+        {
+            Description = "Saved from the PCM Tuner Live tab.",
+            CreatedBy = "PCM Tuner",
+            Source = new PackagedSource { Kind = "manual", Name = name },
+            Communications = new PackagedCommunications { Osid = _osid },
+        };
+
+        foreach (ParameterRow row in this.ParameterRows)
+        {
+            Conversion? conversion = row.Enabled ? row.SelectedConversion : null;
+            if (conversion != null)
+            {
+                package.Pids.Add(new PackagedPid { Id = row.Id, Name = row.Name, Units = conversion.Units, Zoom = row.Zoom });
+            }
+        }
+
+        DashboardLayout dashboard = new() { Id = "dash1", Title = "Overview", Visible = true };
+        foreach (GaugeTile tile in this.Gauges)
+        {
+            dashboard.Gauges.Add(tile.ToLayout());
+        }
+
+        package.Dashboards.Add(dashboard);
+
+        int order = 0;
+        foreach (MonitorTab tab in this.Monitors)
+        {
+            MonitorLayout monitor = new()
+            {
+                Id = "mon" + order,
+                Title = tab.Title,
+                Order = order++,
+                TimeSpanSeconds = tab.WindowSeconds,
+            };
+
+            foreach (MonitorSeries series in tab.Series)
+            {
+                monitor.Series.Add(new MonitorSeriesLayout
+                {
+                    PidId = series.ParameterId,
+                    Title = series.Title,
+                    Units = series.Units,
+                    Color = (series.Color.R << 16) | (series.Color.G << 8) | series.Color.B,
+                    RangeLow = series.Range.Low,
+                    RangeHigh = series.Range.High,
+                    Visible = series.Visible,
+                });
+            }
+
+            package.Monitors.Add(monitor);
+        }
+
+        return package;
     }
 
     /// <summary>The Start/Stop Logging button: start when idle, stop when logging.</summary>
