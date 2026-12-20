@@ -1912,6 +1912,18 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
         }
 
         this.SelectedMonitor = this.Monitors.FirstOrDefault(m => m.Title == previousTab) ?? this.Monitors.FirstOrDefault();
+
+        // A value just ticked is shown on the chart straight away: go to the tab that holds it.
+        if (keepHistory && oldTiles.Count > 0)
+        {
+            DisplayItem? added = items.FirstOrDefault(i => !oldTiles.ContainsKey(i.Id + "|" + i.Units));
+            MonitorTab? home = added == null ? null : this.Monitors.FirstOrDefault(m =>
+                m.Series.Any(s => s.ParameterId == added.Id));
+            if (home != null)
+            {
+                this.SelectedMonitor = home;
+            }
+        }
     }
 
     /// <summary>
