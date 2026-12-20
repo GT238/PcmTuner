@@ -127,5 +127,35 @@ namespace PcmSuite.Tests
             Assert.Equal("302", vm.Gauges.First(g => g.ParameterId == "Col3").ValueText.Replace(".00", "").Replace(".0", ""));
             vm.Shutdown();
         }
+
+        [Fact]
+        public void Gauges_keep_the_dashboards_order_and_places_and_other_values_go_in_a_strip_below()
+        {
+            MainWindowViewModel vm = ViewModelWithParameters(out List<ParameterRow> rows);
+
+            // Selected in alphabetical order, as the Parameters list has them.
+            foreach (string id in new[] { "EngineSpeed", "ThrottlePosition", "MAFSensor", "AcceleratorPedalPosition" })
+            {
+                ParameterRow? row = rows.FirstOrDefault(r => r.Id == id);
+                if (row != null) { row.Enabled = true; }
+            }
+
+            List<string> ids = vm.Gauges.Select(g => g.ParameterId).ToList();
+            Assert.True(ids.IndexOf("EngineSpeed") < ids.IndexOf("ThrottlePosition"));
+            Assert.True(ids.IndexOf("ThrottlePosition") < ids.IndexOf("MAFSensor"));
+
+            GaugeTile speed = vm.Gauges.First(g => g.ParameterId == "EngineSpeed");
+            Assert.Equal(0.0, speed.Left);
+            Assert.Equal(0.0, speed.Top);
+
+            // A value the dashboard has no place for sits under all of them.
+            GaugeTile? extra = vm.Gauges.FirstOrDefault(g => g.ParameterId == "AcceleratorPedalPosition");
+            if (extra != null)
+            {
+                Assert.True(extra.Top >= vm.Gauges.Where(g => g != extra).Max(g => g.Top + g.RelHeight) - 1e-9);
+            }
+
+            vm.Shutdown();
+        }
     }
 }

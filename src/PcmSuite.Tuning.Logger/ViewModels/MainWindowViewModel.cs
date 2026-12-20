@@ -1208,6 +1208,17 @@ public partial class MainWindowViewModel : ViewModelBase
                 template?.Digits ?? DigitsOf(conversion.Format), conversion.IsBitMapped, template));
         }
 
+        // Values the dashboard has a place for come first, in its reading order (top row left to right,
+        // then the next); the rest follow in list order.
+        items = items
+            .Select((item, index) => (item, index))
+            .OrderBy(x => x.item.Template == null ? 1 : 0)
+            .ThenBy(x => x.item.Template?.Top ?? 0)
+            .ThenBy(x => x.item.Template?.Left ?? 0)
+            .ThenBy(x => x.index)
+            .Select(x => x.item)
+            .ToList();
+
         this.BuildDisplay(items, keepHistory: true);
     }
 
@@ -1241,32 +1252,61 @@ public partial class MainWindowViewModel : ViewModelBase
         _seriesByPid.Clear();
 
         int count = items.Count;
-        int columns = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(count * 1.8)));
-        int rows = Math.Max(1, (int)Math.Ceiling(count / (double)columns));
-        for (int i = 0; i < count; i++)
-        {
-            DisplayItem item = items[i];
-            if (!oldTiles.TryGetValue(item.Id + "|" + item.Units, out GaugeTile? tile))
-            {
-                GaugeLayout layout = item.Template ?? new GaugeLayout
-                {
-                    Kind = item.Indicator ? GaugeKind.Indicator : GaugeKind.Round,
-                    PidId = item.Id,
-                    Title = item.Title,
-                    Units = item.Units,
-                    RangeLow = item.Low,
-                    RangeHigh = item.High,
-                    Digits = item.Digits,
-                };
+        List<DisplayItem> placed = items.Where(i => i.Template != null).ToList();
+        List<DisplayItem> extras = items.Where(i => i.Template == null).ToList();
 
-                tile = new GaugeTile(layout);
+        // Values the dashboard has a place for keep that place and size. Anything else goes in a strip
+        // along the bottom (the dashboard shrinks a little to make room), or in a grid of its own when
+        // the dashboard knows none of them (a recording opened without a layout).
+        double dashboardHeight = placed.Count == 0 ? 0 : extras.Count == 0 ? 1.0 : 0.78;
+
+        GaugeTile MakeTile(DisplayItem item)
+        {
+            if (oldTiles.TryGetValue(item.Id + "|" + item.Units, out GaugeTile? existing))
+            {
+                return existing;
             }
 
-            tile.Left = (i % columns) / (double)columns;
-            tile.Top = (i / columns) / (double)rows;
-            tile.RelWidth = 1.0 / columns;
-            tile.RelHeight = 1.0 / rows;
+            GaugeLayout layout = item.Template ?? new GaugeLayout
+            {
+                Kind = item.Indicator ? GaugeKind.Indicator : GaugeKind.Round,
+                PidId = item.Id,
+                Title = item.Title,
+                Units = item.Units,
+                RangeLow = item.Low,
+                RangeHigh = item.High,
+                Digits = item.Digits,
+            };
+
+            return new GaugeTile(layout);
+        }
+
+        foreach (DisplayItem item in placed)
+        {
+            GaugeTile tile = MakeTile(item);
+            tile.Left = item.Template!.Left;
+            tile.Top = item.Template.Top * dashboardHeight;
+            tile.RelWidth = item.Template.Width;
+            tile.RelHeight = item.Template.Height * dashboardHeight;
             this.Gauges.Add(tile);
+        }
+
+        if (extras.Count > 0)
+        {
+            double areaTop = dashboardHeight;
+            double areaHeight = 1.0 - areaTop;
+            int columns = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(extras.Count * (placed.Count == 0 ? 1.8 : 6.0))));
+            columns = Math.Min(columns, extras.Count);
+            int rows = (int)Math.Ceiling(extras.Count / (double)columns);
+            for (int i = 0; i < extras.Count; i++)
+            {
+                GaugeTile tile = MakeTile(extras[i]);
+                tile.Left = (i % columns) / (double)columns;
+                tile.Top = areaTop + areaHeight * (i / columns) / rows;
+                tile.RelWidth = 1.0 / columns;
+                tile.RelHeight = areaHeight / rows;
+                this.Gauges.Add(tile);
+            }
         }
 
         this.ReindexGauges();
