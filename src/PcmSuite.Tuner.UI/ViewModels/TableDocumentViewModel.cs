@@ -358,7 +358,7 @@ public partial class TableDocumentViewModel : ViewModelBase
     public string BuildDiffReport()
     {
         var sb = new StringBuilder();
-        sb.AppendLine("PCMHAMMER TUNER - DIFFERENCE REPORT");
+        sb.AppendLine($"{Services.AppIdentity.NameUpper} - DIFFERENCE REPORT");
         sb.AppendLine($"Table      : {Title}");
         sb.AppendLine($"Units      : {Units}");
         sb.AppendLine($"Generated  : {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
