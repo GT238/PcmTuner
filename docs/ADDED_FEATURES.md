@@ -3,6 +3,13 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-22 (help parts)
+
+**The manual is one window with a tab for each module (version 0.5.1)** - Help > Documentation, F1
+
+- The Help window now has a tab per module: **The Tuner** (our manual) and **The Logger** (PCM Hammer's own logger manual, as shipped with the logger). Each module keeps its own text; a host that carries more modules adds its part through `HelpCatalog.Add` before the window opens. The PcmSuite will add the flasher's part the same way, so its manual is the three modules in one window.
+- Fixed: the logger's own Help page looked for its text under the name of PCM Hammer's project and so could not find it here; it now finds it by this assembly's own name.
+
 ## 2026-12-22 (manual)
 
 **A new manual for the Tuner and the Logger (version 0.5.0)** - Help > Documentation, F1

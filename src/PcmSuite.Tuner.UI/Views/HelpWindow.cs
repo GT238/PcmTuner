@@ -1,36 +1,43 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Platform;
 using PCMLoggerAvalonia.Controls;
+using PcmSuite.Tuner.UI.Services;
 
 namespace PcmSuite.Tuner.UI.Views;
 
-/// <summary>The manual for the Tuner and the Logger (Assets/tuner-help.md), drawn without a web view so menus and dialogs are never hidden behind it.</summary>
+/// <summary>The manual, one tab for each module's part (see <see cref="HelpCatalog"/>), drawn without a web view so menus and dialogs are never hidden behind it.</summary>
 public sealed class HelpWindow : Window
 {
     public HelpWindow()
     {
-        Title = "Help - The Tuner and the Logger";
+        Title = "Help";
         Width = 940; Height = 780; MinWidth = 520; MinHeight = 360;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         this[!BackgroundProperty] = this.GetResourceObservable("ShellGradientBrush").ToBinding();
 
-        var view = new MarkdownView();
-        try
+        var tabs = new TabControl();
+        foreach (var part in HelpCatalog.All)
         {
-            using var stream = AssetLoader.Open(new Uri("avares://PcmSuite.Tuner.UI/Assets/tuner-help.md"));
-            using var reader = new StreamReader(stream);
-            view.Render(reader.ReadToEnd());
-            Content = view;
-        }
-        catch (Exception ex)
-        {
-            Content = new TextBlock
+            Control content;
+            try
             {
-                Text = "The help page could not be shown: " + ex.Message,
-                Margin = new Thickness(16),
-                TextWrapping = Avalonia.Media.TextWrapping.Wrap,
-            };
+                var view = new MarkdownView();
+                view.Render(part.ReadMarkdown());
+                content = view;
+            }
+            catch (Exception ex)
+            {
+                content = new TextBlock
+                {
+                    Text = $"The {part.Title} help could not be shown: {ex.Message}",
+                    Margin = new Thickness(16),
+                    TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+                };
+            }
+
+            tabs.Items.Add(new TabItem { Header = part.Title, Content = content });
         }
+
+        Content = tabs;
     }
 }
