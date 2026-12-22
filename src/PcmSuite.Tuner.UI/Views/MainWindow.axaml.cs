@@ -44,6 +44,7 @@ public partial class MainWindow : Window
             vm.PromptText = (title, message, value) =>
                 new PromptWindow(title, message, value).ShowDialog<string?>(this);
             vm.ShowAboutDialog = () => new AboutWindow().ShowDialog(this);
+            vm.ShowHelpDialog = () => { new HelpWindow().Show(this); return Task.CompletedTask; };
             vm.ShowInfoDialog = (title, body) => new InfoWindow(title, body).ShowDialog(this);
             vm.ShowSettingsDialog = () => new SettingsWindow().ShowDialog(this);
             vm.ShowDefinitionEditor = (draft, bin, others) => new DefinitionEditorWindow(draft, bin, others).ShowDialog<PcmSuite.Tuning.Core.Models.TableDefinition?>(this);
