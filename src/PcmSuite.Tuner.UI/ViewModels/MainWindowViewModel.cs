@@ -2004,6 +2004,12 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void ShowAbout() => ShowAboutDialog?.Invoke();
 
+    /// <summary>Set by the window: opens the manual.</summary>
+    public Func<Task>? ShowHelpDialog { get; set; }
+
+    [RelayCommand]
+    private void ShowHelp() => ShowHelpDialog?.Invoke();
+
     [RelayCommand]
     private void Undo()
     {

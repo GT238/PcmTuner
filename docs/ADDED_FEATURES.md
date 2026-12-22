@@ -3,6 +3,14 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-22 (manual)
+
+**A new manual for the Tuner and the Logger (version 0.5.0)** - Help > Documentation, F1
+
+- Help > Documentation (or F1) opens a manual written for the screens as they are now, covering the Tuner and the Logger together: opening a BIN and its XDF, editing tables, compare and copy, saving and checksums, definitions, segments, hex view, the Logger, the VE wizard, settings and what to do when something goes wrong. It is `src/PcmSuite.Tuner.UI/Assets/tuner-help.md`, shown with the Logger's own markdown viewer (no web view, so menus and dialogs are never hidden behind it).
+- A closing section lists what is not in this version yet (reading and writing a vehicle, S-record and Intel HEX, the log map, putting a saved segment back, the Tire / Gear / VSS wizard, drag and drop), so the manual claims nothing the screens do not do.
+- The old `Help/Tuner.html` (written for the earlier screens) is no longer shown; it stays in the repository until the new manual has been read through.
+
 ## 2026-12-22 (later)
 
 **The Tuner's screens moved into one UI library (version 0.4.0)** - app shell, all tabs

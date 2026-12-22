@@ -112,6 +112,7 @@
 
   <Window.KeyBindings>
     <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenFileCommand}" />
+    <KeyBinding Gesture="F1" Command="{Binding ShowHelpCommand}" />
     <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveFileCommand}" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
@@ -340,7 +341,7 @@
       <MenuItem Header="Output Log" Command="{Binding ShowDockTabCommand}" CommandParameter="0" />
       <MenuItem Header="Change History" Command="{Binding ShowDockTabCommand}" CommandParameter="1" />
       <MenuItem Header="_Help">
-        <MenuItem Header="Documentation" />
+        <MenuItem Header="_Documentation" Command="{Binding ShowHelpCommand}" InputGesture="F1" />
         <MenuItem Header="_About" Command="{Binding ShowAboutCommand}" />
       </MenuItem>
     </Menu>
