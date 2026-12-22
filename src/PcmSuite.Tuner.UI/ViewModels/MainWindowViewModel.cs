@@ -1371,6 +1371,19 @@ public partial class MainWindowViewModel : ViewModelBase
         await OpenPathAsync(path);
     }
 
+    /// <summary>Opens a BIN named by the host (the command line, a file association); says so in the log when it is not there.</summary>
+    public async Task OpenFromHostAsync(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return;
+        if (!File.Exists(path))
+        {
+            Log($"{path} is not there.");
+            return;
+        }
+
+        await OpenPathAsync(path);
+    }
+
     /// <summary>Finds the definition for the BIN (asking only when nothing fits) and loads both.</summary>
     private async Task OpenPathAsync(string binPath)
     {

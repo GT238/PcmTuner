@@ -9,8 +9,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PcmSuite.Tuning", "src\PcmS
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PcmLibrary", "extern\PcmHammer\Apps\PcmLibrary\PcmLibrary.csproj", "{F075AF3C-C476-4EC6-AAD1-333CDFCA43BE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PcmSuite.Tuning.Views", "src\PcmSuite.Tuning.Views\PcmSuite.Tuning.Views.csproj", "{9EE20671-EAFC-4414-B30D-E8E1F53B8F07}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PcmSuite.Tuner.Desktop", "src\PcmSuite.Tuner.Desktop\PcmSuite.Tuner.Desktop.csproj", "{83825B5B-E503-4241-A3EE-D906949DD48E}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PcmSuite.TuneCheck", "src\PcmSuite.TuneCheck\PcmSuite.TuneCheck.csproj", "{33ABE4F1-1071-4FC0-B748-6B00333248FB}"
@@ -71,18 +69,6 @@ Global
 		{F075AF3C-C476-4EC6-AAD1-333CDFCA43BE}.Release|x64.Build.0 = Release|Any CPU
 		{F075AF3C-C476-4EC6-AAD1-333CDFCA43BE}.Release|x86.ActiveCfg = Release|Any CPU
 		{F075AF3C-C476-4EC6-AAD1-333CDFCA43BE}.Release|x86.Build.0 = Release|Any CPU
-		{9EE20671-EAFC-4414-B30D-E8E1F53B8F07}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{9EE20671-EAFC-4414-B30D-E8E1F53B8F07}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{9EE20671-EAFC-4414-B30D-E8E1F53B8F07}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{9EE20671-EAFC-4414-B30D-E8E1F53B8F07}.Debug|x64.Build.0 = Debug|Any CPU
-		{9EE20671-EAFC-4414-B30D-E8E1F53B8F07}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{9EE20671-EAFC-4414-B30D-E8E1F53B8F07}.Debug|x86.Build.0 = Debug|Any CPU
-		{9EE20671-EAFC-4414-B30D-E8E1F53B8F07}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{9EE20671-EAFC-4414-B30D-E8E1F53B8F07}.Release|Any CPU.Build.0 = Release|Any CPU
-		{9EE20671-EAFC-4414-B30D-E8E1F53B8F07}.Release|x64.ActiveCfg = Release|Any CPU
-		{9EE20671-EAFC-4414-B30D-E8E1F53B8F07}.Release|x64.Build.0 = Release|Any CPU
-		{9EE20671-EAFC-4414-B30D-E8E1F53B8F07}.Release|x86.ActiveCfg = Release|Any CPU
-		{9EE20671-EAFC-4414-B30D-E8E1F53B8F07}.Release|x86.Build.0 = Release|Any CPU
 		{83825B5B-E503-4241-A3EE-D906949DD48E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{83825B5B-E503-4241-A3EE-D906949DD48E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{83825B5B-E503-4241-A3EE-D906949DD48E}.Debug|x64.ActiveCfg = Debug|Any CPU

@@ -88,26 +88,6 @@ public sealed class DefinitionBulkEditTests : IDisposable
         Assert.True(new BulkEditOptions().IsEmpty);
     }
 
-    [Theory]
-    [InlineData("16", 16)]
-    [InlineData("-16", -16)]
-    [InlineData("+16", 16)]
-    [InlineData("0x10", 16)]
-    [InlineData("-0x10", -16)]
-    [InlineData(" 7 ", 7)]
-    public void Offsets_are_read_as_decimal_or_hex_whole_numbers(string text, int expected)
-    {
-        Assert.True(BulkEditPage.TryParseOffset(text, out int value));
-        Assert.Equal(expected, value);
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("abc")]
-    [InlineData("1.5")]
-    [InlineData("--4")]
-    public void Offsets_that_are_not_whole_numbers_are_refused(string text) => Assert.False(BulkEditPage.TryParseOffset(text, out _));
-
     [Fact]
     public async Task The_session_definition_is_shifted_and_one_undo_restores_it()
     {

@@ -34,7 +34,7 @@ validator accepts the result. An unedited BIN comes out byte-identical.
 
 **Done for P01/P59, E38, E92 and E39.** `GmCvn.cs` (in `src/PcmSuite.Tuning.Core/Models/`) works out each segment's part number and CVN (CRC-16/ARC,
 high byte first; the OS CVN covers 0-0x3FFF plus 0x20000 to the OS end) and looks the part number up in GM's list,
-`src/PcmSuite.Tuning.Views/Data/gm-cvn-reference.csv` (GPLv3, from Universal Patcher; its README there carries the licence and change
+`src/PcmSuite.Tuner.UI/Data/gm-cvn-reference.csv` (GPLv3, from Universal Patcher; its README there carries the licence and change
 notice, and `CREDITS.md` and the Credits page credit it). The Tune tab shows the verdict under the file name (*Matches GM*, *Not stock*
 in orange, *No GM record*), worked out when a BIN opens, after Save As (so it describes the file Send to Flash would write) and on Check
 checksums, which also lists every segment in the details. Tested in `GmCvnTests.cs`; on 20 real stock P01/P59 BINs every segment's
