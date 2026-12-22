@@ -3,6 +3,12 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-22 (title)
+
+**The program's name is set by its host (version 0.5.2)** - window title, header, About box
+
+- The window title, the header and the About box read the name from `AppIdentity.Name`: "PcmTuner" in the standalone, and the PcmSuite host sets "PcmSuite". The About box also shows the real version and commit, and its text now describes this program (it said "UI shell", "Avalonia 11" and "BIN/XDF read/write active").
+
 ## 2026-12-22 (help parts)
 
 **The manual is one window with a tab for each module (version 0.5.1)** - Help > Documentation, F1

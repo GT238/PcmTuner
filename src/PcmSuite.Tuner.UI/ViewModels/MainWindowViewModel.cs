@@ -22,9 +22,12 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly HashSet<string> _backedUp = new(StringComparer.OrdinalIgnoreCase);
     private string? _calibrationPath;
 
+    /// <summary>The program's name in capitals, for the header.</summary>
+    public string AppNameUpper => Services.AppIdentity.NameUpper;
+
     public MainWindowViewModel()
     {
-        Title = "PcmHammer Tuner";
+        Title = Services.AppIdentity.Name;
         ActiveFileName = "No calibration loaded";
         ControllerInfo = "Controller: --";
         VinInfo = "VIN: --";
