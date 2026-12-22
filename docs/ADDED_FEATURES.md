@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-22 (LTFT maximum labels)
+
+- **Fix: the two LTFT Maximum Correction entries of the P01 and P59 libraries were swapped.** The code reads the idle limit first (P01 12212156: 0xD456) and the normal limit second (0xD45A), but the library's "B3806 - LTFT Maximum Correction" signature found the idle cell and its "Idle LTFT Maximum Correction" signature found the normal one. The two signatures now trade places in `p01.json` and `p59.json`. Checked on 12212156, 12208322 and 12221588 (P01) and 12585950, 12587603 and 12592618 (P59); the minimum pair was already right. A definition made from a BIN before this fix has the two maximums the wrong way round.
+
 ## 2026-12-22 (credits)
 
 **A Credits page: one page, a section for each module (version 0.6.0)** - Help > Credits...
