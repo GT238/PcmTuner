@@ -25,6 +25,12 @@ public partial class MainWindowViewModel : ViewModelBase
     /// <summary>The program's name in capitals, for the header.</summary>
     public string AppNameUpper => Services.AppIdentity.NameUpper;
 
+    /// <summary>Whether reading or writing the PCM is available in this program (greys out those commands).</summary>
+    public bool CanFlash => Services.AppIdentity.CanFlash;
+
+    /// <summary>The tool tip that says where reading and writing the PCM is available.</summary>
+    public string FlashHint => Services.AppIdentity.FlashHint;
+
     public MainWindowViewModel()
     {
         Title = Services.AppIdentity.Name;
