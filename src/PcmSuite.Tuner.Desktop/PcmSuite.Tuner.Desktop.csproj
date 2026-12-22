@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The Tuner on its own: no Flash, no Logger, no adapter and no kernels. Same Tuner code as the full suite. -->
+  <!-- The Tuner on its own (with the Logger module for live values): no Flash and no vehicle needed.
+       A thin host: every screen lives in PcmSuite.Tuner.UI, the same library the PcmSuite uses. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -10,12 +11,8 @@
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\assets\PcmTuner.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
-
-  <ItemGroup>
-    <AvaloniaResource Include="..\..\assets\PcmTuner.ico" Link="Assets\PcmTuner.ico" />
-    <AvaloniaResource Include="..\..\assets\PcmTuner.png" Link="Assets\Tabs\Tune.png" />
-  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" />
@@ -23,20 +20,12 @@
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.Fonts.Inter" />
     <PackageReference Include="FluentAvaloniaUI" />
-    <!-- The Help and Credits pages (in the full suite this comes in through PCM Hammer's projects). -->
-    <PackageReference Include="Avalonia.Controls.WebView" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\PcmSuite.Tuner.UI\PcmSuite.Tuner.UI.csproj" />
     <ProjectReference Include="..\PcmSuite.Tuning.Core\PcmSuite.Tuning.Core.csproj" />
-    <ProjectReference Include="..\PcmSuite.Tuning\PcmSuite.Tuning.csproj" />
-    <ProjectReference Include="..\PcmSuite.Tuning.Views\PcmSuite.Tuning.Views.csproj" />
-    <!-- The logger pages (the Live tab). -->
-    <ProjectReference Include="..\PcmSuite.Tuning.Logger\PcmSuite.Tuning.Logger.csproj" />
   </ItemGroup>
-
-  <!-- Nothing is borrowed from the suite: the Help, Credits, About and Logs screens, the Tuner's manual and credits, and the logging
-       profiles all come from the Tuner module (PcmSuite.Tuning.Views). -->
 
   <!-- Version and git commits stamped into the build (shown on the About tab and in crash logs). -->
   <Import Project="..\..\build\BuildInfo.targets" />
