@@ -3,6 +3,14 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-22
+
+**The Live tab brought up to PCM Hammer's logger (version 0.3.2)** - tab, Live
+
+- The logger code in the Live tab was refreshed from PCM Hammer `develop`, which Antus has been merging since it was copied. New on the Live tab: play, step and key controls for a loaded log with a time axis in log time, **Save Log** (a recording is kept only when you choose where), the last profile reopened when you connect and a **Recent** list on Parameters, **New Profile**, the **Auxiliary Bus** tab and its tick box, a **Help** tab with the logger manual, keyboard access keys, and the auto-save options.
+- Kept from before: one list of ticked values drives the request, the gauges, the strip charts and the recording, and one **Open...** and **Save...** handle a setup (.plz). PCM Hammer's separate dashboard files, its "required by the dashboard" locking of rows and its theme switch are not used, because they contradict that. See `src/PcmSuite.Tuning.Logger/PROVENANCE.md`.
+- Tested without a vehicle: the Tuner's tests pass; the Live tab opens with its pages and the Help tab, and a recorded log plays back with the new controls and time axis. Not tested: connecting to a PCM with the refreshed code (bench test with the adapter), Save Log, the Auxiliary Bus tab, or the remembered profile on connect.
+
 ## 2026-12-19
 
 **The Live tab: PCM Hammer's logger inside the Tuner (version 0.3.1)** - tab, Live

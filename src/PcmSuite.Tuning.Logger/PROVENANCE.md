@@ -1,7 +1,7 @@
 # Where this code comes from
 
 These files are PCM Hammer's logger for Avalonia (`Apps/UI/Avalonia/PCMLoggerAvalonia`, GPLv3, the same licence as the Tuner), taken from the
-`extern/PcmHammer` submodule at commit `d71fafd4`. They are copied here so the Tuner does not depend on PCM Hammer's apps; the logging engine itself
+`extern/PcmHammer` submodule, first at commit `d71fafd4` and brought up to `develop` `a8c8d9cb` by a three-way merge (below). They are copied here so the Tuner does not depend on PCM Hammer's apps; the logging engine itself
 (`PcmLibrary`) is still used from the submodule.
 
 Namespaces and file names are kept as they were so the two can be compared with a diff.
@@ -24,10 +24,14 @@ The separate Open/Save Profile and Load/Save Dashboard buttons are replaced by `
 - `MainView.axaml`: section borders use a plain translucent colour, because the Tuner's theme does not define the logger's border resource.
 - The parameter files, `DiagnosticCodes.txt` and the starting profile are copied beside the program in `LiveData` (see the project file).
 
-## Built against PCM Hammer `develop`
+## Brought up to PCM Hammer `develop` (a8c8d9cb)
 
-The `extern/PcmHammer` pin is now `a8c8d9cb` (PCM Hammer `develop`, 2026-12-12). The copied logger files above are still the ones taken at `d71fafd4`:
-they have not been brought up to `develop`'s `PCMLoggerAvalonia`, which has since gained playback controls, Save Log, a remembered profile, the Auxiliary Bus tab, the
-Help tab and more. Only the library changed under them: PCM Hammer's `ILogger` gained `StatusUpdateTransferRate`, which the Tuner's own loggers now implement.
+Merged file by file with `d71fafd4` as the common base, so the Tuner changes below were kept and develop's changes came in. From develop: playback controls and the time
+axis, Save Log, the remembered last profile and recent profiles, New Profile, the Auxiliary Bus tab, the Help tab (`Assets/help.md`), keyboard access keys and the auto-save
+options. The `ILogger.StatusUpdateTransferRate` addition is implemented by the Tuner's own loggers.
+
+Left out on purpose, because they contradict "one list of values drives everything": develop's separate dashboard files (Load/Save Dashboard, the dashboard list, the
+unsaved-dashboard prompt, "required by the dashboard" locking of Parameters rows) and its theme switch. Open and Save above the pages handle a setup (.plz), a
+.LogProfile or a TunerPro .adx instead. The phone layout (`MobileMainView`) and the Android parts are still not included.
 
 When PCM Hammer's logger changes, compare these files with their originals and bring the changes across.

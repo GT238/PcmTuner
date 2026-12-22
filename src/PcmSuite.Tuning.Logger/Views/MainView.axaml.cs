@@ -56,9 +56,102 @@ public partial class MainView : UserControl
         if (_responsiveVm != null)
         {
             _responsiveVm.PropertyChanged += this.OnResponsiveVmPropertyChanged;
+
+            // The view owns the dialogs (as for Clear Codes), so the view model asks through these.
+            _responsiveVm.ConfirmAsync = this.ConfirmDiscardAsync;
+            _responsiveVm.ShowMessageAsync = this.ShowMessageDialogAsync;
+            _responsiveVm.ConfirmReplaceAsync = this.ConfirmReplaceAsync;
+            _responsiveVm.AskSaveRecordingAsync = this.AskSaveRecordingAsync;
         }
 
         this.UpdateResponsiveLayout();
+    }
+
+    private void RecentProfile_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (sender is not ListBox list || list.SelectedItem is not RecentProfileItem item)
+        {
+            return;
+        }
+
+        // Clear the selection so choosing the same entry again later still counts, then close the list.
+        list.SelectedItem = null;
+        this.RecentProfilesButton.Flyout?.Hide();
+
+        if (this.DataContext is MainWindowViewModel vm)
+        {
+            vm.OpenRecentProfileCommand.Execute(item.Path);
+        }
+    }
+
+    /// <summary>Save / Discard / Cancel for a recording that has not been saved: true, false, null.</summary>
+    private async Task<bool?> AskSaveRecordingAsync(string message)
+    {
+        FAContentDialog dialog = new()
+        {
+            Title = "Unsaved recording",
+            Content = new TextBlock { Text = message, TextWrapping = Avalonia.Media.TextWrapping.Wrap },
+            PrimaryButtonText = "Save",
+            SecondaryButtonText = "Discard",
+            CloseButtonText = "Cancel",
+            DefaultButton = FAContentDialogButton.Primary,
+        };
+
+        FAContentDialogResult answer = await dialog.ShowAsync(TopLevel.GetTopLevel(this));
+        return answer switch
+        {
+            FAContentDialogResult.Primary => true,
+            FAContentDialogResult.Secondary => false,
+            _ => null,
+        };
+    }
+
+    private async Task<bool> ConfirmReplaceAsync(string message)
+    {
+        FAContentDialog dialog = new()
+        {
+            Title = "Replace dashboard",
+            Content = new TextBlock { Text = message, TextWrapping = Avalonia.Media.TextWrapping.Wrap },
+            PrimaryButtonText = "Replace",
+            CloseButtonText = "Cancel",
+            DefaultButton = FAContentDialogButton.Close,
+        };
+
+        return await dialog.ShowAsync(TopLevel.GetTopLevel(this)) == FAContentDialogResult.Primary;
+    }
+
+    /// <summary>A plain message with an OK button.</summary>
+    private async Task ShowMessageDialogAsync(string title, string message)
+    {
+        FAContentDialog dialog = new()
+        {
+            Title = title,
+            Content = new TextBlock { Text = message, TextWrapping = Avalonia.Media.TextWrapping.Wrap },
+            CloseButtonText = "OK",
+            DefaultButton = FAContentDialogButton.Close,
+        };
+
+        // TopLevel passed explicitly so this works on a mobile single-view (no owning Window) too.
+        await dialog.ShowAsync(TopLevel.GetTopLevel(this));
+    }
+
+    private async Task<bool> ConfirmDiscardAsync(string message)
+    {
+        FAContentDialog dialog = new()
+        {
+            Title = "Unsaved changes",
+            Content = new TextBlock
+            {
+                Text = message,
+                TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+            },
+            PrimaryButtonText = "Discard",
+            CloseButtonText = "Cancel",
+            DefaultButton = FAContentDialogButton.Close,
+        };
+
+        // TopLevel passed explicitly so this works on a mobile single-view (no owning Window) too.
+        return await dialog.ShowAsync(TopLevel.GetTopLevel(this)) == FAContentDialogResult.Primary;
     }
 
     private void OnResponsiveVmPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -107,6 +200,38 @@ public partial class MainView : UserControl
         }
 
         this.ScrollDebugToEnd();
+    }
+
+    // Playback keys, like WinForms: arrows step one frame, Home / End jump to the ends, Space plays or pauses.
+    private void MonitorChart_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (this.DataContext is not MainWindowViewModel vm || !vm.IsPlayback)
+        {
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case Key.Left:
+                vm.StepPlayback(-1);
+                break;
+            case Key.Right:
+                vm.StepPlayback(1);
+                break;
+            case Key.Home:
+                vm.PlaybackToStartCommand.Execute(null);
+                break;
+            case Key.End:
+                vm.PlaybackToEndCommand.Execute(null);
+                break;
+            case Key.Space:
+                vm.TogglePlaybackCommand.Execute(null);
+                break;
+            default:
+                return;
+        }
+
+        e.Handled = true;
     }
 
     // Wire the strip chart's drag-zoom / double-click-fit (playback) to the view model.
@@ -164,7 +289,12 @@ public partial class MainView : UserControl
         if (this.DataContext is MainWindowViewModel vm)
         {
             GaugeTile tile = vm.AddGauge();
-            await this.EditGaugeAsync(tile);
+
+            // Cancelling the editor cancels the whole Add: the new gauge goes away again.
+            if (!await this.EditGaugeAsync(tile))
+            {
+                vm.RemoveGauge(tile);
+            }
         }
     }
 
@@ -222,33 +352,90 @@ public partial class MainView : UserControl
             vm.SelectedPortName,
             vm.SelectedDeviceType,
             vm.SelectedJ2534Device,
-            vm.Enable4x);
+            vm.Enable4x,
+            vm.NoInterface,
+            vm.IsConnected);
         await dialog.ShowDialog(owner);
 
         if (dialog.Accepted)
         {
+            vm.NoInterface = dialog.NoInterface;
             vm.UseJ2534 = dialog.UseJ2534;
             vm.SelectedPortName = dialog.PortName;
             vm.SelectedDeviceType = dialog.DeviceType;
             vm.SelectedJ2534Device = dialog.J2534DeviceType;
             vm.Enable4x = dialog.Enable4x;
             vm.UpdateDeviceSummary();
+            vm.SaveDeviceSelection();
         }
     }
 
-    private async Task EditGaugeAsync(GaugeTile tile)
+    // Choose the interface for the auxiliary bus with the same dialog as the PCM's. Desktop only: the dialog and
+    // serial enumeration are not built for Android, where the auxiliary bus is not offered.
+    private async void SelectAuxiliaryDevice_Click(object? sender, RoutedEventArgs e)
+    {
+#if !ANDROID
+        if (this.DataContext is not MainWindowViewModel vm || this.OwnerWindow is not Window owner)
+        {
+            return;
+        }
+
+        DeviceSelection current = vm.AuxiliarySelection;
+        bool none = !current.IsSelected;
+        bool j2534 = current.Category == DeviceConstants.DeviceCategoryJ2534;
+
+        // isConnected is false: this dialog's Auto Detect and Test open the auxiliary port, not the PCM's.
+        DeviceSelectDialog dialog = new(
+            vm.GetSerialPorts(),
+            vm.GetJ2534Devices(),
+            MainWindowViewModel.IsJ2534Supported,
+            j2534,
+            string.IsNullOrEmpty(current.SerialPort) ? null : current.SerialPort,
+            string.IsNullOrEmpty(current.SerialPortDeviceType) ? null : current.SerialPortDeviceType,
+            string.IsNullOrEmpty(current.J2534DeviceType) ? null : current.J2534DeviceType,
+            false,
+            none,
+            false);
+        dialog.ConfigureForAuxiliary(string.IsNullOrEmpty(current.SerialPortDeviceType) ? null : current.SerialPortDeviceType);
+        await dialog.ShowDialog(owner);
+
+        if (!dialog.Accepted)
+        {
+            return;
+        }
+
+        DeviceSelection chosen = dialog.NoInterface
+            ? DeviceSelection.None
+            : dialog.UseJ2534
+                ? new DeviceSelection(DeviceConstants.DeviceCategoryJ2534, dialog.J2534DeviceType, string.Empty, string.Empty)
+                : new DeviceSelection(DeviceConstants.DeviceCategorySerial, string.Empty, dialog.PortName, dialog.DeviceType);
+
+        await vm.ChooseAuxiliaryDeviceAsync(chosen);
+#else
+        await System.Threading.Tasks.Task.CompletedTask;
+#endif
+    }
+
+    /// <summary>Open the gauge editor. True when the user pressed OK, false when they cancelled (or closed
+    /// the window). Where there is no window to host the dialog (a phone) nothing can be edited, and the
+    /// answer is true so the caller keeps the gauge.</summary>
+    private async Task<bool> EditGaugeAsync(GaugeTile tile)
     {
         MainWindowViewModel? vm = this.DataContext as MainWindowViewModel;
         List<ParameterOption> options = vm?.AvailableParameters.ToList() ?? new List<ParameterOption>();
 
+        bool accepted = true;
         Window? owner = this.OwnerWindow;
         if (owner != null)
         {
-            await new GaugeEditDialog(tile, options).ShowDialog(owner);
+            GaugeEditDialog dialog = new(tile, options);
+            await dialog.ShowDialog(owner);
+            accepted = dialog.Accepted;
         }
 
         // The parameter may have changed; re-point the feed.
         vm?.ReindexGauges();
+        return accepted;
     }
 
     private async void GaugeCard_DoubleTapped(object? sender, TappedEventArgs e)
@@ -277,10 +464,20 @@ public partial class MainView : UserControl
             MenuItem edit = new() { Header = "Edit gauge…" };
             edit.Click += async (_, _) => await this.EditGaugeAsync(tile);
 
+            // Detach it from its parameter without removing it, as WinForms' Unbind does. Nothing to do
+            // for a gauge that has no parameter.
+            MenuItem unbind = new()
+            {
+                Header = "Unbind gauge",
+                IsEnabled = !string.IsNullOrEmpty(tile.ParameterId),
+            };
+            unbind.Click += (_, _) => (this.DataContext as MainWindowViewModel)?.UnbindGauge(tile);
+
             MenuItem remove = new() { Header = "Remove gauge" };
             remove.Click += (_, _) => (this.DataContext as MainWindowViewModel)?.RemoveGauge(tile);
 
             flyout.Items.Add(edit);
+            flyout.Items.Add(unbind);
             flyout.Items.Add(remove);
             flyout.ShowAt(control, showAtPointer: true);
             e.Handled = true;
@@ -340,9 +537,9 @@ public partial class MainView : UserControl
 
     private void EndGaugeDrag()
     {
-        if (_dragging && _dragTile != null && this.DataContext is MainWindowViewModel moved)
+        if (_dragging && _dragTile != null && this.DataContext is MainWindowViewModel vm)
         {
-            moved.NoteGaugeMoved(_dragTile);
+            vm.NoteGaugeMoved(_dragTile);
         }
 
         _dragTile = null;
