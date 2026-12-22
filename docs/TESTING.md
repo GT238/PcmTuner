@@ -5,7 +5,9 @@ Thank you for trying this. It is a prototype built by one person, so please expe
 ## What this is
 
 The standalone Tuner opens a BIN with its XDF, lets you edit tables, compare BINs, and **Save As** a new file with the checksums corrected.
-It has no adapter support and no kernels, so it **cannot read or write a PCM**. Nothing it does can touch a vehicle.
+It has no kernels and no flashing, so it **cannot write a PCM's calibration or program**. The **Live** tab (PCM Hammer's logger, Windows only for now) *reads*
+values and trouble codes from a PCM through your adapter and records them. The one thing it can change in a PCM is **Clear Codes**, which erases stored
+trouble codes after you confirm. Everything else works on files and never touches a vehicle.
 
 ## The one safety rule
 
@@ -58,6 +60,13 @@ opens your web browser only if you click it.
   systems, so results on other families (P59, other P01 OS versions, trucks and cars) are very welcome, good or bad.
 - **Definitions > Choose XDF folder...** (pick the folder where your XDFs live), then **Open XDF...**: it should start in that folder.
   **Find an XDF online...** keeps a list of websites to browse; **Compare two XDF files...** lists what two XDFs share and where they disagree.
+- **Live tab (Windows, needs an adapter and a PCM).** Open the **Live** tab. With the ignition on, **Connect** (it finds a serial adapter by itself, or use
+  **Configuration > Select OBD2 Device...**): the status line should name the PCM's operating system. **Parameters** lists what the PCM can report; **Start Logging**
+  fills **Live Values**, the **Dashboard** gauges and the **Monitors** chart, and **Debug** shows the bus traffic. **Record** then **Stop Recording** saves a
+  `PcmLog_<date>.csv` in the open project's `logs` folder (**Monitors > Load Log...** plays it back, and the VE wizard and log map open it). **Trouble Codes > Read Codes**
+  lists the codes (**Clear Codes...** erases them after a confirmation: do not press it unless you mean to). Please say which adapter and PCM you used, and whether the
+  values looked right against another gauge. A J2534 driver that is 32-bit cannot be used by this 64-bit program and Connect says so; use the adapter's serial (COM)
+  entry instead, and tell us if yours has only a J2534 driver.
 - Anything that looks wrong, confusing, slow or ugly.
 
 ## Reporting a problem

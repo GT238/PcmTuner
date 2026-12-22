@@ -14,6 +14,7 @@
             </TabItem.Header>
             <ContentControl x:Name="TuneHost"/>
         </TabItem>
+        <TabItem Header="Live"><ContentControl x:Name="LiveHost"/></TabItem>
         <TabItem Header="Logs"><ContentControl x:Name="LogsHost"/></TabItem>
         <TabItem Header="Help"><ContentControl x:Name="HelpHost"/></TabItem>
         <TabItem Header="Credits"><ContentControl x:Name="CreditsHost"/></TabItem>
