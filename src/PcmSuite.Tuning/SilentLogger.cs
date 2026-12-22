@@ -37,6 +37,10 @@ internal sealed class SilentLogger : ILogger
     {
     }
 
+    public void StatusUpdateTransferRate(double? kbps)
+    {
+    }
+
     public void StatusUpdateReset()
     {
     }

@@ -524,6 +524,10 @@ public static class TuneChecker
         {
         }
 
+        public void StatusUpdateTransferRate(double? kbps)
+        {
+        }
+
         public void StatusUpdateReset()
         {
         }
