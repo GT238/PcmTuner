@@ -9,7 +9,7 @@ Each entry names where the feature lives and what it does.
 
 - New project `src/PcmSuite.Tuner.UI` holds the screens built and tested in the GM version: the main window, tables with heat colouring, 3D surface, Compare workbench, patch, checksum, definition tools, projects, the Live tab pages and the theme. The standalone PcmTuner (`src/PcmSuite.Tuner.Desktop`) is now a thin host around it, and the PcmSuite will use the same library, so both show identical screens.
 - Where the screens keep their own files (settings, notes, tags, recent list, live logs) is set by the host through `TunerPaths`; the standalone uses the PcmTuner data folder (`PCMTUNER_DATA` / `PCMTUNER_DOCS` still apply).
-- The old screens in `src/PcmSuite.Tuning.Views` are no longer used by the app; they stay for now (their tests still run) and are removed in a later change. Opening a file by passing its path on the command line is not carried over yet.
+- The old screens in `src/PcmSuite.Tuning.Views` are no longer used by the app; they stay for now and have since been removed; the manual, credits, CVN data, profiles and signature libraries moved into the UI library. A BIN passed on the command line opens once the window is up.
 - Tested without a vehicle: build, the Tuner's tests (651 pass), and the standalone started with isolated data folders opened a BIN, its tables and the Logger menu.
 
 ## 2026-12-22
@@ -217,7 +217,7 @@ Each entry names where the feature lives and what it does.
 
 ## 2026-12-17 (wider library)
 
-**Wider P59 signature library** - `src/PcmSuite.Tuning.Views/Data/Signatures/p59.json`
+**Wider P59 signature library** - `src/PcmSuite.Tuner.UI/Data/Signatures/p59.json`
 
 - Learned from ten OSs instead of three (1,267 signatures, up from 1,161). On the more distant OSs about 200 more tables per BIN are placed (12593058 66% to 77%, 12592618 66% to 77%).
 - Where the shipped library and one built without that OS both place a table, they agree on about 99.5% of them. The disagreements favour the new library (the old one landed on 0xFFFF/0x0000 or in the code area).

@@ -306,7 +306,7 @@ public class SeekerTests
     // ── The libraries that ship with the Tuner, on real BINs ─────────────────────
 
     private static SignatureLibrary Shipped(string file) =>
-        SignatureLibrary.Load(Path.Combine(TestData.Root, "src", "PcmSuite.Tuning.Views", "Data", "Signatures", file));
+        SignatureLibrary.Load(Path.Combine(TestData.Root, "src", "PcmSuite.Tuner.UI", "Data", "Signatures", file));
 
     [RealBinFact("Impala_LS2_P1_Modified_v3.bin")]
     public void ShippedP01Library_FindsTheTablesOfARealP01Bin_AndIsTheOneChosenForIt()
@@ -328,7 +328,7 @@ public class SeekerTests
     {
         foreach (string file in new[] { "p01.json", "p59.json" })
         {
-            string path = Path.Combine(TestData.Root, "src", "PcmSuite.Tuning.Views", "Data", "Signatures", file);
+            string path = Path.Combine(TestData.Root, "src", "PcmSuite.Tuner.UI", "Data", "Signatures", file);
             SignatureLibrary lib = SignatureLibrary.Load(path);
             Assert.NotEmpty(lib.Platform);
             Assert.True(lib.Signatures.Count > 500, file);
