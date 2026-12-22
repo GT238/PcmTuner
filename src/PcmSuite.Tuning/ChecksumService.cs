@@ -110,6 +110,10 @@ public static class ChecksumService
         {
         }
 
+        public void StatusUpdateTransferRate(double? kbps)
+        {
+        }
+
         public void StatusUpdateReset()
         {
         }

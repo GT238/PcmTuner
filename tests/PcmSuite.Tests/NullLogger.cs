@@ -13,6 +13,7 @@ internal sealed class NullLogger : ILogger
     public void StatusUpdateRetryCount(string retries) { }
     public void StatusUpdateProgressBar(double completed, bool visible) { }
     public void StatusUpdateKbps(string kbps) { }
+    public void StatusUpdateTransferRate(double? kbps) { }
     public void StatusUpdateReset() { }
     public void StatusUpdateReset(string unused) { }
 }

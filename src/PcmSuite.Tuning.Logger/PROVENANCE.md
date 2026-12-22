@@ -24,4 +24,10 @@ The separate Open/Save Profile and Load/Save Dashboard buttons are replaced by `
 - `MainView.axaml`: section borders use a plain translucent colour, because the Tuner's theme does not define the logger's border resource.
 - The parameter files, `DiagnosticCodes.txt` and the starting profile are copied beside the program in `LiveData` (see the project file).
 
+## Built against PCM Hammer `develop`
+
+The `extern/PcmHammer` pin is now `a8c8d9cb` (PCM Hammer `develop`, 2026-12-12). The copied logger files above are still the ones taken at `d71fafd4`:
+they have not been brought up to `develop`'s `PCMLoggerAvalonia`, which has since gained playback controls, Save Log, a remembered profile, the Auxiliary Bus tab, the
+Help tab and more. Only the library changed under them: PCM Hammer's `ILogger` gained `StatusUpdateTransferRate`, which the Tuner's own loggers now implement.
+
 When PCM Hammer's logger changes, compare these files with their originals and bring the changes across.

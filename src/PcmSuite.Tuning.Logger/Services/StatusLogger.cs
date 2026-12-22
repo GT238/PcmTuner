@@ -28,5 +28,6 @@ public sealed class StatusLogger : ILogger
     public void StatusUpdateRetryCount(string retries) { }
     public void StatusUpdateProgressBar(double completed, bool visible) { }
     public void StatusUpdateKbps(string Kbps) { }
+    public void StatusUpdateTransferRate(double? kbps) { }
     public void StatusUpdateReset() { }
 }
