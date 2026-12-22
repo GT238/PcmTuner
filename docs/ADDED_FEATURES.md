@@ -3,6 +3,13 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-22 (credits)
+
+**A Credits page: one page, a section for each module (version 0.6.0)** - Help > Credits...
+
+- Help > Credits... opens one page with a section for each module: **PCM Hammer and PCM Logger** (PCM Hammer's own "Who To Thank For What" page, read from the PCM Hammer sources and not copied, so it stays Antus's text) and **PcmTuner** (our page, now also crediting the logger code it carries). A host with more modules adds a section through `CreditsCatalog.Add`; the PcmSuite shows the same page.
+- Links to web addresses on the page (and in the manual) now open in the browser.
+
 ## 2026-12-22 (title)
 
 **The program's name is set by its host (version 0.5.2)** - window title, header, About box

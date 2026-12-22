@@ -2007,6 +2007,12 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void ShowAbout() => ShowAboutDialog?.Invoke();
 
+    /// <summary>Set by the window: opens the credits page.</summary>
+    public Func<Task>? ShowCreditsDialog { get; set; }
+
+    [RelayCommand]
+    private void ShowCredits() => ShowCreditsDialog?.Invoke();
+
     /// <summary>Set by the window: opens the manual.</summary>
     public Func<Task>? ShowHelpDialog { get; set; }
 

@@ -44,6 +44,7 @@ public partial class MainWindow : Window
             vm.PromptText = (title, message, value) =>
                 new PromptWindow(title, message, value).ShowDialog<string?>(this);
             vm.ShowAboutDialog = () => new AboutWindow().ShowDialog(this);
+            vm.ShowCreditsDialog = () => { new CreditsWindow().Show(this); return Task.CompletedTask; };
             vm.ShowHelpDialog = () => { new HelpWindow().Show(this); return Task.CompletedTask; };
             vm.ShowInfoDialog = (title, body) => new InfoWindow(title, body).ShowDialog(this);
             vm.ShowSettingsDialog = () => new SettingsWindow().ShowDialog(this);
