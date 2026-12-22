@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PcmSuite.Tuner.UI.Views.AboutWindow"
+        Title="About PcmHammer Tuner"
+        Width="460" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource ShellGradientBrush}">
+
+  <Border Margin="10" Padding="20" Classes="panel">
+    <StackPanel Spacing="14">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Border Width="38" Height="38" CornerRadius="9"
+                Background="{DynamicResource AccentGradientBrush}">
+          <TextBlock Text="⚡" FontSize="19" FontWeight="Bold" Foreground="#1A0D04"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <StackPanel Spacing="2">
+          <TextBlock Text="PCMHAMMER TUNER" FontSize="17" FontWeight="800" LetterSpacing="1.2" />
+          <TextBlock Text="ENGINE CONTROL // CALIBRATION SUITE" Classes="micro-label"
+                     Foreground="{DynamicResource AccentBrightBrush}" />
+        </StackPanel>
+      </StackPanel>
+
+      <Border Classes="accent-rule" />
+
+      <TextBlock Text="Cross-platform calibration editor shell built with Avalonia and .NET."
+                 FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+      <TextBlock Text="The workspace supports table editing, change history, compare/diff workflows, favorites, and a telemetry-style dashboard shell."
+                 FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" TextWrapping="Wrap" />
+
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="VERSION" Classes="micro-label" />
+        <TextBlock Grid.Row="0" Grid.Column="1" Text="1.0.0 (UI shell)" Classes="mono" FontSize="12"
+                   Foreground="{DynamicResource CyanBrightBrush}" />
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="UI" Classes="micro-label" />
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="Avalonia 11 / Fluent" FontSize="12" />
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="STATUS" Classes="micro-label" />
+        <TextBlock Grid.Row="2" Grid.Column="1" Text="Editor actions connected; BIN/XDF read/write active"
+                   FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" TextWrapping="Wrap" />
+      </Grid>
+
+      <Button Content="CLOSE" Classes="primary" HorizontalAlignment="Right" Click="Close_Click" />
+    </StackPanel>
+  </Border>
+</Window>

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Tuner's screens (windows, view models, theme). Hosts - the standalone PcmTuner and the PcmSuite - are thin
+       wrappers that start Avalonia, include Styles/TunerTheme.axaml and open MainWindow. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PcmSuite.Tuning.Core\PcmSuite.Tuning.Core.csproj" />
+    <ProjectReference Include="..\PcmSuite.Tuning\PcmSuite.Tuning.csproj" />
+    <!-- The logger pages (Live): connect, gauges, strip charts, recording, trouble codes. -->
+    <ProjectReference Include="..\PcmSuite.Tuning.Logger\PcmSuite.Tuning.Logger.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <!-- The signature libraries PcmTuner ships, used to find a BIN's tables with no XDF. -->
+    <Content Include="..\PcmSuite.Tuning.Views\Data\Signatures\*" Link="Data\Signatures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" />
+    <PackageReference Include="FluentAvaloniaUI" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+</Project>

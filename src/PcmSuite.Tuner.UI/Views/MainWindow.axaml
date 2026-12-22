@@ -1,0 +1,754 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PcmSuite.Tuner.UI.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        x:Class="PcmSuite.Tuner.UI.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        x:CompileBindings="False"
+        Title="{Binding Title}"
+        Icon="avares://PcmSuite.Tuner.UI/Assets/PcmHammer.ico"
+        Width="1500" Height="920"
+        MinWidth="1100" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        WindowDecorations="BorderOnly"
+        Background="{DynamicResource ShellGradientBrush}">
+
+  <Design.DataContext>
+    <vm:MainWindowViewModel />
+  </Design.DataContext>
+
+  <Window.Resources>
+    <!-- Tuning table cells: thermal background + live delta marker. -->
+    <DataTemplate x:Key="RowHeaderCellTemplate" x:DataType="vm:TableRowViewModel">
+      <Border Background="{DynamicResource InsetBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,1,1">
+        <TextBlock Text="{Binding RowLabel}"
+                   Classes="mono"
+                   FontSize="13" FontWeight="700"
+                   Foreground="{DynamicResource CyanBrightBrush}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+    </DataTemplate>
+
+    <!-- Row-axis label editor (double-click a row header). -->
+    <DataTemplate x:Key="RowHeaderEditTemplate" x:DataType="vm:TableRowViewModel">
+      <Border Background="{DynamicResource InsetBrush}" BorderBrush="{DynamicResource AccentBrightBrush}" BorderThickness="0,0,1,2">
+        <TextBox Text="{Binding RowLabel, Mode=OneWay}"
+                 Classes="mono"
+                 FontSize="13" FontWeight="700" TextAlignment="Center"
+                 Foreground="{DynamicResource CyanBrightBrush}"
+                 Background="Transparent" BorderThickness="0" Padding="2,0"
+                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+      </Border>
+    </DataTemplate>
+
+    <!-- Column-axis header: click and type to rename (commits on Enter / focus loss). -->
+
+
+    <DataTemplate x:Key="HeatCellTemplate" x:DataType="vm:CellValueViewModel">
+      <Border Background="{Binding HeatBrush}"
+              BorderBrush="{Binding CellBorderBrush}"
+              BorderThickness="0,0,0,2">
+        <Border.Styles>
+          <!-- An edited cell shows its change in the top corner, so its value drops to the bottom to leave room; it centres again once the change is saved. -->
+          <Style Selector="TextBlock.cellvalue"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+          <Style Selector="TextBlock.cellvalue.changed"><Setter Property="VerticalAlignment" Value="Bottom" /><Setter Property="Margin" Value="0,0,0,1" /></Style>
+        </Border.Styles>
+        <Grid>
+          <TextBlock Text="{Binding ValueText}"
+                     Classes="mono cellvalue"
+                     Classes.changed="{Binding IsChanged}"
+                     FontWeight="600"
+                     Foreground="{Binding ValueTextBrush}"
+                     HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding DeltaText}"
+                     Classes="mono"
+                     FontSize="8" FontWeight="700"
+                     Foreground="{DynamicResource AccentBrightBrush}"
+                     IsVisible="{Binding IsChanged}"
+                     HorizontalAlignment="Right" VerticalAlignment="Top"
+                     Margin="0,1,2,0" />
+          <Border BorderBrush="White" BorderThickness="3" Background="#33FFFFFF" IsHitTestVisible="False"
+                  IsVisible="{Binding IsLive}" />
+          <Border BorderBrush="{DynamicResource CyanBrightBrush}" BorderThickness="2"
+                  Background="#2200E5FF" IsHitTestVisible="False"
+                  IsVisible="{Binding IsSelected}" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="HeatCellEditTemplate" x:DataType="vm:CellValueViewModel">
+      <Border Background="{Binding HeatBrush}" BorderBrush="{DynamicResource AccentBrightBrush}" BorderThickness="2">
+        <TextBox Text="{Binding Value, Mode=TwoWay}"
+                 Classes="mono"
+                 FontSize="12" FontWeight="700"
+                 Foreground="White"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 Padding="2,0"
+                 HorizontalContentAlignment="Center"
+                 VerticalContentAlignment="Center" />
+      </Border>
+    </DataTemplate>
+  </Window.Resources>
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:ColumnHeaderViewModel">
+      <!-- The label is drawn centred; the box on top takes the click and shows itself only while it is being edited. -->
+      <Grid HorizontalAlignment="Stretch">
+        <TextBlock Text="{Binding Label}" Classes="mono" FontSize="13" FontWeight="700"
+                   Foreground="{DynamicResource CyanBrightBrush}" TextAlignment="Center"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+        <TextBox x:Name="HeaderBox" Classes="mono" Opacity="0" GotFocus="ColumnHeaderTextBox_OnGotFocus" Text="{Binding Label, Mode=OneWay}"
+                 LostFocus="ColumnHeaderTextBox_OnLostFocus"
+                 KeyDown="ColumnHeaderTextBox_OnKeyDown"
+                 FontSize="13" FontWeight="700" TextAlignment="Center"
+                 Foreground="{DynamicResource CyanBrightBrush}"
+                 Background="Transparent" BorderThickness="0" Padding="0,4" MinWidth="0" MinHeight="0"
+                 HorizontalAlignment="Stretch" VerticalContentAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenFileCommand}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveFileCommand}" />
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+F" Command="{Binding FindCommand}" />
+    <KeyBinding Gesture="Ctrl+C" Command="{Binding CopyCommand}" />
+    <KeyBinding Gesture="Ctrl+X" Command="{Binding CutCommand}" />
+    <KeyBinding Gesture="Ctrl+V" Command="{Binding PasteCommand}" />
+    <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseCurrentTabCommand}" />
+  </Window.KeyBindings>
+
+  <DockPanel>
+    <!-- Brand strip -->
+    <Border DockPanel.Dock="Top" Height="56" Padding="16,0,0,0"
+            Background="{DynamicResource TitleBarGradientBrush}"
+            BorderBrush="{DynamicResource AccentBrush}" BorderThickness="0,0,0,2"
+            PointerPressed="TitleBar_OnPointerPressed"
+            DoubleTapped="TitleBar_OnDoubleTapped">
+      <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Border Width="40" Height="40" CornerRadius="8" Background="#000000" Padding="3"
+                  BoxShadow="0 0 16 0 #66FF7A29">
+            <Image Source="avares://PcmSuite.Tuner.UI/Assets/PcmHammerHeader.png" RenderOptions.BitmapInterpolationMode="HighQuality" />
+          </Border>
+          <StackPanel Spacing="1">
+            <TextBlock Text="PCMHAMMER TUNER" FontSize="17" FontWeight="800"
+                       LetterSpacing="1.2" Foreground="{DynamicResource TextPrimaryBrush}" />
+            <TextBlock Text="ENGINE CONTROL // CALIBRATION SUITE" Classes="micro-label"
+                       Foreground="{DynamicResource AccentBrightBrush}" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Border Classes="chip">
+            <TextBlock Text="{Binding ActiveFileName}" Classes="mono" FontSize="11" MaxWidth="260"
+                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ActiveFileName}"
+                       Foreground="{DynamicResource TextPrimaryBrush}" />
+          </Border>
+          <Border Classes="chip chip-cyan" IsVisible="{Binding HasProject}">
+            <TextBlock Text="{Binding ProjectChip}" Classes="mono" FontSize="11" MaxWidth="220"
+                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ProjectChip}"
+                       Foreground="{DynamicResource CyanBrightBrush}" />
+          </Border>
+          <Border Classes="chip">
+            <TextBlock Text="{Binding OsInfo}" Classes="mono" FontSize="11"
+                       Foreground="{DynamicResource SubtleTextBrush}" />
+          </Border>
+          <Border Classes="chip chip-cyan">
+            <TextBlock Text="{Binding ControllerInfo}" Classes="mono" FontSize="11"
+                       Foreground="{DynamicResource CyanBrightBrush}" />
+          </Border>
+          <Border Classes="chip">
+            <TextBlock Text="{Binding VinInfo}" Classes="mono" FontSize="11"
+                       Foreground="{DynamicResource SubtleTextBrush}" />
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <Border Classes="chip" Classes.chip-danger="{Binding Scanner.IsDisconnected}" Padding="10,6">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Grid Width="8" Height="8">
+                <Ellipse Fill="{Binding Scanner.ConnectionBrush}" />
+                <Ellipse Fill="{Binding Scanner.ConnectionBrush}" Classes="pulse-halo"
+                         IsVisible="{Binding Scanner.IsConnected}" />
+              </Grid>
+              <TextBlock Text="{Binding Scanner.ConnectionStatus}" FontSize="11" FontWeight="700"
+                         Foreground="{Binding Scanner.ConnectionBrush}" />
+            </StackPanel>
+          </Border>
+          <TextBlock Text="SHELL 1.0" Classes="micro-label" />
+          <StackPanel Orientation="Horizontal" Spacing="0" Margin="8,0,0,0">
+            <Button Classes="window-btn" Width="46" Height="56" ToolTip.Tip="Minimize"
+                    Click="MinimizeButton_OnClick">
+              <Path Classes="icon" Width="12" Height="12" Data="M2 10 H22" />
+            </Button>
+            <Button Classes="window-btn" Width="46" Height="56" ToolTip.Tip="Maximize / Restore"
+                    Click="MaximizeButton_OnClick">
+              <Path Classes="icon" Width="11" Height="11" Data="M3 3 H21 V21 H3 Z" />
+            </Button>
+            <Button Classes="window-btn window-close" Width="52" Height="56" ToolTip.Tip="Close"
+                    Click="CloseButton_OnClick">
+              <Path Classes="icon" Width="12" Height="12" Data="M3 3 L21 21 M21 3 L3 21" />
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Menu Bar -->
+    <Menu DockPanel.Dock="Top">
+      <MenuItem Header="_File">
+        <MenuItem Header="_Projects..." Command="{Binding ShowProjectsCommand}" />
+        <MenuItem Header="Add BIN to Project..." Command="{Binding AddBinToProjectCommand}" IsEnabled="{Binding HasProject}" />
+        <MenuItem Header="Open Current Project Folder" Command="{Binding OpenProjectFolderCommand}" IsEnabled="{Binding HasProject}" />
+        <MenuItem Header="Reference BINs Folder" Command="{Binding OpenReferenceBinsFolderCommand}" />
+        <Separator />
+        <MenuItem Header="_Open Calibration..." Command="{Binding OpenFileCommand}" InputGesture="Ctrl+O" />
+        <MenuItem Header="Open BIN with _XDF..." Command="{Binding OpenWithChosenXdfCommand}" />
+        <MenuItem Header="Load XDF for Open BIN..." Command="{Binding LoadXdfForOpenBinCommand}" />
+        <Separator />
+        <MenuItem Header="_Save" Command="{Binding SaveFileCommand}" InputGesture="Ctrl+S" />
+        <MenuItem Header="Save _As..." Command="{Binding SaveFileAsCommand}" />
+        <MenuItem Header="Export Change _History..." Command="{Binding ExportHistoryCommand}" />
+        <MenuItem Header="Show Change Log..." Command="{Binding ShowChangeLogCommand}" />
+        <MenuItem Header="Export Data to Text File..." Command="{Binding ExportDataCommand}" />
+        <MenuItem Header="Export Notes..." Command="{Binding ExportNotesCommand}" />
+        <Separator />
+        <MenuItem Header="Read from Vehicle (Flash/Read)..." Command="{Binding ReadFromVehicleCommand}" />
+        <MenuItem Header="Write Calibration to Vehicle..." Command="{Binding WriteCalibrationToVehicleCommand}" />
+        <Separator />
+        <MenuItem Header="Recent Files" ItemsSource="{Binding RecentFiles}">
+          <MenuItem.Styles>
+            <Style Selector="MenuItem MenuItem">
+              <Setter Property="Header" Value="{Binding Display}" />
+              <Setter Property="Command" Value="{Binding $parent[Window].DataContext.OpenRecentCommand}" />
+              <Setter Property="CommandParameter" Value="{Binding Path}" />
+            </Style>
+          </MenuItem.Styles>
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="E_xit" Command="{Binding ExitCommand}" />
+      </MenuItem>
+      <MenuItem Header="_Edit">
+        <MenuItem Header="_Undo" InputGesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+        <MenuItem Header="_Redo" InputGesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+        <Separator />
+        <MenuItem Header="Cu_t" InputGesture="Ctrl+X" Command="{Binding CutCommand}" />
+        <MenuItem Header="_Copy" InputGesture="Ctrl+C" Command="{Binding CopyCommand}" />
+        <MenuItem Header="_Paste" InputGesture="Ctrl+V" Command="{Binding PasteCommand}" />
+        <MenuItem Header="Paste with _Multiply..." Command="{Binding PasteScaleCommand}" />
+        <Separator />
+        <MenuItem Header="_Find Parameter..." InputGesture="Ctrl+F" Command="{Binding FindCommand}" />
+        <MenuItem Header="Go To _Address..." Command="{Binding GoToAddressCommand}" />
+      </MenuItem>
+      <MenuItem Header="_View">
+        <MenuItem Header="Calibration Navigator" ToggleType="CheckBox" IsChecked="{Binding ShowNavigator, Mode=TwoWay}" />
+        <Separator />
+        <MenuItem Header="Units" Command="{Binding ShowUnitsCommand}" />
+        <MenuItem Header="Theme..." Command="{Binding OpenSettingsCommand}" />
+        <Separator />
+        <MenuItem Header="Reset Layout" Command="{Binding ResetLayoutCommand}" />
+      </MenuItem>
+      <MenuItem Header="_Tuner" x:Name="TunerMenu">
+        <MenuItem Header="Calibration Details / Vehicle Info..." Command="{Binding ShowCalibrationDetailsCommand}" />
+        <MenuItem Header="Check Checksums..." Command="{Binding CheckChecksumsCommand}" />
+        <MenuItem Header="Review Before Saving..." Command="{Binding ReviewBeforeSavingCommand}" />
+        <MenuItem Header="Table _Properties..." Command="{Binding ShowTablePropertiesCommand}" />
+        <MenuItem Header="Edit Table _Definition..." Command="{Binding EditDefinitionCommand}" />
+        <MenuItem Header="Definition">
+          <MenuItem Header="Check Against BIN..." Command="{Binding CheckDefinitionCommand}" />
+          <Separator />
+          <MenuItem Header="Create from This BIN's Code" Command="{Binding CreateDefinitionFromBinCommand}" />
+          <MenuItem Header="Find Tables from a Similar BIN..." Command="{Binding FindTablesFromSimilarBinCommand}" />
+          <MenuItem Header="New Table..." Command="{Binding NewTableDefinitionCommand}" />
+          <Separator />
+          <MenuItem Header="Bulk Edit..." Command="{Binding BulkEditDefinitionCommand}" />
+          <MenuItem Header="Undo Definition Change" Command="{Binding UndoDefinitionChangeCommand}" IsEnabled="{Binding CanUndoDefinition}" />
+          <Separator />
+          <MenuItem Header="Save Edits into XDF File..." Command="{Binding SaveDefinitionIntoXdfCommand}" />
+          <MenuItem Header="Save as My Definition" Command="{Binding SaveMyDefinitionCommand}" />
+          <Separator />
+          <MenuItem Header="Import from CSV..." Command="{Binding ImportDefinitionsCommand}" />
+          <MenuItem Header="Export to CSV..." Command="{Binding ExportDefinitionsCommand}" />
+          <MenuItem Header="Compare Two XDF Files..." Command="{Binding CompareXdfFilesCommand}" />
+          <MenuItem Header="Show XDF Folder" Command="{Binding ShowXdfFolderCommand}" />
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="VE Wizard (Corrections from a Log)..." Command="{Binding VeWizardCommand}" />
+        <MenuItem Header="Segments">
+          <MenuItem Header="Copy Segments from Another BIN..." Command="{Binding CopySegmentsCommand}" />
+          <MenuItem Header="Undo Segment Copy" Command="{Binding UndoSegmentCopyCommand}" IsEnabled="{Binding CanUndoSegmentCopy}" />
+          <MenuItem Header="Save Segments to Files..." Command="{Binding SaveSegmentsCommand}" />
+        </MenuItem>
+        <MenuItem Header="Smooth Selection" Command="{Binding SelectedDocument.SmoothSelectionCommand}" />
+        <MenuItem Header="Interpolate Selection" Command="{Binding SelectedDocument.InterpolateSelectionCommand}" />
+        <MenuItem Header="Selected Cells">
+          <MenuItem Header="Add an Amount..." Command="{Binding AddAmountToSelectionCommand}" />
+          <MenuItem Header="Set Equal to the First Cell" Command="{Binding SelectedDocument.SetEqualSelectionCommand}" />
+          <MenuItem Header="Blend Across (each row, first to last)" Command="{Binding SelectedDocument.InterpolateAcrossSelectionCommand}" />
+          <MenuItem Header="Blend Down (each column, first to last)" Command="{Binding SelectedDocument.InterpolateDownSelectionCommand}" />
+        </MenuItem>
+        <MenuItem Header="Revert Table to Original" Command="{Binding SelectedDocument.RevertToOriginalCommand}" />
+        <Separator />
+        <MenuItem Header="Favorites">
+          <MenuItem Header="Add Current to Favorites" Command="{Binding ToggleFavoriteCommand}" />
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="_Logger" x:Name="LoggerMenu">
+        <MenuItem Header="Configuration" Command="{Binding ShowLiveCommand}" CommandParameter="Configuration" />
+        <MenuItem Header="Parameters" Command="{Binding ShowLiveCommand}" CommandParameter="Parameters" />
+        <MenuItem Header="Live Values" Command="{Binding ShowLiveCommand}" CommandParameter="Live Values" />
+        <MenuItem Header="Dashboard" Command="{Binding ShowLiveCommand}" CommandParameter="Dashboard" />
+        <MenuItem Header="Monitors" Command="{Binding ShowLiveCommand}" CommandParameter="Monitors" />
+        <MenuItem Header="Trouble Codes" Command="{Binding ShowLiveCommand}" CommandParameter="Trouble Codes" />
+        <Separator />
+        <MenuItem Header="{Binding Scanner.Logger.ConnectButtonText}" Command="{Binding Scanner.Logger.ToggleConnectionCommand}" />
+        <MenuItem Header="{Binding Scanner.Logger.StartStopButtonText}" Command="{Binding Scanner.Logger.ToggleLoggingCommand}" />
+        <MenuItem Header="{Binding Scanner.Logger.RecordButtonText}" Command="{Binding Scanner.Logger.ToggleRecordingCommand}"
+                  IsEnabled="{Binding Scanner.Logger.IsLogging}" />
+        <Separator />
+        <MenuItem Header="Open Setup..." Command="{Binding Scanner.Logger.OpenSetupCommand}" />
+        <MenuItem Header="Save Setup..." Command="{Binding Scanner.Logger.SaveSetupCommand}" />
+        <Separator />
+        <MenuItem Header="Read Trouble Codes" Command="{Binding Scanner.Logger.ReadCodesCommand}" />
+        <Separator />
+        <MenuItem Header="Set Log Folder..." Command="{Binding Scanner.Logger.SetLogFolderCommand}" />
+        <MenuItem Header="Open Log Folder" Command="{Binding Scanner.Logger.OpenLogFolderCommand}" />
+      </MenuItem>
+      <MenuItem Header="_Tools">
+        <MenuItem Header="Compare Tune Files..." Command="{Binding OpenCompareCommand}" />
+        <!-- A text block, so underscores in the file name are shown. -->
+        <MenuItem Command="{Binding CompareWithStockCommand}" IsVisible="{Binding CanOfferStock}">
+          <MenuItem.Header><TextBlock Text="{Binding StockBinLabel}" /></MenuItem.Header>
+        </MenuItem>
+        <MenuItem Header="Difference Report..." Command="{Binding GenerateDiffReportCommand}" />
+        <Separator />
+        <MenuItem Header="Download File from the Web (XDF or BIN)..." Command="{Binding DownloadFileCommand}" />
+        <MenuItem Header="Use Online Catalogue (on/off)" Command="{Binding ToggleCatalogueCommand}" />
+        <MenuItem Header="Identify BIN in Catalogue" Command="{Binding IdentifyInCatalogueCommand}" />
+        <Separator />
+        <MenuItem Header="Hex View..." Command="{Binding ShowHexViewCommand}" />
+        <MenuItem Header="Tire / Gear / VSS Wizard..." />
+        <Separator />
+        <MenuItem Header="Options..." Command="{Binding OpenSettingsCommand}" />
+      </MenuItem>
+      <MenuItem Header="Output Log" Command="{Binding ShowDockTabCommand}" CommandParameter="0" />
+      <MenuItem Header="Change History" Command="{Binding ShowDockTabCommand}" CommandParameter="1" />
+      <MenuItem Header="_Help">
+        <MenuItem Header="Documentation" />
+        <MenuItem Header="_About" Command="{Binding ShowAboutCommand}" />
+      </MenuItem>
+    </Menu>
+
+    <!-- Toolbar -->
+    <Border DockPanel.Dock="Top" Padding="8,5"
+            Background="{DynamicResource HeaderGradientBrush}"
+            BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1">
+      <DockPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6" DockPanel.Dock="Left">
+          <Button Command="{Binding OpenFileCommand}" Classes="ghost">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Classes="icon" Data="M3 6 H10 L12 8 H21 V19 H3 Z" />
+              <TextBlock Text="OPEN" />
+            </StackPanel>
+          </Button>
+          <Button Command="{Binding SaveFileCommand}" Classes="ghost">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Classes="icon" Data="M4 4 H17 L20 7 V20 H4 Z M8 4 V10 H16 V4 M8 20 V14 H16 V20" />
+              <TextBlock Text="SAVE" />
+            </StackPanel>
+          </Button>
+          <Border Width="1" Margin="4,3" Background="{DynamicResource DividerBrush}" />
+          <Button Classes="primary" Command="{Binding ReadFromVehicleCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Classes="icon icon-dark" Data="M13 2 L5 13 H11 L10 22 L19 9 H12 Z" />
+              <TextBlock Text="READ ECU" />
+            </StackPanel>
+          </Button>
+          <Button Classes="danger" Command="{Binding WriteCalibrationToVehicleCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Classes="icon" Data="M12 16 V3 M7 8 L12 3 L17 8 M4 17 V21 H20 V17" />
+              <TextBlock Text="WRITE CAL" />
+            </StackPanel>
+          </Button>
+          <Border Width="1" Margin="4,3" Background="{DynamicResource DividerBrush}" />
+          <Button Classes="ghost" Command="{Binding UndoCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Classes="icon" Data="M9 6 L4 11 L9 16 M4 11 H14 A5 5 0 0 1 14 21" />
+              <TextBlock Text="UNDO" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ghost" Command="{Binding RedoCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Classes="icon" Data="M15 6 L20 11 L15 16 M20 11 H10 A5 5 0 0 0 10 21" />
+              <TextBlock Text="REDO" />
+            </StackPanel>
+          </Button>
+          <Border Width="1" Margin="4,3" Background="{DynamicResource DividerBrush}" />
+          <Button Command="{Binding OpenCompareCommand}" Classes="cyan">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Classes="icon icon-dark" Data="M4 8 H19 M16 5 L19 8 L16 11 M20 16 H5 M8 13 L5 16 L8 19" />
+              <TextBlock Text="COMPARE" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ghost" Command="{Binding GenerateDiffReportCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Classes="icon" Data="M6 3 H15 L18 6 V21 H6 Z M9 11 H15 M9 15 H15" />
+              <TextBlock Text="DIFF REPORT" />
+            </StackPanel>
+          </Button>
+          <Border Width="1" Margin="4,3" Background="{DynamicResource DividerBrush}" />
+          <Button Command="{Binding ToggleFavoriteCommand}" Classes="ghost">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Classes="icon icon-star" Data="M12 3 L15 9 L21 9 L16 13 L18 20 L12 16 L6 20 L8 13 L3 9 L9 9 Z" />
+              <TextBlock Text="FAVORITE" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <Border />
+      </DockPanel>
+    </Border>
+
+    <!-- Main Content -->
+    <Grid x:Name="WorkGrid" RowDefinitions="*" Margin="8">
+      <!-- Top workspace -->
+      <Grid x:Name="MainColumns" Grid.Row="0" ColumnDefinitions="300,5,*">
+        <!-- Left: Calibration Navigator -->
+        <Border x:Name="NavigatorPanel" Grid.Column="0" Classes="panel">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Spacing="0">
+              <TextBlock Text="CALIBRATION NAVIGATOR" Classes="panel-header" />
+              <Border Classes="accent-rule" Margin="12,0,12,8" />
+            </StackPanel>
+            <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Margin="10,0,10,8"
+                     Watermark="Search parameters / tables..." Text="{Binding SearchText}" />
+            <ComboBox DockPanel.Dock="Top" Margin="10,0,10,8" HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding TagFilterChoices}" SelectedItem="{Binding TagFilter}" />
+            <CheckBox DockPanel.Dock="Top" Margin="12,0,10,6" FontSize="12"
+                      Content="Changed tables only"
+                      IsVisible="{Binding HasCompareDiffs}"
+                      IsChecked="{Binding ChangedTablesOnly, Mode=TwoWay}" />
+            <TabControl Margin="4">
+              <TabItem Header="Navigator">
+                <TreeView ItemsSource="{Binding FilteredNodes}"
+                          SelectedItem="{Binding SelectedNode}"
+                          ScrollViewer.AllowAutoHide="False"
+                          Margin="2,4,2,2">
+                  <TreeView.ItemTemplate>
+                    <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:CalibrationTreeNodeViewModel">
+                      <StackPanel Orientation="Horizontal" Spacing="7">
+                        <ToolTip.Tip>
+                          <StackPanel Spacing="3" MaxWidth="420">
+                            <TextBlock Text="{Binding Name}" FontWeight="800" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Kind}" FontSize="11" Opacity="0.7" />
+                            <TextBlock Text="{Binding Units, StringFormat=Units {0}}" FontSize="12" IsVisible="{Binding Units, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <TextBlock Text="{Binding Address, StringFormat=Address {0}}" Classes="mono" FontSize="12" IsVisible="{Binding Address, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="12" Opacity="0.85"
+                                       IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          </StackPanel>
+                        </ToolTip.Tip>
+                        <TextBlock Text="{Binding Icon}" Width="16" Foreground="{Binding IconBrush}" />
+                        <TextBlock Text="{Binding Name}" />
+                        <TextBlock Text="★" IsVisible="{Binding IsFavorite}" FontSize="10"
+                                   Foreground="{DynamicResource AccentBrightBrush}" />
+                        <Border IsVisible="{Binding HasTag}" Background="{Binding TagBrush}" CornerRadius="3" Padding="4,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Tag}" FontSize="9" FontWeight="700" Foreground="White" />
+                        </Border>
+                        <StackPanel.ContextFlyout>
+                          <MenuFlyout>
+                            <MenuItem Header="Pin / Unpin" Command="{Binding TogglePinCommand}" IsEnabled="{Binding CanMark}" />
+                            <MenuItem Header="Tag" IsEnabled="{Binding CanMark}">
+                              <MenuItem Header="Done" Command="{Binding SetTagCommand}" CommandParameter="Done" />
+                              <MenuItem Header="Needs Work" Command="{Binding SetTagCommand}" CommandParameter="Needs Work" />
+                              <MenuItem Header="WOT" Command="{Binding SetTagCommand}" CommandParameter="WOT" />
+                              <MenuItem Header="Review" Command="{Binding SetTagCommand}" CommandParameter="Review" />
+                              <MenuItem Header="Skip" Command="{Binding SetTagCommand}" CommandParameter="Skip" />
+                              <MenuItem Header="(none)" Command="{Binding SetTagCommand}" CommandParameter="(none)" />
+                            </MenuItem>
+                          </MenuFlyout>
+                        </StackPanel.ContextFlyout>
+                      </StackPanel>
+                    </TreeDataTemplate>
+                  </TreeView.ItemTemplate>
+                </TreeView>
+              </TabItem>
+              <TabItem Header="Favorites">
+                <Border Padding="10">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="PINNED TABLES" Classes="micro-label" Foreground="{DynamicResource AccentBrightBrush}" />
+                    <TextBlock Text="Right-click a table and choose Pin, or select it and press FAVORITE. Pinned tables stay in this list for every BIN."
+                               Foreground="{DynamicResource SubtleTextBrush}" TextWrapping="Wrap" />
+                    <ListBox ItemsSource="{Binding PinnedNodes}" SelectedItem="{Binding SelectedPinnedNode}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CalibrationTreeNodeViewModel">
+                          <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="{Binding Icon}" Foreground="{Binding IconBrush}" />
+                            <TextBlock Text="{Binding Name}" />
+                            <Border IsVisible="{Binding HasTag}" Background="{Binding TagBrush}" CornerRadius="3" Padding="4,0" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Tag}" FontSize="9" FontWeight="700" Foreground="White" />
+                            </Border>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                  </StackPanel>
+                </Border>
+              </TabItem>
+            </TabControl>
+          </DockPanel>
+        </Border>
+
+        <GridSplitter x:Name="NavigatorSplitter" Grid.Column="1" ResizeDirection="Columns" Background="Transparent" />
+
+        <!-- Center: Document workspace -->
+        <Border x:Name="WorkspacePanel" Grid.Column="2" Classes="panel">
+          <Grid>
+          <DockPanel IsVisible="{Binding !IsLiveView}">
+
+            <Grid>
+            <TabControl ItemsSource="{Binding WorkspaceTabs}"
+                        SelectedItem="{Binding SelectedTab, Mode=TwoWay}"
+                        Margin="4">
+              <TabControl.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <TextBlock Text="{Binding Title}" />
+                    <TextBlock Text="●" IsVisible="{Binding IsDirty}" FontSize="9"
+                               Foreground="{DynamicResource AccentBrightBrush}" />
+                    <Button Content="✕" Classes="ghost" Padding="4,0" MinHeight="0" MinWidth="0" FontSize="10"
+                            ToolTip.Tip="Close this table (Ctrl+W)"
+                            Click="OnCloseTabClick" />
+                  </StackPanel>
+                </DataTemplate>
+              </TabControl.ItemTemplate>
+              <TabControl.ContentTemplate>
+                <DataTemplate>
+                  <Grid>
+                  <DockPanel IsVisible="{Binding IsTable}">
+                    <!-- Table toolbar -->
+                    <Border DockPanel.Dock="Top" Background="{DynamicResource HeaderGradientBrush}"
+                            CornerRadius="5" Padding="6" Margin="4">
+                      <DockPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" DockPanel.Dock="Left">
+                          <TextBlock Text="VIEW" Classes="micro-label" VerticalAlignment="Center" Margin="0,0,2,0" />
+                          <ComboBox Width="120" ItemsSource="{Binding ViewModes}" SelectedItem="{Binding SelectedView}" />
+                          <Border Width="1" Margin="4,3" Background="{DynamicResource DividerBrush}" />
+                          <Button Content="SMOOTH" Command="{Binding SmoothSelectionCommand}" Classes="cyan" />
+                          <Button Content="INTERPOLATE" Command="{Binding InterpolateSelectionCommand}" />
+                          <Button Content="REVERT" Command="{Binding RevertToOriginalCommand}" Classes="ghost" />
+                          <Border Width="1" Margin="4,3" Background="{DynamicResource DividerBrush}" />
+                          <Button Content="+" ToolTip.Tip="Increment selection" Classes="cyan"
+                                  Command="{Binding $parent[Window].DataContext.IncrementSelectionCommand}" />
+                          <Button Content="−" ToolTip.Tip="Decrement selection"
+                                  Command="{Binding $parent[Window].DataContext.DecrementSelectionCommand}" />
+                          <Button Content="SCALE %" ToolTip.Tip="Scale the selection by a percentage"
+                                  Command="{Binding $parent[Window].DataContext.ScaleSelectionCommand}" />
+                          <Button Content="ADD…" ToolTip.Tip="Add an amount to the selected cells (minus to subtract)"
+                                  Command="{Binding $parent[Window].DataContext.AddAmountToSelectionCommand}" />
+                          <Border Width="1" Margin="4,3" Background="{DynamicResource DividerBrush}" />
+                          <ToggleButton Content="FIT" Classes="ghost" ToolTip.Tip="Size the cells so the whole table fits the workspace, across and down (PcmTuner's fit). Off: fixed cell size, scrolling."
+                                        IsChecked="{Binding $parent[Window].DataContext.FitTableWidth, Mode=TwoWay}" />
+                          <Button Content="COPY" Classes="ghost"
+                                  Command="{Binding $parent[Window].DataContext.CopyCommand}" />
+                          <Button Content="PASTE" Classes="ghost"
+                                  Command="{Binding $parent[Window].DataContext.PasteCommand}" />
+                          <Button Content="PASTE ×%" Classes="ghost"
+                                  Command="{Binding $parent[Window].DataContext.PasteScaleCommand}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="12" DockPanel.Dock="Right" VerticalAlignment="Center">
+                          <Button Content="ⓘ" Classes="ghost" ToolTip.Tip="About this table: address, units, description">
+                            <Button.Flyout>
+                              <Flyout>
+                                <StackPanel Spacing="6" Width="420">
+                                  <TextBlock Text="{Binding Title}" FontWeight="800" TextWrapping="Wrap"
+                                             Foreground="{DynamicResource AccentBrightBrush}" />
+                                  <TextBlock Text="{Binding Item.AddressText, FallbackValue=--, StringFormat=Address {0}}" Classes="mono" FontSize="12" TextWrapping="Wrap" />
+                                  <TextBlock Text="{Binding Units, FallbackValue=--, StringFormat=Units {0}}" FontSize="12" TextWrapping="Wrap" />
+                                  <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="12"
+                                             Foreground="{DynamicResource SubtleTextBrush}" />
+                                </StackPanel>
+                              </Flyout>
+                            </Button.Flyout>
+                          </Button>
+                          <Button Content="NOTES" Classes="ghost" ToolTip.Tip="Your own notes on this table (kept for this BIN, never written into it)">
+                            <Button.Flyout>
+                              <Flyout>
+                                <StackPanel Spacing="6" Width="420">
+                                  <TextBlock Text="NOTES" Classes="micro-label" />
+                                  <TextBox AcceptsReturn="True" TextWrapping="Wrap" Height="150"
+                                           Watermark="Your notes for this table. Kept for this BIN, never written into it."
+                                           Text="{Binding Note, Mode=TwoWay}" />
+                                </StackPanel>
+                              </Flyout>
+                            </Button.Flyout>
+                          </Button>
+                          <TextBlock Text="UNITS" Classes="micro-label" VerticalAlignment="Center" />
+                          <TextBox Text="{Binding Units, Mode=TwoWay}" Width="70"
+                                   FontSize="11" Classes="mono"
+                                   Background="Transparent" BorderThickness="0,0,0,1"
+                                   BorderBrush="{DynamicResource CyanAccentBrush}"
+                                   Foreground="{DynamicResource CyanBrightBrush}"
+                                   Padding="2,0" VerticalContentAlignment="Center" />
+                          <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="600"
+                                     Foreground="{DynamicResource AccentBrightBrush}" />
+                        </StackPanel>
+                        <Border />
+                      </DockPanel>
+                    </Border>
+
+                    <!-- Table meta + heat legend -->
+                    <Border DockPanel.Dock="Top" Padding="10,4,10,6">
+                      <StackPanel Spacing="5">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding ColumnAxisUnits, FallbackValue=X: columns, StringFormat=X: {0}}" Classes="micro-label" Foreground="{DynamicResource CyanBrightBrush}" />
+                          <TextBlock Text="{Binding RowAxisUnits, FallbackValue=Y: rows, StringFormat=Y: {0}}" Classes="micro-label" Foreground="{DynamicResource CyanBrightBrush}" />
+                          <TextBlock Text="VALUE HEAT" Classes="micro-label" Margin="14,0,0,0" VerticalAlignment="Center" />
+                          <Border Width="120" Height="7" CornerRadius="4" VerticalAlignment="Center"
+                                  Background="{DynamicResource HeatLegendBrush}" />
+                          <TextBlock Text="{Binding ValueMinText}" Classes="mono" FontSize="10" VerticalAlignment="Center"
+                                     Foreground="{DynamicResource SubtleTextBrush}" />
+                          <TextBlock Text="→" Foreground="{DynamicResource AccentBrightBrush}" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding ValueMaxText}" Classes="mono" FontSize="10" VerticalAlignment="Center"
+                                     Foreground="{DynamicResource SubtleTextBrush}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+
+                    <!-- Main table / chart area -->
+                    <Grid Margin="4" Classes="tab-fade">
+                      <!-- Grid view (columns generated dynamically in code-behind) -->
+                      <DataGrid ItemsSource="{Binding Rows}"
+                                AutoGenerateColumns="False"
+                                IsReadOnly="False"
+                                CanUserResizeColumns="True"
+                                CanUserSortColumns="False"
+                                CanUserReorderColumns="False"
+                                RowHeight="26"
+                                HeadersVisibility="All"
+                                FontFamily="Consolas,Menlo,monospace"
+                                FontSize="12"
+                                SizeChanged="TableGrid_OnSizeChanged"
+                                IsVisible="{Binding SelectedView, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Grid}"
+                                AttachedToVisualTree="TableGrid_OnAttachedToVisualTree"
+                                DataContextChanged="TableGrid_OnDataContextChanged"
+                                CellEditEnding="TableGrid_OnCellEditEnding"
+                                />
+
+                      <!-- 2D / 3D / Compare chart views -->
+                      <Border Background="{DynamicResource ChartBgBrush}" CornerRadius="6"
+                              BorderBrush="{DynamicResource CyanAccentBrush}" BorderThickness="1"
+                              IsVisible="{Binding SelectedView, Converter={x:Static ObjectConverters.NotEqual}, ConverterParameter=Grid}">
+                        <DockPanel>
+                          <Border DockPanel.Dock="Top" Padding="12,8" Background="{DynamicResource ChartHeadBrush}">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                              <TextBlock Text="{Binding SelectedView, StringFormat={}{0} VIEW}" Classes="micro-label"
+                                         Foreground="{DynamicResource AccentBrightBrush}" VerticalAlignment="Center" />
+                              <Border Classes="accent-rule" Width="46" VerticalAlignment="Center" />
+                              <TextBlock Text="{Binding ChartSummary}" FontSize="11" Classes="mono"
+                                         Foreground="{DynamicResource CyanBrightBrush}" VerticalAlignment="Center" />
+                              <TextBlock Text="{Binding StatusText}" FontSize="11"
+                                         Foreground="{DynamicResource SubtleTextBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Border>
+                          <Canvas Background="Transparent"
+                                  SizeChanged="ChartCanvas_OnSizeChanged"
+                                  DataContextChanged="ChartCanvas_OnDataContextChanged"
+                                  AttachedToVisualTree="ChartCanvas_OnAttachedToVisualTree"
+                                  DetachedFromVisualTree="ChartCanvas_OnDetachedFromVisualTree" />
+                        </DockPanel>
+                      </Border>
+                    </Grid>
+                  </DockPanel>
+                  <Border IsVisible="{Binding IsLog}">
+                  <ListBox DataContext="{Binding $parent[Window].DataContext}" ItemsSource="{Binding LogMessages}" Margin="4" Classes="mono" FontSize="12">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+                  </Border>
+                  <Border IsVisible="{Binding IsHistory}">
+                  <DockPanel DataContext="{Binding $parent[Window].DataContext}" Margin="8">
+                <StackPanel DockPanel.Dock="Top" Spacing="3" Margin="0,0,0,8">
+                  <TextBlock Text="CHANGE HISTORY" Classes="micro-label" Foreground="{DynamicResource AccentBrightBrush}" />
+                  <TextBlock Text="Timestamp, table, axis/cell, old value, new value."
+                             Foreground="{DynamicResource SubtleTextBrush}" />
+                </StackPanel>
+                <ListBox ItemsSource="{Binding ChangeHistory}" Classes="mono" FontSize="12">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock>
+                        <TextBlock.Text>
+                          <MultiBinding StringFormat="[{0:HH:mm:ss}] {1} ({2},{3}) {4} -> {5}">
+                            <Binding Path="Timestamp" />
+                            <Binding Path="Table" />
+                            <Binding Path="RowAxis" />
+                            <Binding Path="ColumnAxis" />
+                            <Binding Path="OldValue" />
+                            <Binding Path="NewValue" />
+                          </MultiBinding>
+                        </TextBlock.Text>
+                      </TextBlock>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </DockPanel>
+                  </Border>
+                  <Border IsVisible="{Binding IsCompare}">
+                  <Grid DataContext="{Binding $parent[Window].DataContext}" RowDefinitions="Auto,Auto,*,*" Margin="10" RowSpacing="6">
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+                  <Button Content="CHOOSE BIN TO COMPARE..." Command="{Binding OpenCompareCommand}" Classes="cyan" />
+                  <Button Content="SELECT ALL" Command="{Binding SelectAllDiffsCommand}" />
+                  <Button Content="COPY TICKED INTO OPEN BIN" Command="{Binding CopyDiffsIntoOpenBinCommand}" />
+                  <Button Content="UNDO LAST COPY" Command="{Binding UndoCopyCommand}" IsEnabled="{Binding CanUndoCopy}" />
+                  <Button Content="CLEAR" Command="{Binding ClearCompareCommand}" Classes="ghost" />
+                </StackPanel>
+                <TextBlock Grid.Row="1" Text="{Binding CompareDiffSummary}" TextWrapping="Wrap"
+                           Foreground="{DynamicResource AccentBrightBrush}" />
+                <ListBox Grid.Row="2" ItemsSource="{Binding CompareDiffs}" SelectedItem="{Binding SelectedCompareDiff}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <CheckBox IsChecked="{Binding IsChecked}" MinHeight="0" />
+                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Auto">
+                  <TextBlock Text="{Binding CompareDiffDetail}" Classes="mono" FontSize="12" />
+                </ScrollViewer>
+              </Grid>
+                  </Border>
+                  </Grid>
+                </DataTemplate>
+              </TabControl.ContentTemplate>
+            </TabControl>
+            <Button Content="CLOSE ALL" Classes="ghost" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,14,0"
+                    Command="{Binding CloseAllTabsCommand}"
+                    IsVisible="{Binding HasManyDocuments}" />
+            </Grid>
+          </DockPanel>
+          <DockPanel IsVisible="{Binding IsLiveView}">
+            <DockPanel DockPanel.Dock="Top" Margin="6,4,6,0">
+              <TextBlock Text="LOGGER" Classes="panel-header" DockPanel.Dock="Left" />
+              <Border Classes="accent-rule" Width="120" DockPanel.Dock="Left" Margin="0,11,12,10" />
+              <Button Content="Back to tables" Classes="ghost" DockPanel.Dock="Right" Command="{Binding BackToTablesCommand}" />
+              <TextBlock Text="Choose an item from the Tuner menu to go back to the tables."
+                         Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" VerticalAlignment="Center" />
+            </DockPanel>
+            <ContentControl x:Name="LiveHost" Margin="4" />
+          </DockPanel>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</Window>
