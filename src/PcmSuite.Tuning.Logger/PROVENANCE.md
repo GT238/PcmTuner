@@ -35,3 +35,7 @@ unsaved-dashboard prompt, "required by the dashboard" locking of Parameters rows
 .LogProfile or a TunerPro .adx instead. The phone layout (`MobileMainView`) and the Android parts are still not included.
 
 When PCM Hammer's logger changes, compare these files with their originals and bring the changes across.
+
+## Changed after the refresh: links in MarkdownView
+
+`Controls/MarkdownView.cs`: a link to a web address (http or https) now opens in the browser; before, only `#heading` links did anything. Added for the Tuner's Credits page. Not in PCM Hammer's copy.

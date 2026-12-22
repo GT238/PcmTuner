@@ -1,7 +1,8 @@
 # Credits
 
-The PCM Tuner builds on the work of others. The page the app's **Credits** screen shows for the Tuner is
-`src/PcmSuite.Tuner.UI/Credits/PcmTuner-credits.html`; keep the two in step.
+The PCM Tuner builds on the work of others. The app's **Help > Credits...** page has a section for each module: PCM Hammer and PCM Logger (PCM Hammer's own
+`Apps/UI/Shared/credits.html`, read from the PCM Hammer sources, not copied) and the PcmTuner (the page below, in
+`src/PcmSuite.Tuner.UI/Credits/PcmTuner-credits.html`; keep the two in step).
 
 - **PCMHammer** (https://github.com/PcmHammer/PcmHammer, GPLv3 except the PCM-side kernel): checksum
   validation (`FileValidator`) and the Logger file reader. Used unmodified as a git submodule in

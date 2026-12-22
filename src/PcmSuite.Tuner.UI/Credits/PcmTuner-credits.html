@@ -1,5 +1,3 @@
-<h1>PCM Tuner</h1>
-
 <p>
     The Tuner edits a PCM's calibration: it opens a BIN with its XDF, edits tables, compares tunes, corrects the checksums and checks the result.
     It is built on the work of the people and projects listed below.
@@ -10,6 +8,13 @@
     The Tuner uses PCM Hammer's library to recognise a BIN, read its operating system ID and check its checksums, and to read the
     Logger's CSV files (<a href="https://github.com/PcmHammer/PcmHammer">github.com/PcmHammer/PcmHammer</a>, GPLv3 except the PCM-side kernel).
     The checksum check is PCM Hammer's own, so the Tuner agrees with what PCM Hammer accepts when it flashes.
+</p>
+
+<p>
+    <b>PCM Logger</b> -
+    The Logger pages (Connect, Parameters, Live Values, Dashboard, Monitors, Trouble Codes) are PCM Hammer's logger, taken into this program
+    (GPLv3). The people who wrote it are named in the PCM Hammer credits above, and <code>src/PcmSuite.Tuning.Logger/PROVENANCE.md</code>
+    says what was copied and what was changed.
 </p>
 
 <p>

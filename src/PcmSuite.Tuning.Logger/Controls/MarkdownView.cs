@@ -298,6 +298,11 @@ public sealed class MarkdownView : UserControl
             {
                 this.ScrollTo(heading);
             }
+            else if (Uri.TryCreate(target, UriKind.Absolute, out Uri? address) && (address.Scheme == Uri.UriSchemeHttps || address.Scheme == Uri.UriSchemeHttp))
+            {
+                // An address on the web opens in the browser (the credits page links to people's sites).
+                _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(address);
+            }
         };
         return new InlineUIContainer(button);
     }
