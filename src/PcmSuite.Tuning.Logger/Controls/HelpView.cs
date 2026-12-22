@@ -32,14 +32,21 @@ public sealed class HelpView : UserControl
         this.Load();
     }
 
+    /// <summary>The text of the Logger's manual (Assets/help.md in this assembly). Hosts that build their own help window use it.</summary>
+    public static string ReadManual()
+    {
+        // The resource is addressed by this assembly's own name, so it is found whatever the project is called.
+        Uri resource = new($"avares://{typeof(HelpView).Assembly.GetName().Name}/Assets/help.md", UriKind.Absolute);
+        using Stream stream = AssetLoader.Open(resource);
+        using StreamReader reader = new(stream);
+        return reader.ReadToEnd();
+    }
+
     private void Load()
     {
         try
         {
-            Uri resource = new("avares://PCMLoggerAvalonia/Assets/help.md", UriKind.Absolute);
-            using Stream stream = AssetLoader.Open(resource);
-            using StreamReader reader = new(stream);
-            _view.Render(reader.ReadToEnd());
+            _view.Render(ReadManual());
         }
         catch (Exception exception)
         {
