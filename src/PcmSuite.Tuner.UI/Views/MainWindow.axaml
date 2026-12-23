@@ -259,7 +259,6 @@
         <MenuItem Header="Device Connection..." Command="{Binding DeviceConnectionCommand}" />
       </MenuItem>
       <MenuItem Header="_Logger" x:Name="LoggerMenu">
-        <MenuItem Header="Configuration" Command="{Binding ShowLiveCommand}" CommandParameter="Configuration" />
         <MenuItem Header="Parameters" Command="{Binding ShowLiveCommand}" CommandParameter="Parameters" />
         <MenuItem Header="Live Values" Command="{Binding ShowLiveCommand}" CommandParameter="Live Values" />
         <MenuItem Header="Dashboard" Command="{Binding ShowLiveCommand}" CommandParameter="Dashboard" />

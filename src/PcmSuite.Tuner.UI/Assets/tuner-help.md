@@ -165,7 +165,7 @@ The **Segments** submenu in **Tuner** works on whole calibration segments of a P
 
 The **Logger** menu is PCM Hammer's logger, inside the same program. It reads values from the PCM while the engine runs, shows them as numbers, gauges and strip charts, reads trouble codes, and records everything to a log file the Tuner can use. It never writes the PCM's calibration or program. It works on Windows for now. On other systems it says so, and a log recorded with PcmLogger still opens.
 
-The menu holds the pages (**Configuration**, **Parameters**, **Live Values**, **Dashboard**, **Monitors**, **Trouble Codes**) and the actions:
+The menu holds the pages (**Parameters**, **Live Values**, **Dashboard**, **Monitors**, **Trouble Codes**) and the actions:
 
 - **Load Log for Playback...** opens a saved CSV log on the Monitors page and plays it back, with no PCM connected: a trace and a gauge for every column, and the buttons and slider under the chart move through it (stop logging first).
 - **Connect / Disconnect**, **Start Logging / Stop Logging** and **Record / Stop Recording**.
