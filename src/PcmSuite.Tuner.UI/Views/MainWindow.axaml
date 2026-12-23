@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:PcmSuite.Tuner.UI.ViewModels"
+        xmlns:shell="using:PcmSuite.Base.UI.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
@@ -208,8 +209,8 @@
     </Border>
 
     <!-- Menu Bar -->
-    <Menu DockPanel.Dock="Top">
-      <MenuItem Header="_File">
+    <shell:ShellMenu DockPanel.Dock="Top">
+      <shell:ShellMenu.FileItems>
         <MenuItem Header="_Projects..." Command="{Binding ShowProjectsCommand}" />
         <MenuItem Header="Add BIN to Project..." Command="{Binding AddBinToProjectCommand}" IsEnabled="{Binding HasProject}" />
         <MenuItem Header="Open Current Project Folder" Command="{Binding OpenProjectFolderCommand}" IsEnabled="{Binding HasProject}" />
@@ -240,8 +241,8 @@
         </MenuItem>
         <Separator />
         <MenuItem Header="E_xit" Command="{Binding ExitCommand}" />
-      </MenuItem>
-      <MenuItem Header="_Edit">
+      </shell:ShellMenu.FileItems>
+      <shell:ShellMenu.EditItems>
         <MenuItem Header="_Undo" InputGesture="Ctrl+Z" Command="{Binding UndoCommand}" />
         <MenuItem Header="_Redo" InputGesture="Ctrl+Y" Command="{Binding RedoCommand}" />
         <Separator />
@@ -252,21 +253,44 @@
         <Separator />
         <MenuItem Header="_Find Parameter..." InputGesture="Ctrl+F" Command="{Binding FindCommand}" />
         <MenuItem Header="Go To _Address..." Command="{Binding GoToAddressCommand}" />
-      </MenuItem>
-      <MenuItem Header="_View">
+      </shell:ShellMenu.EditItems>
+      <shell:ShellMenu.ViewItems>
         <MenuItem Header="Calibration Navigator" ToggleType="CheckBox" IsChecked="{Binding ShowNavigator, Mode=TwoWay}" />
         <Separator />
         <MenuItem Header="Units" Command="{Binding ShowUnitsCommand}" />
         <MenuItem Header="Theme..." Command="{Binding OpenSettingsCommand}" />
         <Separator />
         <MenuItem Header="Reset Layout" Command="{Binding ResetLayoutCommand}" />
-      </MenuItem>
-      <MenuItem Header="_Configuration">
+      </shell:ShellMenu.ViewItems>
+      <shell:ShellMenu.ConfigurationItems>
         <MenuItem Header="{Binding Scanner.Logger.ConnectButtonText}" Command="{Binding Scanner.Logger.ToggleConnectionCommand}" />
         <MenuItem Header="Device Connection..." Command="{Binding DeviceConnectionCommand}" />
         <Separator />
         <MenuItem Header="Settings" Command="{Binding ShowLiveCommand}" CommandParameter="Settings" />
-      </MenuItem>
+      </shell:ShellMenu.ConfigurationItems>
+      <shell:ShellMenu.ToolsItems>
+        <MenuItem Header="Compare Tune Files..." Command="{Binding OpenCompareCommand}" />
+        <!-- A text block, so underscores in the file name are shown. -->
+        <MenuItem Command="{Binding CompareWithStockCommand}" IsVisible="{Binding CanOfferStock}">
+          <MenuItem.Header><TextBlock Text="{Binding StockBinLabel}" /></MenuItem.Header>
+        </MenuItem>
+        <MenuItem Header="Difference Report..." Command="{Binding GenerateDiffReportCommand}" />
+        <Separator />
+        <MenuItem Header="Download File from the Web (XDF or BIN)..." Command="{Binding DownloadFileCommand}" />
+        <MenuItem Header="Use Online Catalogue (on/off)" Command="{Binding ToggleCatalogueCommand}" />
+        <MenuItem Header="Identify BIN in Catalogue" Command="{Binding IdentifyInCatalogueCommand}" />
+        <Separator />
+        <MenuItem Header="Hex View..." Command="{Binding ShowHexViewCommand}" />
+        <MenuItem Header="Tire / Gear / VSS Wizard..." />
+        <Separator />
+        <MenuItem Header="Options..." Command="{Binding OpenSettingsCommand}" />
+      </shell:ShellMenu.ToolsItems>
+      <shell:ShellMenu.HelpItems>
+        <MenuItem Header="_Documentation" Command="{Binding ShowHelpCommand}" InputGesture="F1" />
+        <MenuItem Header="_Credits..." Command="{Binding ShowCreditsCommand}" />
+        <MenuItem Header="_About" Command="{Binding ShowAboutCommand}" />
+      </shell:ShellMenu.HelpItems>
+      <shell:ShellMenu.ModuleMenus>
       <MenuItem Header="_Logger" x:Name="LoggerMenu">
         <MenuItem Header="Parameters" Command="{Binding ShowLiveCommand}" CommandParameter="Parameters" />
         <MenuItem Header="Live Values" Command="{Binding ShowLiveCommand}" CommandParameter="Live Values" />
@@ -330,31 +354,12 @@
           <MenuItem Header="Add Current to Favorites" Command="{Binding ToggleFavoriteCommand}" />
         </MenuItem>
       </MenuItem>
-      <MenuItem Header="_Tools">
-        <MenuItem Header="Compare Tune Files..." Command="{Binding OpenCompareCommand}" />
-        <!-- A text block, so underscores in the file name are shown. -->
-        <MenuItem Command="{Binding CompareWithStockCommand}" IsVisible="{Binding CanOfferStock}">
-          <MenuItem.Header><TextBlock Text="{Binding StockBinLabel}" /></MenuItem.Header>
-        </MenuItem>
-        <MenuItem Header="Difference Report..." Command="{Binding GenerateDiffReportCommand}" />
-        <Separator />
-        <MenuItem Header="Download File from the Web (XDF or BIN)..." Command="{Binding DownloadFileCommand}" />
-        <MenuItem Header="Use Online Catalogue (on/off)" Command="{Binding ToggleCatalogueCommand}" />
-        <MenuItem Header="Identify BIN in Catalogue" Command="{Binding IdentifyInCatalogueCommand}" />
-        <Separator />
-        <MenuItem Header="Hex View..." Command="{Binding ShowHexViewCommand}" />
-        <MenuItem Header="Tire / Gear / VSS Wizard..." />
-        <Separator />
-        <MenuItem Header="Options..." Command="{Binding OpenSettingsCommand}" />
-      </MenuItem>
+      </shell:ShellMenu.ModuleMenus>
+      <shell:ShellMenu.PanelItems>
       <MenuItem Header="Output Log" Command="{Binding ShowDockTabCommand}" CommandParameter="0" />
       <MenuItem Header="Change History" Command="{Binding ShowDockTabCommand}" CommandParameter="1" />
-      <MenuItem Header="_Help">
-        <MenuItem Header="_Documentation" Command="{Binding ShowHelpCommand}" InputGesture="F1" />
-        <MenuItem Header="_Credits..." Command="{Binding ShowCreditsCommand}" />
-        <MenuItem Header="_About" Command="{Binding ShowAboutCommand}" />
-      </MenuItem>
-    </Menu>
+      </shell:ShellMenu.PanelItems>
+    </shell:ShellMenu>
 
     <!-- Toolbar -->
     <Border DockPanel.Dock="Top" Padding="8,5"
