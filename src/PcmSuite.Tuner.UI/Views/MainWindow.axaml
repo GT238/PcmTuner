@@ -139,7 +139,7 @@
           <StackPanel Spacing="1">
             <TextBlock Text="{Binding AppName}" FontSize="17" FontWeight="800"
                        LetterSpacing="1.2" Foreground="{DynamicResource TextPrimaryBrush}" />
-            <TextBlock Text="ENGINE CONTROL // CALIBRATION SUITE" Classes="micro-label"
+            <TextBlock Text="{Binding AppSubtitle}" Classes="micro-label"
                        Foreground="{DynamicResource AccentBrightBrush}" />
           </StackPanel>
         </StackPanel>

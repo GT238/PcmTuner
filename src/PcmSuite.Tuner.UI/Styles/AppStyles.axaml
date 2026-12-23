@@ -1,6 +1,11 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+  <!-- The PCM Hammer icon on every window and dialog, unless a window sets its own. -->
+  <Style Selector="Window">
+    <Setter Property="Icon" Value="avares://PcmSuite.Tuner.UI/Assets/PcmHammer.ico" />
+  </Style>
+
   <!-- ============ Surfaces ============ -->
 
   <Style Selector="Border.panel">
