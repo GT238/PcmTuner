@@ -328,14 +328,17 @@ public partial class MainView : UserControl
         }
     }
 
-    private async void SelectDevice_Click(object? sender, RoutedEventArgs e)
+    private async void SelectDevice_Click(object? sender, RoutedEventArgs e) => await this.ShowDeviceDialogAsync();
+
+    /// <summary>Opens the device connection dialog (also called by a host's Configuration menu).</summary>
+    public async Task ShowDeviceDialogAsync(Window? owner = null)
     {
         if (this.DataContext is not MainWindowViewModel vm)
         {
             return;
         }
 
-        Window? owner = this.OwnerWindow;
+        owner ??= this.OwnerWindow;
         if (owner == null)
         {
             // Mobile single-view: the modal device picker is a desktop flow; a mobile picker comes later.

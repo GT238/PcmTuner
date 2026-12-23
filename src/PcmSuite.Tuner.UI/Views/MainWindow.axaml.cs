@@ -139,6 +139,7 @@ public partial class MainWindow : Window
         SwitchOnChoice(LoggerMenu, () => { if (!vm.IsLiveView) vm.ShowLiveCommand.Execute(null); });
         var view = new PCMLoggerAvalonia.Views.MainView { DataContext = logger };
         LiveHost.Content = view;
+        vm.ShowDeviceConnection = () => view.ShowDeviceDialogAsync(this);
         vm.ShowLivePage = page =>
         {
             vm.IsLiveView = true;

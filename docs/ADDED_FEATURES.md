@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23 (Configuration menu)
+
+- **New Configuration menu** in the menu bar, for settings shared by the logger and (later) the flasher. First item: **Device Connection...**, the dialog that picks the adapter (None, serial port or J2534, device type, 4x). It moved out from under the Logger's Configuration page, which now just shows the chosen device and points to the new menu. The auxiliary bus device stays on the Logger page.
+
 ## 2026-12-23 (table toolbar)
 
 - **NOTES, UNITS and the status (Ready) moved off the toolbar** to the line under it, beside the heat colour bar (with the table's info button). The LIVE button made the toolbar too wide and cut them off; the Units box is also wider now.

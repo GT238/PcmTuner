@@ -300,6 +300,9 @@
           <MenuItem Header="Add Current to Favorites" Command="{Binding ToggleFavoriteCommand}" />
         </MenuItem>
       </MenuItem>
+      <MenuItem Header="_Configuration">
+        <MenuItem Header="Device Connection..." Command="{Binding DeviceConnectionCommand}" />
+      </MenuItem>
       <MenuItem Header="_Logger" x:Name="LoggerMenu">
         <MenuItem Header="Configuration" Command="{Binding ShowLiveCommand}" CommandParameter="Configuration" />
         <MenuItem Header="Parameters" Command="{Binding ShowLiveCommand}" CommandParameter="Parameters" />

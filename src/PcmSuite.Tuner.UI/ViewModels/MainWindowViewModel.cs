@@ -2201,6 +2201,16 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void ShowLive(string? page) => ShowLivePage?.Invoke(page);
 
+    /// <summary>Set by the window: opens the device connection dialog.</summary>
+    public Func<Task>? ShowDeviceConnection { get; set; }
+
+    /// <summary>Configuration > Device Connection: the interface used by the logger (and later the flasher).</summary>
+    [RelayCommand]
+    private async Task DeviceConnection()
+    {
+        if (ShowDeviceConnection != null) await ShowDeviceConnection();
+    }
+
     /// <summary>Logger > Load Log for Playback: shows the Monitors page and asks for a saved log, which then plays back there.</summary>
     [RelayCommand]
     private void LoadLogForPlayback()
