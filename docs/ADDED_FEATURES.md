@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23 (table toolbar)
+
+- **NOTES, UNITS and the status (Ready) moved off the toolbar** to the line under it, beside the heat colour bar (with the table's info button). The LIVE button made the toolbar too wide and cut them off; the Units box is also wider now.
+
 ## 2026-12-22 (LIVE button and playback bar on the tables)
 
 - **LIVE button on every table's toolbar**, as in the old PcmTuner. It switches the outline of the cell the engine is in (white box) on or off, and a readout beside it says where the engine is ("2800 rpm, 75 kPa"), or "Logger idle". It is greyed out, with a tool tip saying why, on a table that is not engine speed against manifold pressure.
