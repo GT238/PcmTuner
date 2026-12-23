@@ -1,9 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
-using PCMLoggerAvalonia.Controls;
-using PcmSuite.Tuner.UI.Services;
+using PcmSuite.Base.UI.Services;
 
-namespace PcmSuite.Tuner.UI.Views;
+namespace PcmSuite.Base.UI.Views;
 
 /// <summary>The manual, one tab for each module's part (see <see cref="HelpCatalog"/>), drawn without a web view so menus and dialogs are never hidden behind it.</summary>
 public sealed class HelpWindow : Window

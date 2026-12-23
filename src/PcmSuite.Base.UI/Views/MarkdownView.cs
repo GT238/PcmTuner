@@ -12,7 +12,7 @@ using Button = Avalonia.Controls.Button;
 using FontFamily = Avalonia.Media.FontFamily;
 using TextWrapping = Avalonia.Media.TextWrapping;
 
-namespace PCMLoggerAvalonia.Controls;
+namespace PcmSuite.Base.UI.Views;
 
 /// <summary>
 /// Shows a small subset of Markdown with ordinary Avalonia controls: headings (# to ####), paragraphs, bullet and numbered

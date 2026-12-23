@@ -2,7 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace PcmSuite.Tuner.UI.Services;
+namespace PcmSuite.Base.UI.Services;
 
 /// <summary>
 /// Turns the simple HTML pages the modules ship their credits in (headings, paragraphs, bold, links, lists) into the small
