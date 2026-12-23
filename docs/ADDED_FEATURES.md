@@ -5,7 +5,7 @@ Each entry names where the feature lives and what it does.
 
 ## 2026-12-23 (Configuration menu)
 
-- **The Logger menu no longer has a "Configuration" item**, since the device now lives in the Configuration menu. The Logger's own Configuration page (log folder, view toggles, options) is still the first tab inside the Logger screen.
+- **Configuration menu now holds Connect / Disconnect, Device Connection... and Settings.** Settings is the Logger's old Configuration page (log folder, which pages show, theme, options), opened from the menu; its tab header inside the Logger screen is gone and the Logger screen starts on Parameters. The Logger menu lost its Configuration, Connect / Disconnect, Set Log Folder and Open Log Folder items. The Devices box on that page now shows only the auxiliary device, and only while the auxiliary bus is on.
 
 - **Header and icons follow the program.** The line under the name now says CALIBRATION TUNER in the standalone Tuner (CALIBRATION SUITE in PcmSuite, LOGGER for PcmLogger, FLASHER for PcmHammer), chosen from the program name in AppIdentity, also in the About box. Every window and dialog, including the Logger device picker and gauge editor, now carries the PCM Hammer icon.
 

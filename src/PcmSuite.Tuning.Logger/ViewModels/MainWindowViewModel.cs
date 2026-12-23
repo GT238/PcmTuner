@@ -141,6 +141,10 @@ public partial class MainWindowViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(ConnectButtonText))]
     private bool _isConnected;
 
+    /// <summary>Whether the Settings page has its own tab header. A host that opens the page from its own menu turns this off.</summary>
+    [ObservableProperty]
+    private bool _showSettingsTab = true;
+
     /// <summary>The single Connect/Disconnect button's caption, as the WinForms logger does.</summary>
     public string ConnectButtonText => this.IsConnected ? "Disconnect" : "Connect";
 
