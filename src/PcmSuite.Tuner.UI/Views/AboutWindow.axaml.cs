@@ -10,7 +10,7 @@ public partial class AboutWindow : Window
     {
         InitializeComponent();
         Title = "About " + Services.AppIdentity.Name;
-        NameText.Text = Services.AppIdentity.NameUpper;
+        NameText.Text = Services.AppIdentity.Name;
         var commit = PcmSuite.Tuning.Core.Models.BuildInfo.TunerCommit;
         VersionText.Text = PcmSuite.Tuning.Core.Models.BuildInfo.Version
             + (commit == "unknown" ? "" : "  (" + (commit.Length > 7 ? commit[..7] : commit) + (commit.EndsWith("+changes") ? "+changes" : "") + ")");

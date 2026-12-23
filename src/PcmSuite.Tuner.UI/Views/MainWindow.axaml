@@ -137,7 +137,7 @@
             <Image Source="avares://PcmSuite.Tuner.UI/Assets/PcmHammerHeader.png" RenderOptions.BitmapInterpolationMode="HighQuality" />
           </Border>
           <StackPanel Spacing="1">
-            <TextBlock Text="{Binding AppNameUpper}" FontSize="17" FontWeight="800"
+            <TextBlock Text="{Binding AppName}" FontSize="17" FontWeight="800"
                        LetterSpacing="1.2" Foreground="{DynamicResource TextPrimaryBrush}" />
             <TextBlock Text="ENGINE CONTROL // CALIBRATION SUITE" Classes="micro-label"
                        Foreground="{DynamicResource AccentBrightBrush}" />
