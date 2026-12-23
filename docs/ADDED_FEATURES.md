@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-22 (name case)
+
+- **The program's name in the header and the About box reads "PcmTuner" / "PcmSuite"**, not in capitals.
+
 ## 2026-12-22 (grey out flash)
 
 - **Read ECU and Write Cal are greyed out.** Neither the Tuner nor the Suite can read or write a PCM yet, so the two toolbar buttons and the two File menu items are disabled, and a tool tip says where it is available (the standalone PCM Hammer or PcmSuite; in PcmSuite, "not built in yet"). The Logger menu is unchanged. A host sets `AppIdentity.CanFlash` when it can flash.
