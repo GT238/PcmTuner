@@ -145,6 +145,10 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private bool _showSettingsTab = true;
 
+    /// <summary>True while a host shows the Settings page on its own: the toolbar and the tab row are hidden then.</summary>
+    [ObservableProperty]
+    private bool _isSettingsPage;
+
     /// <summary>Whether the logger's own toolbar shows its Connect button. A host with a Connect button of its own turns this off.</summary>
     [ObservableProperty]
     private bool _showConnectButton = true;

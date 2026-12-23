@@ -39,7 +39,8 @@
 
         <!-- Session toolbar (always visible, like the WinForms top strip). A WrapPanel, not a horizontal StackPanel:
              in a narrow window four buttons are wider than the window and a StackPanel clips the last one. -->
-        <WrapPanel Grid.Row="0" Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
+        <WrapPanel Grid.Row="0" Orientation="Horizontal" ItemSpacing="6" LineSpacing="6"
+                   IsVisible="{Binding !IsSettingsPage}">
             <Button Content="{Binding ConnectButtonText, Converter={x:Static ctrl:AccessKey.Converter}, ConverterParameter=c}" Command="{Binding ToggleConnectionCommand}" MinWidth="90"
                     IsVisible="{Binding ShowConnectButton}"/>
             <Button Content="{Binding StartStopButtonText, Converter={x:Static ctrl:AccessKey.Converter}, ConverterParameter=l}" Command="{Binding ToggleLoggingCommand}" MinWidth="110"/>
@@ -60,8 +61,12 @@
         <Grid Grid.Row="1" Margin="0,8,0,0" ColumnDefinitions="*,Auto">
 
         <!-- The WinForms-style tab bar: Settings first, then the views (shown per the View toggles) -->
-        <TabControl Grid.Column="0">
+        <TabControl Grid.Column="0" Classes.settingsOnly="{Binding IsSettingsPage}">
             <TabControl.Styles>
+                <!-- Settings shown on its own: no tab row above it -->
+                <Style Selector="TabControl.settingsOnly /template/ ItemsPresenter#PART_ItemsPresenter">
+                    <Setter Property="IsVisible" Value="False"/>
+                </Style>
                 <!-- Smaller tab headers so all tabs fit on one line (FluentAvalonia defaults to ~24px) -->
                 <Style Selector="TabItem">
                     <Setter Property="FontSize" Value="14"/>

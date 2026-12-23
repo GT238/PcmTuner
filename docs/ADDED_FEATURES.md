@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23 (Settings page on its own)
+
+- **Configuration > Settings now shows only the settings** (Paths, View, Options). The Logger header, its toolbar (Start Logging, Record, Open, Save) and the tab row are hidden on that page; choosing any Logger page brings them back, and the Tuner menu goes back to the tables.
+
 ## 2026-12-23 (header Connect button)
 
 - **Connect / Disconnect button in the header**, beside the connection status, so it is always in view whichever screen is open. The Logger screen's own Connect button is gone. It reads Disconnect (red) while connected. The status dot now lines up with its label and the status chip is no longer stretched to the header height.
