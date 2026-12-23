@@ -137,8 +137,16 @@ public partial class MainWindow : Window
         }
         SwitchOnChoice(TunerMenu, () => vm.IsLiveView = false);
         SwitchOnChoice(LoggerMenu, () => { if (!vm.IsLiveView) vm.ShowLiveCommand.Execute(null); });
+        logger.ShowSettingsTab = false;   // the Settings page is opened from the Configuration menu instead
         var view = new PCMLoggerAvalonia.Views.MainView { DataContext = logger };
         LiveHost.Content = view;
+        // The first tab is the hidden Settings page, so start on Parameters once the view is on screen.
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            var tabs = view.GetVisualDescendants().OfType<TabControl>().FirstOrDefault();
+            var first = tabs?.Items.OfType<TabItem>().FirstOrDefault(t => (t.Header as string) == "Parameters");
+            if (tabs != null && first != null) tabs.SelectedItem = first;
+        }, Avalonia.Threading.DispatcherPriority.Loaded);
         vm.ShowDeviceConnection = () => view.ShowDeviceDialogAsync(this);
         vm.ShowLivePage = page =>
         {

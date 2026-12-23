@@ -256,10 +256,12 @@
         <MenuItem Header="Reset Layout" Command="{Binding ResetLayoutCommand}" />
       </MenuItem>
       <MenuItem Header="_Configuration">
+        <MenuItem Header="{Binding Scanner.Logger.ConnectButtonText}" Command="{Binding Scanner.Logger.ToggleConnectionCommand}" />
         <MenuItem Header="Device Connection..." Command="{Binding DeviceConnectionCommand}" />
+        <Separator />
+        <MenuItem Header="Settings" Command="{Binding ShowLiveCommand}" CommandParameter="Settings" />
       </MenuItem>
       <MenuItem Header="_Logger" x:Name="LoggerMenu">
-        <MenuItem Header="Configuration" Command="{Binding ShowLiveCommand}" CommandParameter="Configuration" />
         <MenuItem Header="Parameters" Command="{Binding ShowLiveCommand}" CommandParameter="Parameters" />
         <MenuItem Header="Live Values" Command="{Binding ShowLiveCommand}" CommandParameter="Live Values" />
         <MenuItem Header="Dashboard" Command="{Binding ShowLiveCommand}" CommandParameter="Dashboard" />
@@ -268,7 +270,6 @@
         <Separator />
         <MenuItem Header="Load Log for Playback..." Command="{Binding LoadLogForPlaybackCommand}" />
         <Separator />
-        <MenuItem Header="{Binding Scanner.Logger.ConnectButtonText}" Command="{Binding Scanner.Logger.ToggleConnectionCommand}" />
         <MenuItem Header="{Binding Scanner.Logger.StartStopButtonText}" Command="{Binding Scanner.Logger.ToggleLoggingCommand}" />
         <MenuItem Header="{Binding Scanner.Logger.RecordButtonText}" Command="{Binding Scanner.Logger.ToggleRecordingCommand}"
                   IsEnabled="{Binding Scanner.Logger.IsLogging}" />
@@ -277,9 +278,6 @@
         <MenuItem Header="Save Setup..." Command="{Binding Scanner.Logger.SaveSetupCommand}" />
         <Separator />
         <MenuItem Header="Read Trouble Codes" Command="{Binding Scanner.Logger.ReadCodesCommand}" />
-        <Separator />
-        <MenuItem Header="Set Log Folder..." Command="{Binding Scanner.Logger.SetLogFolderCommand}" />
-        <MenuItem Header="Open Log Folder" Command="{Binding Scanner.Logger.OpenLogFolderCommand}" />
       </MenuItem>
       <MenuItem Header="_Tuner" x:Name="TunerMenu">
         <MenuItem Header="Calibration Details / Vehicle Info..." Command="{Binding ShowCalibrationDetailsCommand}" />

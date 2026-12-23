@@ -165,15 +165,14 @@ The **Segments** submenu in **Tuner** works on whole calibration segments of a P
 
 The **Logger** menu is PCM Hammer's logger, inside the same program. It reads values from the PCM while the engine runs, shows them as numbers, gauges and strip charts, reads trouble codes, and records everything to a log file the Tuner can use. It never writes the PCM's calibration or program. It works on Windows for now. On other systems it says so, and a log recorded with PcmLogger still opens.
 
-The menu holds the pages (**Configuration**, **Parameters**, **Live Values**, **Dashboard**, **Monitors**, **Trouble Codes**) and the actions:
+The menu holds the pages (**Parameters**, **Live Values**, **Dashboard**, **Monitors**, **Trouble Codes**) and the actions:
 
 - **Load Log for Playback...** opens a saved CSV log on the Monitors page and plays it back, with no PCM connected: a trace and a gauge for every column, and the buttons and slider under the chart move through it (stop logging first).
-- **Connect / Disconnect**, **Start Logging / Stop Logging** and **Record / Stop Recording**.
+- **Start Logging / Stop Logging** and **Record / Stop Recording**. Connecting is under **Configuration > Connect / Disconnect**, and the Logger screen has a Connect button too.
 - **Open Setup...** and **Save Setup...** keep the ticked values, their units, the gauge layout and the chart tabs in one file.
 - **Read Trouble Codes** lists stored, pending and permanent codes. Clearing them is on the Trouble Codes page and asks you to confirm. Read and note the codes first: they are the evidence of what went wrong.
-- **Set Log Folder...** and **Open Log Folder**.
 
-To record: choose your adapter under **Configuration > Device Connection** in the menu bar, Connect, tick the values you want on the Parameters page, Start Logging, then Record. Changing the ticked values while recording saves and closes the recording, because its columns would no longer match, so press Record again for a new file. The full manual for every Logger page is on the **The Logger** tab of this Help window, and on the Help page inside the Logger screens.
+To record: choose your adapter under **Configuration > Device Connection** in the menu bar, then **Configuration > Connect** (the log folder and which Logger pages show are under **Configuration > Settings**), tick the values you want on the Parameters page, Start Logging, then Record. Changing the ticked values while recording saves and closes the recording, because its columns would no longer match, so press Record again for a new file. The full manual for every Logger page is on the **The Logger** tab of this Help window, and on the Help page inside the Logger screens.
 
 A J2534 driver that is 32-bit (most install under Program Files (x86)) cannot be loaded by this 64-bit program, and Connect says so. Many adapters can also be used as a serial (COM) device, which works. If the PCM does not answer, check that the ignition is on and the cable is in the OBD port. Keep the battery healthy while you log, as with any tool on the OBD port.
 

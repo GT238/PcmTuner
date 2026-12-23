@@ -58,7 +58,7 @@
         <!-- Content: the tab bar on the left, the always-visible live-value pane on the right -->
         <Grid Grid.Row="1" Margin="0,8,0,0" ColumnDefinitions="*,Auto">
 
-        <!-- The WinForms-style tab bar: Configuration first, then the views (shown per the View toggles) -->
+        <!-- The WinForms-style tab bar: Settings first, then the views (shown per the View toggles) -->
         <TabControl Grid.Column="0">
             <TabControl.Styles>
                 <!-- Smaller tab headers so all tabs fit on one line (FluentAvalonia defaults to ~24px) -->
@@ -69,26 +69,18 @@
                 </Style>
             </TabControl.Styles>
 
-            <!-- Configuration: devices, paths, which views to show, theme, options -->
-            <TabItem Header="Configuration">
+            <!-- Settings: paths, which views to show, theme, options (the device is chosen from the host's Configuration menu) -->
+            <TabItem Header="Settings" IsVisible="{Binding ShowSettingsTab}">
                 <ScrollViewer>
                     <StackPanel Spacing="14" Margin="4" MaxWidth="660" HorizontalAlignment="Left">
 
-                        <!-- Devices -->
-                        <Border BorderBrush="#40808080"
+                        <!-- Auxiliary device: aftermarket CAN sensors (e.g. an AEM wideband) through a second interface.
+                             Shown while "Auxiliary bus" is ticked under View; desktop only. -->
+                        <Border BorderBrush="#40808080" IsVisible="{Binding ShowAuxiliaryBus}"
                                 BorderThickness="1" CornerRadius="6" Padding="10">
                             <StackPanel Spacing="8">
-                                <TextBlock Text="Devices" FontWeight="SemiBold"/>
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <TextBlock Text="{Binding DeviceSummary}" VerticalAlignment="Center"
-                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                                </StackPanel>
-                                <TextBlock Text="Change it under Configuration > Device Connection in the menu bar."
-                                           Opacity="0.6" FontSize="11"/>
-
-                                <!-- Aftermarket CAN sensors (e.g. an AEM wideband) through a second interface.
-                                     Shown while "Auxiliary bus" is ticked under View; desktop only. -->
-                                <StackPanel Spacing="6" Margin="0,6,0,0" IsVisible="{Binding ShowAuxiliaryBus}">
+                                <TextBlock Text="Auxiliary device" FontWeight="SemiBold"/>
+                                <StackPanel Spacing="6">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
                                         <Button Content="Select _Auxiliary Device…" Click="SelectAuxiliaryDevice_Click" MinWidth="170"/>
                                         <TextBlock Text="{Binding AuxiliarySummary}" VerticalAlignment="Center"

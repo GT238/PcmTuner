@@ -24,7 +24,7 @@ The PCMs that can be logged are listed in the Supported PCMs table in the PCM Ha
 
 ### Quick start
 
-1. On the **Configuration** tab press **Select OBD2 Device…**. Choose **Serial port** or **J2534**, pick your interface (or press **Auto Detect**) and press **OK**. **Test** checks that the interface answers. **Enable 4x communication** is ticked by default and makes VPW logging faster.
+1. Choose **Configuration > Device Connection…** in the menu bar (or **Select OBD2 Device…** where the logger runs on its own). Choose **Serial port** or **J2534**, pick your interface (or press **Auto Detect**) and press **OK**. **Test** checks that the interface answers. **Enable 4x communication** is ticked by default and makes VPW logging faster.
 2. Press **Connect** in the top row. The logger finds the PCM, asks which parameters it supports and loads the profile you used last (the built-in **Overview** the first time). With **Auto start logging** ticked (the default) it begins reading at once; otherwise press **Start Logging**.
 3. Watch the data on **Live Values**, the **Dashboard** or **Monitors**.
 4. Press **Record** to capture and **Stop Recording** to finish, then **Save Log** to choose where to keep it (see [Recording and playing back logs](#recording-and-playing-back-logs)).
@@ -38,9 +38,11 @@ On the desktop, hold **Alt** to see a letter underlined on each button and tick 
 
 **Connect / Disconnect**, **Start Logging / Stop Logging**, **Record / Stop Recording** and **Save Log**, which keeps the last recording once it has stopped. The title bar shows the current profile, what the logger is doing (Logging, Recording or Playback) and a `*` when the profile has unsaved changes. The line along the bottom shows status messages.
 
-#### Configuration
+#### Settings
 
-- **Devices**: **Select OBD2 Device…** chooses the interface for the PCM. While **Auxiliary bus** is ticked under View, **Select Auxiliary Device…** chooses a second interface for aftermarket CAN sensors (see [Auxiliary Bus](#auxiliary-bus)).
+Open it from **Configuration > Settings** in the menu bar.
+
+- **Auxiliary device**: the PCM's interface is chosen under **Configuration > Device Connection…**. While **Auxiliary bus** is ticked under View, **Select Auxiliary Device…** chooses a second interface for aftermarket CAN sensors (see [Auxiliary Bus](#auxiliary-bus)).
 - **Paths**: **Set Log Folder…** chooses the log folder, where **Save Log** starts and auto-save recordings are written; **Open Log Folder** shows it.
 - **View**: which tabs are shown (Debug, Dashboard, Monitors, PIDs, Zoom), **Auxiliary bus** (off by default; see [Auxiliary Bus](#auxiliary-bus)) and the **Theme** (System, Light or Dark). These choices are remembered.
 - **Options**: **Auto start logging**, and **Auto-save**: record automatically only while the accelerator pedal is above 80, knock retard is above 0, or the cruise Set button is pressed. Each needs its parameter ticked on the Parameters tab, and the two seconds before are kept.
@@ -55,7 +57,7 @@ Everything the PCM can report. **Enable** logs a parameter, **Zoom** shows it la
 
 #### Auxiliary Bus
 
-Shown while **Auxiliary bus** is ticked under View, which also switches the second bus on. It lists the parameters that aftermarket CAN sensors (for example an AEM wideband) broadcast, with a **Units** choice for each (remembered) and the bus each one needs. Choose the second interface with **Select Auxiliary Device…** on the Configuration tab; it must be different hardware from the PCM's interface. The line at the top of the tab says what the auxiliary bus is doing; it starts when the PCM is connected.
+Shown while **Auxiliary bus** is ticked under View, which also switches the second bus on. It lists the parameters that aftermarket CAN sensors (for example an AEM wideband) broadcast, with a **Units** choice for each (remembered) and the bus each one needs. Choose the second interface with **Select Auxiliary Device…** on the Settings page; it must be different hardware from the PCM's interface. The line at the top of the tab says what the auxiliary bus is doing; it starts when the PCM is connected.
 
 #### Live Values
 
@@ -124,7 +126,7 @@ The phone version has the same engine with a touch layout: tabs along the bottom
 | "Logging error: Unable to start logging" | The PCM refused one of the requested parameters. Untick the parameter you added last and press Start Logging again. |
 | "Stop logging before loading a saved log" | Press Stop Logging, then Load Log. |
 | "Not saved - the recording is kept, press Save Log to try again." | The file could not be written there, for example because it is open in another program. Close it, or choose another name, and press Save Log again. |
-| "… is the PCM's interface. The auxiliary bus needs its own." | The auxiliary bus was given the PCM's interface. Choose a second interface with Select Auxiliary Device… on the Configuration tab. |
+| "… is the PCM's interface. The auxiliary bus needs its own." | The auxiliary bus was given the PCM's interface. Choose a second interface with Select Auxiliary Device… on the Settings page. |
 
 If something else goes wrong, open the **Debug** tab and keep its contents when asking for help.
 
@@ -133,7 +135,7 @@ If something else goes wrong, open the **Debug** tab and keep its contents when 
 | What | Where (Windows; on the phone see the menu) |
 |---|---|
 | Saved recordings | Wherever you save them with Save Log (it starts in the log folder) |
-| Auto-save recordings | The log folder shown on the Configuration tab (**Documents** by default) |
+| Auto-save recordings | The log folder shown on the Settings page (**Documents** by default) |
 | A recording not saved yet | `%TEMP%\PCMLogger\Recordings` |
 | Settings | `%APPDATA%\PCMLogger\settings.json` |
 | Dashboards | `%APPDATA%\PCMLogger\Dashboards` |
