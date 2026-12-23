@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace PcmSuite.Tuner.UI.Views;
+namespace PcmSuite.Base.UI.Views;
 
 /// <summary>A read-only window for details such as the calibration's properties.</summary>
 public partial class InfoWindow : Window

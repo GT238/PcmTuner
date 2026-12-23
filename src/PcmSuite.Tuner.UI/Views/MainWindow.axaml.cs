@@ -14,6 +14,8 @@ using System.ComponentModel;
 using PcmSuite.Tuner.UI.Services;
 using PcmSuite.Tuner.UI.ViewModels;
 
+using PcmSuite.Base.UI.Views;
+
 namespace PcmSuite.Tuner.UI.Views;
 
 public partial class MainWindow : Window

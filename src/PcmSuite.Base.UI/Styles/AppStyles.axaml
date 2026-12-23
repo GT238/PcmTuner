@@ -3,7 +3,7 @@
 
   <!-- The PCM Hammer icon on every window and dialog, unless a window sets its own. -->
   <Style Selector="Window">
-    <Setter Property="Icon" Value="avares://PcmSuite.Tuner.UI/Assets/PcmHammer.ico" />
+    <Setter Property="Icon" Value="avares://PcmSuite.Base.UI/Assets/PcmHammer.ico" />
   </Style>
 
   <!-- ============ Surfaces ============ -->

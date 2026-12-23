@@ -8,7 +8,7 @@
         x:DataType="vm:MainWindowViewModel"
         x:CompileBindings="False"
         Title="{Binding Title}"
-        Icon="avares://PcmSuite.Tuner.UI/Assets/PcmHammer.ico"
+        Icon="avares://PcmSuite.Base.UI/Assets/PcmHammer.ico"
         Width="1500" Height="920"
         MinWidth="1100" MinHeight="700"
         WindowStartupLocation="CenterScreen"
@@ -134,7 +134,7 @@
         <StackPanel Orientation="Horizontal" Spacing="12">
           <Border Width="40" Height="40" CornerRadius="8" Background="#000000" Padding="3"
                   BoxShadow="0 0 16 0 #66FF7A29">
-            <Image Source="avares://PcmSuite.Tuner.UI/Assets/PcmHammerHeader.png" RenderOptions.BitmapInterpolationMode="HighQuality" />
+            <Image Source="avares://PcmSuite.Base.UI/Assets/PcmHammerHeader.png" RenderOptions.BitmapInterpolationMode="HighQuality" />
           </Border>
           <StackPanel Spacing="1">
             <TextBlock Text="{Binding AppName}" FontSize="17" FontWeight="800"

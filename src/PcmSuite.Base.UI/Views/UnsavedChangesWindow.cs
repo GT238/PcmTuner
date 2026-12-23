@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace PcmSuite.Tuner.UI.Views;
+namespace PcmSuite.Base.UI.Views;
 
 /// <summary>
 /// Asked when the window is closed with edits that are not saved. The result is "save", "discard" or null (stay and keep working).

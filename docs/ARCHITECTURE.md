@@ -1,6 +1,6 @@
 # How the pieces fit
 
-Three modules, three libraries, one place for the screens.
+Three modules, three libraries, one place for the screens, and one shared layer under all of them.
 
 | Module | What it does | State |
 |---|---|---|
@@ -8,11 +8,29 @@ Three modules, three libraries, one place for the screens.
 | **Logger** | live values, recording, trouble codes, playback | built into the Tuner as a copy (`PcmSuite.Tuning.Logger`) until the rewrite lands |
 | **Tuner** | edits BINs and XDFs, seeker, checksums, VE wizard | this repo |
 
+## The layers
+
+```
+host        PcmTuner     PcmLogger     PcmHammer     PcmSuite      thin apps: start Avalonia, pick modules
+              |            |             |             |
+module UI   Tuner UI --> Logger UI     Hammer UI    (any of them)  each module's screens, menus and help
+              |            |             |
+base UI     PcmSuite.Base.UI                                        the shell every program shares
+              |
+engine      Tuner engine   Logger engine   Hammer engine            one library per module, kept separate
+```
+
+The Tuner UI sits on the Logger UI, so the Tuner gets the Logger's pieces (the Live tab, and Device Connection and Settings once they move) from the Logger and never has its own copy. The Logger and Hammer UIs sit on the Base UI. Nothing in the Base UI knows about tables, logging or flashing.
+
+**Base UI** (`src/PcmSuite.Base.UI`) is what Hammer, Logger, Tuner and the Suite all need: the look (theme and styles), the icon, the program's name (`AppIdentity`), and the plain dialogs. It must stay free of Tuner and Logger code, and it must stay phone-safe, so desktop-only window chrome does not go in the part the phone app shares.
+
+**Settings and the Configuration menu** are shared. The Base provides the frame and the common sections (the device connection, the theme). Each module adds its own sections: the Logger adds the log folder, which pages show, auto-start and auto-save; Hammer will add its flasher options. A program shows the sections of the modules it hosts.
+
 ## Rules
 
 1. **The three libraries stay separate.** Each module has its own engine library. None of them is merged into another.
-2. **Screens are built once.** Each module's screens live in a UI library, and every program that needs them hosts that library. A screen is never copied into a program. The Tuner's is `src/PcmSuite.Tuner.UI`; the standalone `PcmTunerApp` and the PcmSuite app are thin hosts over it. The Hammer screens will be built the same way, and so will the Logger's when the Logger is its own library again.
-3. **Dependencies run one way:** engine library, then UI library, then host. A UI library may use another module's engine or UI (the Tuner's Live tab hosts the Logger). The Logger never references the Tuner, and the Hammer never references either.
+2. **Screens are built once.** Each module's screens live in a UI library, and every program that needs them hosts that library. A screen is never copied into a program. The Tuner's is `src/PcmSuite.Tuner.UI`; the standalone `PcmTunerApp` and the PcmSuite app are thin hosts over it. The Hammer screens will be built the same way, and so will the Logger's when the Logger is its own library again. What every program shares lives once in the Base UI.
+3. **Dependencies run one way:** engine library, then Base UI, then module UI, then host. A UI library may use another module's engine or UI (the Tuner's Live tab hosts the Logger). The Logger never references the Tuner, and the Hammer never references either. The Base UI references none of them.
 4. **Merging happens in the host.** On the desktop the PcmSuite window shows all three modules (Hammer, Logger and Tuner screens together). The standalone programs show one each.
 
 ## The phone
@@ -21,9 +39,21 @@ The Logger has a touch layout for phones (tabs along the bottom). The phone app 
 
 ## How a change reaches the Suite
 
-The Suite repo holds this repo as a submodule (`extern/PcmTuner`), pinned to one commit. It builds the Tuner UI library from that commit, with no copy of the screens. A merged change reaches the Suite only when the pin is moved (a one-line PR in the Suite repo), and the Suite's next build then has the new screens. No Suite code changes for a UI change.
+The Suite repo holds this repo as a submodule (`extern/PcmTuner`), pinned to one commit. It builds the Tuner UI library from that commit, with no copy of the screens. A merged change reaches the Suite only when the pin is moved (a one-line PR in the Suite repo), and the Suite's next build then has the new screens. No Suite code changes for a UI change. (The one exception so far is the move into the Base UI, which renamed the theme file and `AppIdentity`'s namespace; the Suite's `App.axaml` and `App.axaml.cs` changed in the same bump.)
+
+## Moving the shared pieces into the Base UI
+
+Done in steps that each build on their own, with no change in behaviour:
+
+1. **Done:** the Base UI exists, with the icon and header image, the theme and styles (`Styles/AppTheme.axaml`, which a host includes from its `App.axaml`), `AppIdentity`, and the plain dialogs (info, prompt, confirm, unsaved changes).
+2. Help and Credits: move `MarkdownView` and the Help and Credits windows and catalogs out of the Logger and the Tuner. Each module registers its own part, so no part is built in.
+3. Theme settings and the Settings window: they read the data folder from the Tuner engine's paths, so the data folder moves to the Base first.
+4. Device Connection: the picker moves out of the Logger. It needs the serial-port shim the Logger carries today.
+5. Settings built from sections, so the Logger's options become the Logger's section and Hammer can add its own.
+6. The header and menu bar as a shared shell with slots, so each module adds its menus. This is the largest step, because today they are part of the Tuner's main window.
 
 ## Still to do
 
-- Build the Hammer screens as a UI library, once the PCM Hammer rewrite lands. The Suite adds them with `HelpCatalog.Add` and `CreditsCatalog.Add`.
+- Build the Hammer screens as a UI library on the Base UI, once the PCM Hammer rewrite lands. The Suite adds them with `HelpCatalog.Add` and `CreditsCatalog.Add`.
 - Fold the copied Logger back into a shared Logger library, so the Tuner and the phone app use the same one.
+- Steps 2 to 6 above.
