@@ -16,7 +16,7 @@
         </Border>
         <StackPanel Spacing="2">
           <TextBlock x:Name="NameText" FontSize="17" FontWeight="800" LetterSpacing="1.2" />
-          <TextBlock Text="ENGINE CONTROL // CALIBRATION SUITE" Classes="micro-label"
+          <TextBlock x:Name="SubtitleText" Classes="micro-label"
                      Foreground="{DynamicResource AccentBrightBrush}" />
         </StackPanel>
       </StackPanel>

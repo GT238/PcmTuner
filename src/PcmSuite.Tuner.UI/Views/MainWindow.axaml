@@ -139,7 +139,7 @@
           <StackPanel Spacing="1">
             <TextBlock Text="{Binding AppName}" FontSize="17" FontWeight="800"
                        LetterSpacing="1.2" Foreground="{DynamicResource TextPrimaryBrush}" />
-            <TextBlock Text="ENGINE CONTROL // CALIBRATION SUITE" Classes="micro-label"
+            <TextBlock Text="{Binding AppSubtitle}" Classes="micro-label"
                        Foreground="{DynamicResource AccentBrightBrush}" />
           </StackPanel>
         </StackPanel>
@@ -255,6 +255,32 @@
         <Separator />
         <MenuItem Header="Reset Layout" Command="{Binding ResetLayoutCommand}" />
       </MenuItem>
+      <MenuItem Header="_Configuration">
+        <MenuItem Header="Device Connection..." Command="{Binding DeviceConnectionCommand}" />
+      </MenuItem>
+      <MenuItem Header="_Logger" x:Name="LoggerMenu">
+        <MenuItem Header="Configuration" Command="{Binding ShowLiveCommand}" CommandParameter="Configuration" />
+        <MenuItem Header="Parameters" Command="{Binding ShowLiveCommand}" CommandParameter="Parameters" />
+        <MenuItem Header="Live Values" Command="{Binding ShowLiveCommand}" CommandParameter="Live Values" />
+        <MenuItem Header="Dashboard" Command="{Binding ShowLiveCommand}" CommandParameter="Dashboard" />
+        <MenuItem Header="Monitors" Command="{Binding ShowLiveCommand}" CommandParameter="Monitors" />
+        <MenuItem Header="Trouble Codes" Command="{Binding ShowLiveCommand}" CommandParameter="Trouble Codes" />
+        <Separator />
+        <MenuItem Header="Load Log for Playback..." Command="{Binding LoadLogForPlaybackCommand}" />
+        <Separator />
+        <MenuItem Header="{Binding Scanner.Logger.ConnectButtonText}" Command="{Binding Scanner.Logger.ToggleConnectionCommand}" />
+        <MenuItem Header="{Binding Scanner.Logger.StartStopButtonText}" Command="{Binding Scanner.Logger.ToggleLoggingCommand}" />
+        <MenuItem Header="{Binding Scanner.Logger.RecordButtonText}" Command="{Binding Scanner.Logger.ToggleRecordingCommand}"
+                  IsEnabled="{Binding Scanner.Logger.IsLogging}" />
+        <Separator />
+        <MenuItem Header="Open Setup..." Command="{Binding Scanner.Logger.OpenSetupCommand}" />
+        <MenuItem Header="Save Setup..." Command="{Binding Scanner.Logger.SaveSetupCommand}" />
+        <Separator />
+        <MenuItem Header="Read Trouble Codes" Command="{Binding Scanner.Logger.ReadCodesCommand}" />
+        <Separator />
+        <MenuItem Header="Set Log Folder..." Command="{Binding Scanner.Logger.SetLogFolderCommand}" />
+        <MenuItem Header="Open Log Folder" Command="{Binding Scanner.Logger.OpenLogFolderCommand}" />
+      </MenuItem>
       <MenuItem Header="_Tuner" x:Name="TunerMenu">
         <MenuItem Header="Calibration Details / Vehicle Info..." Command="{Binding ShowCalibrationDetailsCommand}" />
         <MenuItem Header="Check Checksums..." Command="{Binding CheckChecksumsCommand}" />
@@ -299,29 +325,6 @@
         <MenuItem Header="Favorites">
           <MenuItem Header="Add Current to Favorites" Command="{Binding ToggleFavoriteCommand}" />
         </MenuItem>
-      </MenuItem>
-      <MenuItem Header="_Logger" x:Name="LoggerMenu">
-        <MenuItem Header="Configuration" Command="{Binding ShowLiveCommand}" CommandParameter="Configuration" />
-        <MenuItem Header="Parameters" Command="{Binding ShowLiveCommand}" CommandParameter="Parameters" />
-        <MenuItem Header="Live Values" Command="{Binding ShowLiveCommand}" CommandParameter="Live Values" />
-        <MenuItem Header="Dashboard" Command="{Binding ShowLiveCommand}" CommandParameter="Dashboard" />
-        <MenuItem Header="Monitors" Command="{Binding ShowLiveCommand}" CommandParameter="Monitors" />
-        <MenuItem Header="Trouble Codes" Command="{Binding ShowLiveCommand}" CommandParameter="Trouble Codes" />
-        <Separator />
-        <MenuItem Header="Load Log for Playback..." Command="{Binding LoadLogForPlaybackCommand}" />
-        <Separator />
-        <MenuItem Header="{Binding Scanner.Logger.ConnectButtonText}" Command="{Binding Scanner.Logger.ToggleConnectionCommand}" />
-        <MenuItem Header="{Binding Scanner.Logger.StartStopButtonText}" Command="{Binding Scanner.Logger.ToggleLoggingCommand}" />
-        <MenuItem Header="{Binding Scanner.Logger.RecordButtonText}" Command="{Binding Scanner.Logger.ToggleRecordingCommand}"
-                  IsEnabled="{Binding Scanner.Logger.IsLogging}" />
-        <Separator />
-        <MenuItem Header="Open Setup..." Command="{Binding Scanner.Logger.OpenSetupCommand}" />
-        <MenuItem Header="Save Setup..." Command="{Binding Scanner.Logger.SaveSetupCommand}" />
-        <Separator />
-        <MenuItem Header="Read Trouble Codes" Command="{Binding Scanner.Logger.ReadCodesCommand}" />
-        <Separator />
-        <MenuItem Header="Set Log Folder..." Command="{Binding Scanner.Logger.SetLogFolderCommand}" />
-        <MenuItem Header="Open Log Folder" Command="{Binding Scanner.Logger.OpenLogFolderCommand}" />
       </MenuItem>
       <MenuItem Header="_Tools">
         <MenuItem Header="Compare Tune Files..." Command="{Binding OpenCompareCommand}" />

@@ -173,7 +173,7 @@ The menu holds the pages (**Configuration**, **Parameters**, **Live Values**, **
 - **Read Trouble Codes** lists stored, pending and permanent codes. Clearing them is on the Trouble Codes page and asks you to confirm. Read and note the codes first: they are the evidence of what went wrong.
 - **Set Log Folder...** and **Open Log Folder**.
 
-To record: choose your adapter on the Configuration page, Connect, tick the values you want on the Parameters page, Start Logging, then Record. Changing the ticked values while recording saves and closes the recording, because its columns would no longer match, so press Record again for a new file. The full manual for every Logger page is on the **The Logger** tab of this Help window, and on the Help page inside the Logger screens.
+To record: choose your adapter under **Configuration > Device Connection** in the menu bar, Connect, tick the values you want on the Parameters page, Start Logging, then Record. Changing the ticked values while recording saves and closes the recording, because its columns would no longer match, so press Record again for a new file. The full manual for every Logger page is on the **The Logger** tab of this Help window, and on the Help page inside the Logger screens.
 
 A J2534 driver that is 32-bit (most install under Program Files (x86)) cannot be loaded by this 64-bit program, and Connect says so. Many adapters can also be used as a serial (COM) device, which works. If the PCM does not answer, check that the ignition is on and the cable is in the OBD port. Keep the battery healthy while you log, as with any tool on the OBD port.
 

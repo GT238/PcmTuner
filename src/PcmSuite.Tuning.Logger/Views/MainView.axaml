@@ -80,10 +80,11 @@
                             <StackPanel Spacing="8">
                                 <TextBlock Text="Devices" FontWeight="SemiBold"/>
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Button Content="_Select OBD2 Device…" Click="SelectDevice_Click" MinWidth="170"/>
                                     <TextBlock Text="{Binding DeviceSummary}" VerticalAlignment="Center"
                                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                                 </StackPanel>
+                                <TextBlock Text="Change it under Configuration > Device Connection in the menu bar."
+                                           Opacity="0.6" FontSize="11"/>
 
                                 <!-- Aftermarket CAN sensors (e.g. an AEM wideband) through a second interface.
                                      Shown while "Auxiliary bus" is ticked under View; desktop only. -->
