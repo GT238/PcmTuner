@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23 (header Connect button)
+
+- **Connect / Disconnect button in the header**, beside the connection status, so it is always in view whichever screen is open. It reads Disconnect (red) while connected. The status dot now lines up with its label and the status chip is no longer stretched to the header height.
+
 ## 2026-12-23 (Configuration menu)
 
 - **Configuration menu now holds Connect / Disconnect, Device Connection... and Settings.** Settings is the Logger's old Configuration page (log folder, which pages show, theme, options), opened from the menu; its tab header inside the Logger screen is gone and the Logger screen starts on Parameters. The Logger menu lost its Configuration, Connect / Disconnect, Set Log Folder and Open Log Folder items. The Devices box on that page now shows only the auxiliary device, and only while the auxiliary bus is on.
