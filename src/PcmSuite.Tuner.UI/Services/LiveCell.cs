@@ -13,9 +13,12 @@ public readonly record struct LiveReading(string Id, string Name, string Units, 
 /// </summary>
 public static class LiveCell
 {
-    /// <summary>The row and column of the live cell, or null (with the reason in <paramref name="status"/>).</summary>
-    public static (int Row, int Column)? Find(TableDocumentViewModel doc, IReadOnlyList<LiveReading> values, out string status)
+    /// <summary>True when this table can show a live cell: RPM on one axis, manifold pressure on the other, both axes numbers. Otherwise the reason is in <paramref name="status"/>.</summary>
+    public static bool Supports(TableDocumentViewModel doc, out string status) => Axes(doc, out status) is not null;
+
+    private static (double[] RpmAxis, double[] LoadAxis, bool XIsRpm)? Axes(TableDocumentViewModel doc, out string status)
     {
+        status = "";
         if (doc.Table.RowCount < 2 || doc.Table.ColumnCount < 2)
         {
             status = "The live cell needs a table with several rows and columns.";
@@ -47,8 +50,14 @@ public static class LiveCell
             return null;
         }
 
-        var rpmAxis = xRpm ? columns : rows;
-        var loadAxis = xRpm ? rows : columns;
+        return (xRpm ? columns : rows, xRpm ? rows : columns, xRpm);
+    }
+
+    /// <summary>The row and column of the live cell, or null (with the reason in <paramref name="status"/>).</summary>
+    public static (int Row, int Column)? Find(TableDocumentViewModel doc, IReadOnlyList<LiveReading> values, out string status)
+    {
+        if (Axes(doc, out status) is not { } axes) return null;
+        var (rpmAxis, loadAxis, xRpm) = axes;
 
         var rpm = values.FirstOrDefault(v => (IsRpm(v.Id) || IsRpm(v.Name)) && !IsTarget(v));
         var map = values.FirstOrDefault(v => IsMapReading(v.Id) || IsMapReading(v.Name));
@@ -67,11 +76,11 @@ public static class LiveCell
         var loadCell = LogBinning.Nearest(loadAxis, load);
         if (rpmCell < 0 || loadCell < 0)
         {
-            status = $"Live: {rpm.Value:0} rpm, {load:0.#} kPa is outside this table.";
+            status = $"{rpm.Value:0} rpm, {load:0.#} kPa: outside this table";
             return null;
         }
 
-        status = $"Live: {rpm.Value:0} rpm, {load:0.#} kPa.";
+        status = $"{rpm.Value:0} rpm, {load:0} kPa";
         return xRpm ? (loadCell, rpmCell) : (rpmCell, loadCell);
     }
 

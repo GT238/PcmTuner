@@ -211,14 +211,24 @@ public partial class MainWindowViewModel : ViewModelBase
 
     // ---- the live cell: while the logger is running (or a log is playing), outline the cell the engine is in ----
 
+    /// <summary>The LIVE button: outline the engine's cell while the logger runs or a log plays.</summary>
+    [ObservableProperty]
+    private bool _liveCellEnabled = true;
+
+    /// <summary>What the live cell is doing, or why there is none (shown beside the LIVE button).</summary>
+    [ObservableProperty]
+    private string _liveStatus = "";
+
     private void UpdateLiveCell()
     {
         var logger = Scanner.Logger;
-        var running = logger.IsLogging || logger.IsPlayback;
+        var running = (logger.IsLogging || logger.IsPlayback) && LiveCellEnabled;
         var doc = SelectedDocument;
         foreach (var other in OpenDocuments)
             if (!ReferenceEquals(other, doc) || !running) other.SetLiveCell(-1, -1);
-        if (!running || doc is null || !ReferenceEquals(SelectedTab, doc)) return;
+        if (!LiveCellEnabled) { LiveStatus = "Live cell off."; return; }
+        if (!running) { LiveStatus = "Logger idle"; return; }
+        if (doc is null || !ReferenceEquals(SelectedTab, doc) || !doc.LiveSupported) { LiveStatus = ""; return; }
 
         var readings = new List<LiveReading>();
         if (logger.IsLogging)
@@ -229,7 +239,8 @@ public partial class MainWindowViewModel : ViewModelBase
             if (double.TryParse(g.ValueText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out var v))
                 readings.Add(new LiveReading(g.ParameterId ?? "", g.Title ?? "", g.Units ?? "", v));
 
-        var cell = Services.LiveCell.Find(doc, readings, out _);
+        var cell = Services.LiveCell.Find(doc, readings, out var status);
+        LiveStatus = status;
         doc.SetLiveCell(cell?.Row ?? -1, cell?.Column ?? -1);
     }
 

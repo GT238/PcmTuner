@@ -122,6 +122,14 @@ public partial class TableDocumentViewModel : ViewModelBase
     public int SelectedCellCount =>
         HasSelection ? (SelectionEndRow - SelectionStartRow + 1) * (SelectionEndColumn - SelectionStartColumn + 1) : 0;
 
+    /// <summary>True when the live cell can be shown on this table (RPM against manifold pressure).</summary>
+    public bool LiveSupported => Services.LiveCell.Supports(this, out _);
+
+    /// <summary>The tool tip on the LIVE button: what it does, or why it cannot work on this table.</summary>
+    public string LiveHint => Services.LiveCell.Supports(this, out var why)
+        ? "Outline the cell the engine is in while the logger is running or a log is playing. Needs engine speed and MAP in the log."
+        : why;
+
     public int LiveRow { get; private set; } = -1;
     public int LiveColumn { get; private set; } = -1;
 
