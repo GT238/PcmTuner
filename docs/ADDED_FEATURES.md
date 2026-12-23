@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23 (shared menu bar)
+
+- **The menu bar now comes from the Base UI** (`ShellMenu` in PcmSuite.Base.UI). The Base owns the bar: File, Edit, View, Configuration, the module menus (Logger, Tuner, and Flasher later), Tools, Output Log, Change History, Help. The Tuner window only fills the slots with its own items; a program without a module leaves that menu out. Nothing looks or behaves differently.
+
 ## 2026-12-23 (shared Base UI layer)
 
 - **New project PcmSuite.Base.UI**, the shared layer under every program. This first step moves into it the icon and header image, the theme and styles (the theme file is now Styles/AppTheme.axaml), AppIdentity, and the plain dialogs (info, prompt, confirm, unsaved changes). Nothing looks or behaves differently. The plan for the rest is in docs/ARCHITECTURE.md.
