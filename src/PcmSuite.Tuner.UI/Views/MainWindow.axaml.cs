@@ -137,6 +137,7 @@ public partial class MainWindow : Window
         }
         SwitchOnChoice(TunerMenu, () => vm.IsLiveView = false);
         SwitchOnChoice(LoggerMenu, () => { if (!vm.IsLiveView) vm.ShowLiveCommand.Execute(null); });
+        logger.ShowConnectButton = false;   // the header has the Connect button
         logger.ShowSettingsTab = false;   // the Settings page is opened from the Configuration menu instead
         var view = new PCMLoggerAvalonia.Views.MainView { DataContext = logger };
         LiveHost.Content = view;

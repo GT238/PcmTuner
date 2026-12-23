@@ -145,6 +145,10 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private bool _showSettingsTab = true;
 
+    /// <summary>Whether the logger's own toolbar shows its Connect button. A host with a Connect button of its own turns this off.</summary>
+    [ObservableProperty]
+    private bool _showConnectButton = true;
+
     /// <summary>The single Connect/Disconnect button's caption, as the WinForms logger does.</summary>
     public string ConnectButtonText => this.IsConnected ? "Disconnect" : "Connect";
 

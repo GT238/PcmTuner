@@ -40,7 +40,8 @@
         <!-- Session toolbar (always visible, like the WinForms top strip). A WrapPanel, not a horizontal StackPanel:
              in a narrow window four buttons are wider than the window and a StackPanel clips the last one. -->
         <WrapPanel Grid.Row="0" Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
-            <Button Content="{Binding ConnectButtonText, Converter={x:Static ctrl:AccessKey.Converter}, ConverterParameter=c}" Command="{Binding ToggleConnectionCommand}" MinWidth="90"/>
+            <Button Content="{Binding ConnectButtonText, Converter={x:Static ctrl:AccessKey.Converter}, ConverterParameter=c}" Command="{Binding ToggleConnectionCommand}" MinWidth="90"
+                    IsVisible="{Binding ShowConnectButton}"/>
             <Button Content="{Binding StartStopButtonText, Converter={x:Static ctrl:AccessKey.Converter}, ConverterParameter=l}" Command="{Binding ToggleLoggingCommand}" MinWidth="110"/>
             <Button Content="{Binding RecordButtonText, Converter={x:Static ctrl:AccessKey.Converter}, ConverterParameter=r}" Command="{Binding ToggleRecordingCommand}"
                     IsEnabled="{Binding CanRecordManually}" MinWidth="110"/>
