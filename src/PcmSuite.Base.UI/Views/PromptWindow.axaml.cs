@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
-namespace PcmSuite.Tuner.UI.Views;
+namespace PcmSuite.Base.UI.Views;
 
 public partial class PromptWindow : Window
 {

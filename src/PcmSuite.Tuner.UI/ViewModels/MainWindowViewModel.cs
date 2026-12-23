@@ -23,19 +23,19 @@ public partial class MainWindowViewModel : ViewModelBase
     private string? _calibrationPath;
 
     /// <summary>The program's name, for the header.</summary>
-    public string AppName => Services.AppIdentity.Name;
+    public string AppName => PcmSuite.Base.UI.Services.AppIdentity.Name;
 
-    public string AppSubtitle => Services.AppIdentity.Subtitle;
+    public string AppSubtitle => PcmSuite.Base.UI.Services.AppIdentity.Subtitle;
 
     /// <summary>Whether reading or writing the PCM is available in this program (greys out those commands).</summary>
-    public bool CanFlash => Services.AppIdentity.CanFlash;
+    public bool CanFlash => PcmSuite.Base.UI.Services.AppIdentity.CanFlash;
 
     /// <summary>The tool tip that says where reading and writing the PCM is available.</summary>
-    public string FlashHint => Services.AppIdentity.FlashHint;
+    public string FlashHint => PcmSuite.Base.UI.Services.AppIdentity.FlashHint;
 
     public MainWindowViewModel()
     {
-        Title = Services.AppIdentity.Name;
+        Title = PcmSuite.Base.UI.Services.AppIdentity.Name;
         ActiveFileName = "No calibration loaded";
         ControllerInfo = "Controller: --";
         VinInfo = "VIN: --";

@@ -8,6 +8,6 @@
   </Application.DataTemplates>
 
   <Application.Styles>
-    <StyleInclude Source="avares://PcmSuite.Tuner.UI/Styles/TunerTheme.axaml" />
+    <StyleInclude Source="avares://PcmSuite.Base.UI/Styles/AppTheme.axaml" />
   </Application.Styles>
 </Application>

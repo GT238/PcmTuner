@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="PcmSuite.Tuner.UI.Views.PromptWindow"
+        x:Class="PcmSuite.Base.UI.Views.PromptWindow"
         Title="Input"
         Width="420" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"

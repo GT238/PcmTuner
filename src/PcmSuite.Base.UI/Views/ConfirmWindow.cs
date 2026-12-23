@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace PcmSuite.Tuner.UI.Views;
+namespace PcmSuite.Base.UI.Views;
 
 /// <summary>A plain question with a yes button and a cancel button. The result is true for yes.</summary>
 public sealed class ConfirmWindow : Window

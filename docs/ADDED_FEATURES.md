@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23 (shared Base UI layer)
+
+- **New project PcmSuite.Base.UI**, the shared layer under every program. This first step moves into it the icon and header image, the theme and styles (the theme file is now Styles/AppTheme.axaml), AppIdentity, and the plain dialogs (info, prompt, confirm, unsaved changes). Nothing looks or behaves differently. The plan for the rest is in docs/ARCHITECTURE.md.
+
 ## 2026-12-23 (Settings page on its own)
 
 - **Configuration > Settings now shows only the settings** (Paths, View, Options). The Logger header, its toolbar (Start Logging, Record, Open, Save) and the tab row are hidden on that page; choosing any Logger page brings them back, and the Tuner menu goes back to the tables.

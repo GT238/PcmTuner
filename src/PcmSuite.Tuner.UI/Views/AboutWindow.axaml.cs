@@ -9,9 +9,9 @@ public partial class AboutWindow : Window
     public AboutWindow()
     {
         InitializeComponent();
-        Title = "About " + Services.AppIdentity.Name;
-        NameText.Text = Services.AppIdentity.Name;
-        SubtitleText.Text = Services.AppIdentity.Subtitle;
+        Title = "About " + PcmSuite.Base.UI.Services.AppIdentity.Name;
+        NameText.Text = PcmSuite.Base.UI.Services.AppIdentity.Name;
+        SubtitleText.Text = PcmSuite.Base.UI.Services.AppIdentity.Subtitle;
         var commit = PcmSuite.Tuning.Core.Models.BuildInfo.TunerCommit;
         VersionText.Text = PcmSuite.Tuning.Core.Models.BuildInfo.Version
             + (commit == "unknown" ? "" : "  (" + (commit.Length > 7 ? commit[..7] : commit) + (commit.EndsWith("+changes") ? "+changes" : "") + ")");

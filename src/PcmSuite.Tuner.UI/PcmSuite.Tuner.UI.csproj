@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The Tuner's screens (windows, view models, theme). Hosts - the standalone PcmTuner and the PcmSuite - are thin
-       wrappers that start Avalonia, include Styles/TunerTheme.axaml and open MainWindow. -->
+       wrappers that start Avalonia, include Styles/AppTheme.axaml and open MainWindow. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\PcmSuite.Base.UI\PcmSuite.Base.UI.csproj" />
     <ProjectReference Include="..\PcmSuite.Tuning.Core\PcmSuite.Tuning.Core.csproj" />
     <ProjectReference Include="..\PcmSuite.Tuning\PcmSuite.Tuning.csproj" />
     <!-- The logger pages (Live): connect, gauges, strip charts, recording, trouble codes. -->

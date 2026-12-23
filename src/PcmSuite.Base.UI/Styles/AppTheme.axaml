@@ -1,10 +1,10 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:styling="using:FluentAvalonia.Styling">
-  <!-- The Tuner's look (theme, accent, surfaces, brushes). A host includes this one file from its App.axaml. -->
+  <!-- The program's look (theme, accent, surfaces, brushes). A host includes this one file from its App.axaml. -->
   <styling:FluentAvaloniaTheme />
   <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
-  <StyleInclude Source="avares://PcmSuite.Tuner.UI/Styles/AppStyles.axaml" />
+  <StyleInclude Source="avares://PcmSuite.Base.UI/Styles/AppStyles.axaml" />
 
   <Styles.Resources>
    <ResourceDictionary>
