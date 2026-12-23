@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-22 (playback in the menu)
+
+- **Logger > Load Log for Playback...** The logger's playback (play, pause, step, to the start or end, a slider, the gauges following it) was only reachable through the Load Log button on the Monitors page. The Logger menu now has it: it opens the Monitors page and asks for the saved log. Described in the Tuner manual.
+
 ## 2026-12-22 (name case)
 
 - **The program's name in the header and the About box reads "PcmTuner" / "PcmSuite"**, not in capitals.

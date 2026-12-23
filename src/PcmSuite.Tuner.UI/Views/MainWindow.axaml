@@ -308,6 +308,8 @@
         <MenuItem Header="Monitors" Command="{Binding ShowLiveCommand}" CommandParameter="Monitors" />
         <MenuItem Header="Trouble Codes" Command="{Binding ShowLiveCommand}" CommandParameter="Trouble Codes" />
         <Separator />
+        <MenuItem Header="Load Log for Playback..." Command="{Binding LoadLogForPlaybackCommand}" />
+        <Separator />
         <MenuItem Header="{Binding Scanner.Logger.ConnectButtonText}" Command="{Binding Scanner.Logger.ToggleConnectionCommand}" />
         <MenuItem Header="{Binding Scanner.Logger.StartStopButtonText}" Command="{Binding Scanner.Logger.ToggleLoggingCommand}" />
         <MenuItem Header="{Binding Scanner.Logger.RecordButtonText}" Command="{Binding Scanner.Logger.ToggleRecordingCommand}"

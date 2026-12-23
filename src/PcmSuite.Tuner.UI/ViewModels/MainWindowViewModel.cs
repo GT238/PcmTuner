@@ -2190,6 +2190,14 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void ShowLive(string? page) => ShowLivePage?.Invoke(page);
 
+    /// <summary>Logger > Load Log for Playback: shows the Monitors page and asks for a saved log, which then plays back there.</summary>
+    [RelayCommand]
+    private void LoadLogForPlayback()
+    {
+        ShowLivePage?.Invoke("Monitors");
+        Scanner.Logger.LoadLogCommand.Execute(null);
+    }
+
     /// <summary>Set by the window: puts the panel sizes back to the defaults.</summary>
     public Action? ResetPanelSizes { get; set; }
 

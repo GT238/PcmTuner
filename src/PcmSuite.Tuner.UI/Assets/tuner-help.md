@@ -167,6 +167,7 @@ The **Logger** menu is PCM Hammer's logger, inside the same program. It reads va
 
 The menu holds the pages (**Configuration**, **Parameters**, **Live Values**, **Dashboard**, **Monitors**, **Trouble Codes**) and the actions:
 
+- **Load Log for Playback...** opens a saved CSV log on the Monitors page and plays it back, with no PCM connected: a trace and a gauge for every column, and the buttons and slider under the chart move through it (stop logging first).
 - **Connect / Disconnect**, **Start Logging / Stop Logging** and **Record / Stop Recording**.
 - **Open Setup...** and **Save Setup...** keep the ticked values, their units, the gauge layout and the chart tabs in one file.
 - **Read Trouble Codes** lists stored, pending and permanent codes. Clearing them is on the Trouble Codes page and asks you to confirm. Read and note the codes first: they are the evidence of what went wrong.
