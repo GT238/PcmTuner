@@ -152,6 +152,11 @@ public partial class MainWindow : Window
         vm.ShowLivePage = page =>
         {
             vm.IsLiveView = true;
+            // Settings is shown on its own, without the Logger's header, toolbar or tabs. Leaving it for the
+            // Logger without a named page lands on Parameters.
+            bool wasSettings = logger.IsSettingsPage;
+            logger.IsSettingsPage = page == "Settings";
+            if (page == null && wasSettings) page = "Parameters";
             if (page == null) return;
             // The logger's tab bar is its first TabControl; pick the page by its header once the view is on screen.
             if (page == "Dashboard") logger.ShowDashboard = true;

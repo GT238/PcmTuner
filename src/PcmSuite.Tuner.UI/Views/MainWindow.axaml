@@ -773,7 +773,7 @@
             </Grid>
           </DockPanel>
           <DockPanel IsVisible="{Binding IsLiveView}">
-            <DockPanel DockPanel.Dock="Top" Margin="6,4,6,0">
+            <DockPanel DockPanel.Dock="Top" Margin="6,4,6,0" IsVisible="{Binding !Scanner.Logger.IsSettingsPage}">
               <TextBlock Text="LOGGER" Classes="panel-header" DockPanel.Dock="Left" />
               <Border Classes="accent-rule" Width="120" DockPanel.Dock="Left" Margin="0,11,12,10" />
               <Button Content="Back to tables" Classes="ghost" DockPanel.Dock="Right" Command="{Binding BackToTablesCommand}" />
