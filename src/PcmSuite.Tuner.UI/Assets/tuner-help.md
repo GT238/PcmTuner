@@ -177,7 +177,7 @@ To record: choose your adapter on the Configuration page, Connect, tick the valu
 
 A J2534 driver that is 32-bit (most install under Program Files (x86)) cannot be loaded by this 64-bit program, and Connect says so. Many adapters can also be used as a serial (COM) device, which works. If the PCM does not answer, check that the ignition is on and the cable is in the OBD port. Keep the battery healthy while you log, as with any tool on the OBD port.
 
-When the Logger is logging engine speed and MAP and a table has RPM on one axis and manifold pressure on the other, the cell the engine is in right now is outlined in the table. It only reads: it never changes the PCM or the BIN.
+When the Logger is logging, or a log is playing, and a table has RPM on one axis and manifold pressure (kPa) on the other, the cell the engine is in right now is outlined in the table, and the **LIVE** button on the table toolbar switches that on or off. Next to it a readout shows the engine speed and MAP, or why there is no cell. LIVE is greyed out on tables that are not RPM against MAP. While a log is loaded a **playback bar** under the tables plays it, steps it and moves through it, so you can watch the engine move round the VE table. It only reads: it never changes the PCM or the BIN.
 
 ## Tuning from a log: the VE wizard
 

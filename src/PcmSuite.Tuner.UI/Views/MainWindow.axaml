@@ -515,6 +515,24 @@
           <Grid>
           <DockPanel IsVisible="{Binding !IsLiveView}">
 
+            <!-- Playback of a loaded log, here as well as on the Logger page, so the table can be watched while it plays. -->
+            <Border DockPanel.Dock="Bottom" Classes="panel" Margin="4,0,4,4" Padding="8,4"
+                    IsVisible="{Binding Scanner.Logger.IsPlayback}">
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                <TextBlock Grid.Column="0" Text="PLAYBACK" Classes="micro-label" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Margin="0,0,10,0">
+                  <Button Content="&lt;&lt;" Command="{Binding Scanner.Logger.PlaybackToStartCommand}" ToolTip.Tip="To the start" />
+                  <Button Content="&lt;" Command="{Binding Scanner.Logger.PlaybackStepBackCommand}" ToolTip.Tip="One frame back" />
+                  <Button Content="{Binding Scanner.Logger.PlayButtonText}" Command="{Binding Scanner.Logger.TogglePlaybackCommand}" ToolTip.Tip="Play or pause" />
+                  <Button Content="&gt;" Command="{Binding Scanner.Logger.PlaybackStepForwardCommand}" ToolTip.Tip="One frame forward" />
+                  <Button Content="&gt;&gt;" Command="{Binding Scanner.Logger.PlaybackToEndCommand}" ToolTip.Tip="To the end" />
+                </StackPanel>
+                <Slider Grid.Column="2" Minimum="0" Maximum="{Binding Scanner.Logger.PlaybackMaxSeconds}"
+                        Value="{Binding Scanner.Logger.PlaybackSeconds}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="{Binding Scanner.Logger.PlaybackPositionText}" VerticalAlignment="Center" Margin="10,0,0,0" Classes="mono" />
+              </Grid>
+            </Border>
+
             <Grid>
             <TabControl ItemsSource="{Binding WorkspaceTabs}"
                         SelectedItem="{Binding SelectedTab, Mode=TwoWay}"
@@ -564,6 +582,13 @@
                                   Command="{Binding $parent[Window].DataContext.PasteCommand}" />
                           <Button Content="PASTE ×%" Classes="ghost"
                                   Command="{Binding $parent[Window].DataContext.PasteScaleCommand}" />
+                          <Border Width="1" Margin="4,3" Background="{DynamicResource DividerBrush}" />
+                          <ToggleButton Content="LIVE" Classes="ghost" IsEnabled="{Binding LiveSupported}"
+                                        ToolTip.Tip="{Binding LiveHint}" ToolTip.ShowOnDisabled="True"
+                                        IsChecked="{Binding $parent[Window].DataContext.LiveCellEnabled, Mode=TwoWay}" />
+                          <TextBlock Text="{Binding $parent[Window].DataContext.LiveStatus}" FontSize="11" VerticalAlignment="Center"
+                                     MaxWidth="280" TextTrimming="CharacterEllipsis"
+                                     Foreground="{DynamicResource SubtleTextBrush}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="12" DockPanel.Dock="Right" VerticalAlignment="Center">
                           <Button Content="ⓘ" Classes="ghost" ToolTip.Tip="About this table: address, units, description">
