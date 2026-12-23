@@ -25,7 +25,7 @@ The PCMs that can be logged are listed in the Supported PCMs table in the PCM Ha
 ### Quick start
 
 1. Choose **Configuration > Device Connection…** in the menu bar (or **Select OBD2 Device…** where the logger runs on its own). Choose **Serial port** or **J2534**, pick your interface (or press **Auto Detect**) and press **OK**. **Test** checks that the interface answers. **Enable 4x communication** is ticked by default and makes VPW logging faster.
-2. Press **Connect** in the top row. The logger finds the PCM, asks which parameters it supports and loads the profile you used last (the built-in **Overview** the first time). With **Auto start logging** ticked (the default) it begins reading at once; otherwise press **Start Logging**.
+2. Press **Connect** (in the Tuner it is in the header, top right; on its own, in the top row). The logger finds the PCM, asks which parameters it supports and loads the profile you used last (the built-in **Overview** the first time). With **Auto start logging** ticked (the default) it begins reading at once; otherwise press **Start Logging**.
 3. Watch the data on **Live Values**, the **Dashboard** or **Monitors**.
 4. Press **Record** to capture and **Stop Recording** to finish, then **Save Log** to choose where to keep it (see [Recording and playing back logs](#recording-and-playing-back-logs)).
 5. Press **Disconnect** when you are done. Do not unplug the interface while it is logging.
