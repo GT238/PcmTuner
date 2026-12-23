@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23 (Help and Credits in the Base UI)
+
+- **The Help and Credits windows, their catalogues, the Markdown view and the HTML reader moved into the Base UI.** The catalogues start empty and each module adds its own part (the Tuner registers its manual, the Logger's manual and the two credits pages). Nothing looks or behaves differently; Hammer can add its parts later without touching the Tuner. The Logger project now references the Base UI.
+
 ## 2026-12-23 (Credits and About on the menu bar)
 
 - **Credits and About are now top-level menus**, after Change History, with Help between them (Credits, Help, About). The Base UI's `ShellMenu` owns them, so every program has them; the host only supplies what each one opens. Help keeps Documentation.

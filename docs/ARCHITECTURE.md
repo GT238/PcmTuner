@@ -46,7 +46,7 @@ The Suite repo holds this repo as a submodule (`extern/PcmTuner`), pinned to one
 Done in steps that each build on their own, with no change in behaviour:
 
 1. **Done:** the Base UI exists, with the icon and header image, the theme and styles (`Styles/AppTheme.axaml`, which a host includes from its `App.axaml`), `AppIdentity`, and the plain dialogs (info, prompt, confirm, unsaved changes).
-2. Help and Credits: move `MarkdownView` and the Help and Credits windows and catalogs out of the Logger and the Tuner. Each module registers its own part, so no part is built in.
+2. **Done:** Help and Credits. `MarkdownView`, the Help and Credits windows, their catalogues and `SimpleHtml` live in the Base UI, and the catalogues start empty. Each module registers its own part (`TunerHelpAndCredits.Register()` for the Tuner, the Logger and PCM Hammer's credits), so no part is built in. The Logger now references the Base UI.
 3. Theme settings and the Settings window: they read the data folder from the Tuner engine's paths, so the data folder moves to the Base first.
 4. Device Connection: the picker moves out of the Logger. It needs the serial-port shim the Logger carries today.
 5. Settings built from sections, so the Logger's options become the Logger's section and Hammer can add its own.

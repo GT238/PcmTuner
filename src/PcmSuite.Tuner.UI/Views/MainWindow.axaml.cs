@@ -27,6 +27,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Services.TunerHelpAndCredits.Register();
         Closed += (_, _) => (DataContext as MainWindowViewModel)?.Scanner.Shutdown();
         DataContextChanged += (_, _) =>
         {

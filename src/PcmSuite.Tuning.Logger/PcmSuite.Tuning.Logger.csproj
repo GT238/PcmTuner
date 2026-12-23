@@ -25,6 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\PcmSuite.Base.UI\PcmSuite.Base.UI.csproj" />
     <ProjectReference Include="$(PcmHammerDir)Apps/PcmLibrary/PcmLibrary.csproj" />
   </ItemGroup>
 

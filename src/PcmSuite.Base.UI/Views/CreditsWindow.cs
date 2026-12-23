@@ -1,9 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
-using PCMLoggerAvalonia.Controls;
-using PcmSuite.Tuner.UI.Services;
+using PcmSuite.Base.UI.Services;
 
-namespace PcmSuite.Tuner.UI.Views;
+namespace PcmSuite.Base.UI.Views;
 
 /// <summary>Who to thank for what: one page, a section for each module (see <see cref="CreditsCatalog"/>).</summary>
 public sealed class CreditsWindow : Window
