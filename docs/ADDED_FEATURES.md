@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23 (Credits and About on the menu bar)
+
+- **Credits and About are now top-level menus**, after Change History, with Help between them (Credits, Help, About). The Base UI's `ShellMenu` owns them, so every program has them; the host only supplies what each one opens. Help keeps Documentation.
+
 ## 2026-12-23 (shared menu bar)
 
 - **The menu bar now comes from the Base UI** (`ShellMenu` in PcmSuite.Base.UI). The Base owns the bar: File, Edit, View, Configuration, the module menus (Logger, Tuner, and Flasher later), Tools, Output Log, Change History, Help. The Tuner window only fills the slots with its own items; a program without a module leaves that menu out. Nothing looks or behaves differently.

@@ -209,7 +209,9 @@
     </Border>
 
     <!-- Menu Bar -->
-    <shell:ShellMenu DockPanel.Dock="Top">
+    <shell:ShellMenu DockPanel.Dock="Top"
+                     CreditsCommand="{Binding ShowCreditsCommand}"
+                     AboutCommand="{Binding ShowAboutCommand}">
       <shell:ShellMenu.FileItems>
         <MenuItem Header="_Projects..." Command="{Binding ShowProjectsCommand}" />
         <MenuItem Header="Add BIN to Project..." Command="{Binding AddBinToProjectCommand}" IsEnabled="{Binding HasProject}" />
@@ -287,8 +289,6 @@
       </shell:ShellMenu.ToolsItems>
       <shell:ShellMenu.HelpItems>
         <MenuItem Header="_Documentation" Command="{Binding ShowHelpCommand}" InputGesture="F1" />
-        <MenuItem Header="_Credits..." Command="{Binding ShowCreditsCommand}" />
-        <MenuItem Header="_About" Command="{Binding ShowAboutCommand}" />
       </shell:ShellMenu.HelpItems>
       <shell:ShellMenu.ModuleMenus>
       <MenuItem Header="_Logger" x:Name="LoggerMenu">
