@@ -11,6 +11,8 @@ public class DeviceArbiterTests
         public string Name { get; }
         public bool HoldsDevice { get; set; }
         public bool CanRelease { get; set; } = true;
+        public string? ReleaseWarning { get; set; }
+        public string? BusyReason { get; set; }
         public int Releases { get; private set; }
 
         public Task<bool> ReleaseDeviceAsync(Action<string> reason)
@@ -75,5 +77,43 @@ public class DeviceArbiterTests
         Assert.True(await DeviceArbiter.AcquireAsync(flasher));
         Assert.False(DeviceArbiter.HeldByAnother(flasher));
         Assert.False(DeviceArbiter.HeldByAnother(logger));
+    }
+
+    [Fact]
+    public void ABusyPartIsReportedToTheOthersButNotToItself()
+    {
+        DeviceArbiter.Reset();
+        var logger = new User("The Logger");
+        var flasher = new User("The flasher") { BusyReason = "The flasher is working on the PCM." };
+        DeviceArbiter.Register(logger);
+        DeviceArbiter.Register(flasher);
+        Assert.Equal("The flasher is working on the PCM.", DeviceArbiter.BusyReasonFor(logger));
+        Assert.Null(DeviceArbiter.BusyReasonFor(flasher));
+        flasher.BusyReason = null;
+        Assert.Null(DeviceArbiter.BusyReasonFor(logger));
+    }
+
+    [Fact]
+    public async Task WhatLettingGoWouldCostIsReportedOnlyForAnotherHolder()
+    {
+        DeviceArbiter.Reset();
+        var logger = new User("The Logger") { HoldsDevice = true, ReleaseWarning = "Recording will stop." };
+        var flasher = new User("The flasher");
+        Assert.True(await DeviceArbiter.AcquireAsync(logger));
+        Assert.Equal("Recording will stop.", DeviceArbiter.ReleaseWarningFor(flasher));
+        Assert.Equal("The Logger", DeviceArbiter.HolderNameFor(flasher));
+        Assert.Null(DeviceArbiter.ReleaseWarningFor(logger));
+        Assert.Null(DeviceArbiter.HolderNameFor(logger));
+    }
+
+    [Fact]
+    public void BusyChangedIsRaisedOnNotify()
+    {
+        int raised = 0;
+        void Handler() => raised++;
+        DeviceArbiter.BusyChanged += Handler;
+        try { DeviceArbiter.NotifyBusyChanged(); }
+        finally { DeviceArbiter.BusyChanged -= Handler; }
+        Assert.Equal(1, raised);
     }
 }

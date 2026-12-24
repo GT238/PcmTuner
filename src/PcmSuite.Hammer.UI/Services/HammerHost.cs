@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PcmHacking;
@@ -21,6 +22,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
 {
     private readonly Func<Window?> _owner;
     private readonly FlasherBridge _bridge;
+    private readonly List<IAsyncRelayCommand> _operations = new();
 
     /// <summary>PCM Hammer's flasher view-model: the device, the operations, the logs and the status.</summary>
     public MainWindowViewModel Flasher { get; }
@@ -44,6 +46,12 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
     string IDeviceUser.Name => "The flasher";
 
     bool IDeviceUser.HoldsDevice => Flasher.Vehicle != null;
+
+    string? IDeviceUser.ReleaseWarning => null;   // letting go of the flasher's idle connection costs nothing
+
+    string? IDeviceUser.BusyReason => Flasher.IsOperationRunning || Flasher.IsRestoringDevice
+        ? "The flasher is working on the PCM. Wait for it to finish (or cancel it) before using the Logger."
+        : null;
 
     /// <summary>Another part wants the adapter. Let go of it, unless a read, a write or a connect is in progress: that must finish first.</summary>
     Task<bool> IDeviceUser.ReleaseDeviceAsync(Action<string> reason)
@@ -85,10 +93,18 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
         Flasher.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(MainWindowViewModel.IsOperationRunning) or nameof(MainWindowViewModel.IsRestoringDevice))
+            {
                 DeviceConnectionCommand.NotifyCanExecuteChanged();
+                foreach (IAsyncRelayCommand operation in _operations) operation.NotifyCanExecuteChanged();
+                DeviceArbiter.NotifyBusyChanged();
+            }
         };
+        DeviceArbiter.Register(this);
+        DeviceArbiter.BusyChanged += () => Dispatcher.UIThread.Post(() => { foreach (IAsyncRelayCommand operation in _operations) operation.NotifyCanExecuteChanged(); });
+        BuildOperations();
 
         View = new HammerView { DataContext = Flasher, SettingsContext = this, DeviceConnectionCommand = DeviceConnectionCommand };
+        View.UseOperations(this);
         ShowSettingsCommand = new RelayCommand<bool>(View.ShowSettings);
         Menu = BuildMenu();
         HammerSettingsSections.Register(this);
@@ -165,21 +181,8 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
                 return;
             }
 
-            Flasher.StatusText = "Opening the device...";
-            Device? device = await HammerDevices.OpenAsync(!dialog.UseJ2534, dialog.PortName, dialog.DeviceType, dialog.J2534DeviceType, log);
-            if (device == null)
-            {
-                log.AddUserMessage("Could not open the chosen device. Use Device Connection to choose another.");
-                return;
-            }
-
-            Task<bool> initialize = device.Initialize();
-            if (!await initialize.AwaitWithTimeout(TimeSpan.FromSeconds(20)) || !initialize.Result)
-            {
-                try { device.Dispose(); } catch (Exception) { /* the open failed; nothing more to release */ }
-                log.AddUserMessage("Unable to initialize " + device.GetDeviceType() + ". Use Device Connection to choose another.");
-                return;
-            }
+            Device? device = await OpenInitializedAsync(!dialog.UseJ2534, dialog.PortName, dialog.DeviceType, dialog.J2534DeviceType);
+            if (device == null) return;
 
             saved.SavedDeviceType = dialog.UseJ2534 ? DeviceConfiguration.Constants.DeviceCategoryJ2534 : DeviceConfiguration.Constants.DeviceCategorySerial;
             saved.SavedSerialPort = dialog.UseJ2534 ? string.Empty : dialog.PortName ?? string.Empty;
@@ -204,6 +207,129 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
             Flasher.StatusText = "Ready";
             OnPropertyChanged(nameof(DeviceSummary));
         }
+    }
+
+    /// <summary>Opens and initializes a device (20 seconds at most for the initialize), saying in the Results log what went wrong. Null when it could not be used; nothing is left open then.</summary>
+    private async Task<Device?> OpenInitializedAsync(bool serial, string? port, string? serialType, string? j2534)
+    {
+        ILogger log = _bridge.Logger;
+        Flasher.StatusText = "Opening the device...";
+        Device? device = await HammerDevices.OpenAsync(serial, port, serialType, j2534, log);
+        if (device == null)
+        {
+            log.AddUserMessage("Could not open the chosen device. Use Device Connection to choose another.");
+            return null;
+        }
+
+        Task<bool> initialize = device.Initialize();
+        if (!await initialize.AwaitWithTimeout(TimeSpan.FromSeconds(20)) || !initialize.Result)
+        {
+            try { device.Dispose(); } catch (Exception) { /* the open failed; nothing more to release */ }
+            log.AddUserMessage("Unable to initialize " + device.GetDeviceType() + ". Use Device Connection to choose another.");
+            return null;
+        }
+
+        return device;
+    }
+
+    /// <summary>
+    /// Makes sure the flasher has the adapter: it already does, or it takes it (the Logger lets go) and opens the device saved in PCM Hammer's settings.
+    /// False, with the reason in the Results log, when there is no saved device, the adapter cannot be taken, or the device will not open.
+    /// </summary>
+    private async Task<bool> EnsureConnectedAsync()
+    {
+        if (Flasher.Vehicle != null) return true;
+
+        AppSettings saved = Flasher.PersistedSettings;
+        ILogger log = _bridge.Logger;
+        if (string.IsNullOrEmpty(saved.SavedDeviceType) || saved.SavedDeviceType == DeviceConfiguration.Constants.DeviceCategoryNone)
+        {
+            log.AddUserMessage("No device is chosen. Use Select Device first.");
+            return false;
+        }
+
+        if (!await DeviceArbiter.AcquireAsync(this))
+        {
+            log.AddUserMessage(DeviceArbiter.Refusal ?? "The adapter is in use.");
+            return false;
+        }
+
+        try
+        {
+            bool serial = saved.SavedDeviceType == DeviceConfiguration.Constants.DeviceCategorySerial;
+            Device? device = await OpenInitializedAsync(serial, Empty(saved.SavedSerialPort), Empty(saved.SavedSerialDevice), Empty(saved.SavedJ2534Device));
+            if (device == null) return false;
+
+            _bridge.Use(device, saved.SavedDevice4xCommunicationEnabled);
+            return true;
+        }
+        catch (Exception exception)
+        {
+            log.AddDebugMessage("Connecting for an operation failed: " + exception);
+            Flasher.StatusText = "Error opening device: " + exception.Message;
+            return false;
+        }
+        finally
+        {
+            if (Flasher.Vehicle == null) Flasher.StatusText = "Ready";
+            OnPropertyChanged(nameof(DeviceSummary));
+        }
+    }
+
+    /// <summary>
+    /// Wraps one of PCM Hammer's operations: asks first (always for those that change the PCM or upload a kernel, and for a read-only one only when it would take the adapter from
+    /// the Logger), then takes the adapter and runs PCM Hammer's own command. Cancelling the question changes nothing.
+    /// </summary>
+    private IAsyncRelayCommand Operation(IRelayCommand inner, string title, string message, string confirm, bool danger, bool alwaysAsk)
+    {
+        var command = new AsyncRelayCommand(async () =>
+        {
+            if (_owner() is not Window owner) return;
+            string? holder = DeviceArbiter.HolderNameFor(this);
+            if (alwaysAsk || holder != null)
+            {
+                string text = message;
+                if (holder != null) text += "\n\n" + holder + " has the adapter. It will let go of it so the flasher can use it.";
+                string? warning = DeviceArbiter.ReleaseWarningFor(this);
+                if (warning != null) text += "\n" + warning;
+                if (!await ConfirmDialog.AskAsync(owner, title, text, confirm, danger)) return;
+            }
+
+            if (!await EnsureConnectedAsync()) return;
+            if (inner.CanExecute(null)) inner.Execute(null);
+            else _bridge.Logger.AddUserMessage(title + " is not available right now.");
+        }, () => !Flasher.IsOperationRunning && !Flasher.IsRestoringDevice && DeviceArbiter.BusyReasonFor(this) == null);
+        _operations.Add(command);
+        return command;
+    }
+
+    public IAsyncRelayCommand ReadPropertiesCommand { get; private set; } = null!;
+    public IAsyncRelayCommand ReadPcmCommand { get; private set; } = null!;
+    public IAsyncRelayCommand VerifyPcmCommand { get; private set; } = null!;
+    public IAsyncRelayCommand ChangeVinCommand { get; private set; } = null!;
+    public IAsyncRelayCommand WritePcmCommand { get; private set; } = null!;
+    public IAsyncRelayCommand TestWriteCommand { get; private set; } = null!;
+    public IAsyncRelayCommand WriteParametersCommand { get; private set; } = null!;
+    public IAsyncRelayCommand WriteOsCalibrationBootCommand { get; private set; } = null!;
+    public IAsyncRelayCommand WriteFullFlashCommand { get; private set; } = null!;
+    public IAsyncRelayCommand BruteForceUnlockCommand { get; private set; } = null!;
+    public IAsyncRelayCommand HaltKernelCommand { get; private set; } = null!;
+
+    private void BuildOperations()
+    {
+        const string powerNote = " Keep the power supply connected and do not interrupt it.";
+        const string readNote = " The PCM's flash is not changed.";
+        ReadPropertiesCommand = Operation(Flasher.ReadPropertiesCommand, "Read Properties", "Read Properties asks the PCM for its operating system, VIN and serial numbers." + readNote, "Read", false, false);
+        ReadPcmCommand = Operation(Flasher.ReadPCMCommand, "Read PCM", "Read PCM uploads a kernel to the PCM and reads its whole flash into a file." + readNote, "Read", false, true);
+        VerifyPcmCommand = Operation(Flasher.VerifyPCMCommand, "Verify PCM", "Verify PCM uploads a kernel to the PCM and compares its flash with a file you choose." + readNote, "Verify", false, true);
+        ChangeVinCommand = Operation(Flasher.ChangeVINCommand, "Change VIN", "Change VIN changes the vehicle identification number stored in the PCM." + powerNote, "Continue", true, true);
+        WritePcmCommand = Operation(Flasher.WritePCMCommand, "Write PCM", "Write PCM changes the flash in the PCM. A failed or interrupted write can leave the PCM unusable." + powerNote, "Write", true, true);
+        TestWriteCommand = Operation(Flasher.TestWriteCommand, "Test Write", "Test Write runs PCM Hammer's write test on the PCM." + powerNote, "Test Write", true, true);
+        WriteParametersCommand = Operation(Flasher.WriteParametersCommand, "Write Parameters", "Write Parameters changes the parameter block in the PCM's flash. A failed or interrupted write can leave the PCM unusable." + powerNote, "Write", true, true);
+        WriteOsCalibrationBootCommand = Operation(Flasher.WriteOSCalibrationBootCommand, "Write OS, Calibration & Boot", "This changes the operating system, calibration and boot block in the PCM's flash. A failed or interrupted write can leave the PCM unusable." + powerNote, "Write", true, true);
+        WriteFullFlashCommand = Operation(Flasher.WriteFullFlashCloneCommand, "Write Full Flash (Clone)", "This rewrites the whole flash of the PCM. A failed or interrupted write can leave the PCM unusable." + powerNote, "Write", true, true);
+        BruteForceUnlockCommand = Operation(Flasher.BruteForceUnlockCommand, "Brute Force Unlock", "Brute Force Unlock tries keys on the PCM to find the one that unlocks it. It can take a long time." + powerNote, "Continue", true, true);
+        HaltKernelCommand = Operation(Flasher.HaltRunningKernelCommand, "Halt Running Kernel", "Halt Running Kernel tells a kernel that is running in the PCM to stop.", "Halt", false, true);
     }
 
     /// <summary>
@@ -238,18 +364,18 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
                 new MenuItem { Header = "_Flasher Screen", Command = ShowSettingsCommand, CommandParameter = false },
                 Item("Device _Connection...", DeviceConnectionCommand),
                 new Separator(),
-                Item("_Read Entire PCM", Flasher.ReadPCMCommand),
-                Item("_Verify Entire PCM", Flasher.VerifyPCMCommand),
-                Item("Change _VIN", Flasher.ChangeVINCommand),
+                Item("_Read Entire PCM", ReadPcmCommand),
+                Item("_Verify Entire PCM", VerifyPcmCommand),
+                Item("Change _VIN", ChangeVinCommand),
                 new Separator(),
-                Item("Write _Parameters", Flasher.WriteParametersCommand),
-                Item("Write _OS, Calibration & Boot", Flasher.WriteOSCalibrationBootCommand),
-                Item("Write _Full Flash (Clone)", Flasher.WriteFullFlashCloneCommand),
+                Item("Write _Parameters", WriteParametersCommand),
+                Item("Write _OS, Calibration & Boot", WriteOsCalibrationBootCommand),
+                Item("Write _Full Flash (Clone)", WriteFullFlashCommand),
                 new Separator(),
                 Item("_Test File Checksums...", Flasher.TestFileChecksumsCommand),
-                Item("Brute Force _Unlock...", Flasher.BruteForceUnlockCommand),
+                Item("Brute Force _Unlock...", BruteForceUnlockCommand),
                 new Separator(),
-                Item("_Halt Running Kernel", Flasher.HaltRunningKernelCommand),
+                Item("_Halt Running Kernel", HaltKernelCommand),
                 new Separator(),
                 Item("Save _Results Log", Flasher.SaveResultsLogCommand),
                 Item("Save _Debug Log", Flasher.SaveDebugLogCommand),

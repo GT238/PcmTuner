@@ -171,7 +171,7 @@
           <Button Classes="cyan" Classes.danger="{Binding Scanner.Logger.IsConnected}" VerticalAlignment="Center"
                   MinWidth="96" Content="{Binding Scanner.Logger.ConnectButtonText}"
                   Command="{Binding Scanner.Logger.ToggleConnectionCommand}"
-                  ToolTip.Tip="Connect to or disconnect from the PCM with the device chosen under Configuration > Device Connection" />
+                  ToolTip.Tip="{Binding Scanner.Logger.ConnectButtonHint}" ToolTip.ShowOnDisabled="True" />
         </StackPanel>
       </shell:ShellHeader.RightContent>
     </shell:ShellHeader>

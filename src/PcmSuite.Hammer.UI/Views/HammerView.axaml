@@ -4,7 +4,7 @@
              x:Class="PcmSuite.Hammer.UI.Views.HammerView"
              x:CompileBindings="False">
   <!-- The flasher's one screen: what to do on the left, what happened on the right, and the status line along the bottom.
-       Bound to PCM Hammer's flasher view-model, so every button here runs PCM Hammer's own operation. -->
+       The operation buttons are the host's: each asks first, takes the adapter if it is not the flasher's yet, and then runs PCM Hammer's own operation. -->
   <Panel>
   <Grid x:Name="FlasherGrid" RowDefinitions="*,Auto" ColumnDefinitions="260,*">
     <StackPanel Grid.Row="0" Grid.Column="0" Spacing="10" Margin="0,0,10,0">
@@ -18,17 +18,17 @@
       <Border Classes="card" Padding="12">
         <StackPanel Spacing="6">
           <TextBlock Text="OPERATIONS" FontWeight="700" FontSize="11" Opacity="0.7" />
-          <Button Content="Read _Properties" Command="{Binding ReadPropertiesCommand}" HorizontalAlignment="Stretch" />
-          <Button Content="Read P_CM" Command="{Binding ReadPCMCommand}" HorizontalAlignment="Stretch" />
-          <Button Content="_Write PCM" Command="{Binding WritePCMCommand}" HorizontalAlignment="Stretch" />
-          <Button Content="T_est Write" Command="{Binding TestWriteCommand}" HorizontalAlignment="Stretch" />
-          <Button Content="_Verify PCM" Command="{Binding VerifyPCMCommand}" HorizontalAlignment="Stretch" />
+          <Button x:Name="ReadPropertiesButton" Content="Read _Properties" HorizontalAlignment="Stretch" />
+          <Button x:Name="ReadPcmButton" Content="Read P_CM" HorizontalAlignment="Stretch" />
+          <Button x:Name="WritePcmButton" Content="_Write PCM" HorizontalAlignment="Stretch" />
+          <Button x:Name="TestWriteButton" Content="T_est Write" HorizontalAlignment="Stretch" />
+          <Button x:Name="VerifyPcmButton" Content="_Verify PCM" HorizontalAlignment="Stretch" />
         </StackPanel>
       </Border>
       <Border Classes="card" Padding="12">
         <StackPanel Spacing="6">
           <TextBlock Text="KERNEL" FontWeight="700" FontSize="11" Opacity="0.7" />
-          <Button Content="_Halt Running Kernel" Command="{Binding HaltRunningKernelCommand}" HorizontalAlignment="Stretch" />
+          <Button x:Name="HaltKernelButton" Content="_Halt Running Kernel" HorizontalAlignment="Stretch" />
           <Button Content="_Cancel" Classes="danger" Command="{Binding CancelCurrentCommand}" HorizontalAlignment="Stretch" />
         </StackPanel>
       </Border>
