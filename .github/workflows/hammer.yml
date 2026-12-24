@@ -1,0 +1,47 @@
+name: Build and test the Hammer screens
+
+# The Hammer screens run over PCM Hammer's flasher, which builds on Windows only and has an Android target, so they build from their own
+# solution (PcmHammer.sln) and not in the main "Build and test" workflow. Runs only when something the Hammer uses changes.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'PcmHammer.sln'
+      - 'src/PcmSuite.Hammer.**'
+      - 'src/PcmSuite.Base.UI/**'
+      - 'tests/PcmSuite.Hammer.Tests/**'
+      - 'extern/PcmHammer'
+      - '.github/workflows/hammer.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'PcmHammer.sln'
+      - 'src/PcmSuite.Hammer.**'
+      - 'src/PcmSuite.Base.UI/**'
+      - 'tests/PcmSuite.Hammer.Tests/**'
+      - 'extern/PcmHammer'
+      - '.github/workflows/hammer.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout (with the PcmHammer submodule)
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.x'
+
+      # PCM Hammer's flasher project also targets Android, which needs this workload to restore and build.
+      - name: Install the Android workload
+        run: dotnet workload install android
+
+      - name: Build
+        run: dotnet build PcmHammer.sln --configuration Release
+
+      - name: Test
+        run: dotnet test PcmHammer.sln --configuration Release --no-build --verbosity normal
