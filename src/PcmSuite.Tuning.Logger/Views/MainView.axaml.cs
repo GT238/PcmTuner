@@ -12,7 +12,10 @@ using Avalonia.VisualTree;
 using FluentAvalonia.UI.Controls;
 using PcmHacking;
 using PCMLoggerAvalonia.Controls;
+using PCMLoggerAvalonia.Services;
 using PCMLoggerAvalonia.ViewModels;
+using PcmSuite.Base.UI.Services;
+using PcmSuite.Base.UI.Views;
 
 namespace PCMLoggerAvalonia.Views;
 
@@ -345,9 +348,10 @@ public partial class MainView : UserControl
             return;
         }
 
-        IReadOnlyList<SerialPortInfo> ports = vm.GetSerialPorts();
+        IReadOnlyList<DevicePort> ports = vm.GetSerialPorts().Select(p => new DevicePort(p.PortName, p.Name)).ToList();
         IReadOnlyList<string> j2534Devices = vm.GetJ2534Devices();
         DeviceSelectDialog dialog = new(
+            new LoggerDeviceProbe(),
             ports,
             j2534Devices,
             MainWindowViewModel.IsJ2534Supported,
@@ -389,7 +393,8 @@ public partial class MainView : UserControl
 
         // isConnected is false: this dialog's Auto Detect and Test open the auxiliary port, not the PCM's.
         DeviceSelectDialog dialog = new(
-            vm.GetSerialPorts(),
+            new LoggerDeviceProbe(),
+            vm.GetSerialPorts().Select(p => new DevicePort(p.PortName, p.Name)).ToList(),
             vm.GetJ2534Devices(),
             MainWindowViewModel.IsJ2534Supported,
             j2534,
