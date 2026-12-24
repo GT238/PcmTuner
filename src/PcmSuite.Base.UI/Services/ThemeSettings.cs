@@ -34,12 +34,15 @@ public static class ThemeSettings
     };
     private static readonly string[] ClassicAccent = { "#9B8AFF", "#B3A6FF", "#C9BFFF", "#DDD6FF", "#7E6BF0", "#6A57D8", "#5645BC" };
 
+    /// <summary>The style used until the person picks one. A host may change this at startup (the standalone PcmLogger opens in Classic).</summary>
+    public static string DefaultStyle { get; set; } = Ignition;
+
     private static string FilePath => System.IO.Path.Combine(AppFolders.DataFolder, "settings.json");
 
     private sealed class Stored
     {
         public string Theme { get; set; } = Dark;
-        public string Style { get; set; } = Ignition;
+        public string? Style { get; set; }
     }
 
     private static Stored Read()
@@ -77,7 +80,7 @@ public static class ThemeSettings
         var forced = Environment.GetEnvironmentVariable("GMPCMTUNER_STYLE");
         if (forced is not null && Array.IndexOf(Styles, forced) >= 0) return forced;
         var style = Read().Style;
-        return Array.IndexOf(Styles, style) >= 0 ? style : Ignition;
+        return style is not null && Array.IndexOf(Styles, style) >= 0 ? style : DefaultStyle;
     }
 
     public static void Save(string theme)

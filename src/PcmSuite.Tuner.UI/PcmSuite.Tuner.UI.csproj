@@ -20,7 +20,6 @@
     <AvaloniaResource Include="Assets\**" />
     <!-- The credits pages, as HTML. PCM Hammer's own page is read from PCM Hammer's sources, not copied. -->
     <AvaloniaResource Include="Credits\PcmTuner-credits.html" />
-    <AvaloniaResource Include="$(PcmHammerDir)Apps\UI\Shared\credits.html" Link="Credits\PcmHammer-credits.html" />
     <!-- The signature libraries PcmTuner ships, used to find a BIN's tables with no XDF. -->
     <!-- What belongs to the Tuner ships with it: its manual, its credits, the logging profiles for tuning tasks, GM's CVN reference
          (GPLv3 data from Universal Patcher, with its README) and the signature libraries (see docs/SEEKER.md). -->

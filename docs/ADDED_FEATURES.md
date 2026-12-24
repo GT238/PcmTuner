@@ -3,6 +3,11 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23 (the standalone PcmLogger)
+
+- **A PcmLogger program on its own** (`src/PcmSuite.Logger.Desktop`, built as `PcmLoggerApp.exe`): the shared header and menu bar around the Logger's own screen. The menu bar is File, Configuration, Logger, Credits, Help and About; there is no Tuner menu, no calibration chips and no table toolbar. Configuration has Device Connection and the Settings page (Device, Appearance, Paths, View, Options). It opens in the **Classic** style until you pick another (`ThemeSettings.DefaultStyle`), keeps its look in `%APPDATA%\PcmLoggerApp`, and logs to `Documents\PcmLogger\Live logs`. The logging itself is the same Logger code and PcmLibrary the Tuner uses; nothing was copied or changed there.
+- **Help and Credits for the Logger are registered once** by `LoggerHelpAndCredits` in the Logger library (the Logger's manual and PCM Hammer's credits page), which the Tuner and the PcmLogger both call.
+
 ## 2026-12-23 (a second style: Classic)
 
 - **A Style choice next to Theme on the Settings page.** Ignition is the original look. **Classic** is the plain look of the PCM Hammer and PCM Logger apps (neutral greys, lavender accent, no gradients). Both work with System, Dark and Light. A style only changes brushes, so the layout is identical; a key a style leaves out keeps the Ignition value. The choice is saved with the theme in `settings.json` (`Style`). `GMPCMTUNER_STYLE=Ignition|Classic` forces one for a run, like `GMPCMTUNER_THEME`.
