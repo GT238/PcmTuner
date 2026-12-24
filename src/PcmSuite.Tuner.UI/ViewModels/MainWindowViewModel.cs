@@ -25,6 +25,9 @@ public partial class MainWindowViewModel : ViewModelBase
     /// <summary>Whether reading or writing the PCM is available in this program (greys out those commands).</summary>
     public bool CanFlash => PcmSuite.Base.UI.Services.AppIdentity.CanFlash;
 
+    /// <summary>Whether the read and write commands are shown at all (hidden in the standalone Tuner).</summary>
+    public bool ShowFlash => PcmSuite.Base.UI.Services.AppIdentity.ShowFlashCommands;
+
     /// <summary>The tool tip that says where reading and writing the PCM is available.</summary>
     public string FlashHint => PcmSuite.Base.UI.Services.AppIdentity.FlashHint;
 

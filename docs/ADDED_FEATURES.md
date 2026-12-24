@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23 (Read ECU and Write Cal hidden in the standalone Tuner)
+
+- **The standalone PcmTuner no longer shows Read ECU and Write Cal**, in the toolbar or the File menu (with their dividers), because it can never flash. PcmSuite and PcmHammer still show them, greyed out until the host sets `AppIdentity.CanFlash`. `AppIdentity.ShowFlashCommands` decides which programs show them.
+
 ## 2026-12-23 (Settings page built from sections)
 
 - **The Settings page is now built from sections** (`SettingsPage`, `SettingsSection`, `SettingsCatalog` in the Base UI). The Base supplies Device (a button to Device Connection plus the chosen device) and Appearance (the theme); the Logger's four boxes (auxiliary device, Paths, View, Options) are sections declared in its XAML and now share the card look with small-caps headings; the Tuner adds Folders (projects and XDF) and Online catalogue. A module adds its own section by declaring one or registering it.
