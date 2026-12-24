@@ -22,9 +22,9 @@ engine      Tuner engine   Logger engine   Hammer engine            one library 
 
 The Tuner UI sits on the Logger UI, so the Tuner gets the Logger's pieces (the Live tab, and Device Connection and Settings once they move) from the Logger and never has its own copy. The Logger and Hammer UIs sit on the Base UI. Nothing in the Base UI knows about tables, logging or flashing.
 
-**Base UI** (`src/PcmSuite.Base.UI`) is what Hammer, Logger, Tuner and the Suite all need: the look (theme and styles), the icon, the program's name (`AppIdentity`), and the plain dialogs. It must stay free of Tuner and Logger code, and it must stay phone-safe, so desktop-only window chrome does not go in the part the phone app shares.
+**Base UI** (`src/PcmSuite.Base.UI`) is what Hammer, Logger, Tuner and the Suite all need: the look (theme and styles), the icon, the program's name (`AppIdentity`), and the plain dialogs. **Styles** are brush sets: Ignition (the default, the Dark and Light dictionaries in `Styles/AppTheme.axaml`) and Classic (`Styles/Themes/ClassicDark.axaml` and `ClassicLight.axaml`). A style changes colours and surfaces only, never the layout, and a key it leaves out keeps the Ignition value. A new style is a pair of files plus an entry in `ThemeSettings.Styles`; controls that draw their own colours ask `ThemeSettings.IsDark`. It must stay free of Tuner and Logger code, and it must stay phone-safe, so desktop-only window chrome does not go in the part the phone app shares.
 
-**Settings and the Configuration menu** are shared. The Base provides the frame and the common sections (the device connection, the theme). Each module adds its own sections: the Logger adds the log folder, which pages show, auto-start and auto-save; Hammer will add its flasher options. A program shows the sections of the modules it hosts.
+**Settings and the Configuration menu** are shared. The Base provides the frame and the common sections (the device connection, the theme and style). Each module adds its own sections: the Logger adds the log folder, which pages show, auto-start and auto-save; Hammer will add its flasher options. A program shows the sections of the modules it hosts.
 
 ## Rules
 

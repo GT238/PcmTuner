@@ -3,6 +3,11 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23 (a second style: Classic)
+
+- **A Style choice next to Theme on the Settings page.** Ignition is the original look. **Classic** is the plain look of the PCM Hammer and PCM Logger apps (neutral greys, lavender accent, no gradients). Both work with System, Dark and Light. A style only changes brushes, so the layout is identical; a key a style leaves out keeps the Ignition value. The choice is saved with the theme in `settings.json` (`Style`). `GMPCMTUNER_STYLE=Ignition|Classic` forces one for a run, like `GMPCMTUNER_THEME`.
+- **Adding a style is two files** in `src/PcmSuite.Base.UI/Styles/Themes` (a Dark and a Light brush set), two lines in `AppTheme.axaml` and an entry in `ThemeSettings.Styles`. Controls that draw their own colours (the gauges, bar gauges, monitor charts and the Help view) now ask `ThemeSettings.IsDark`, so they follow every style's dark variant.
+
 ## 2026-12-23 (Read ECU and Write Cal hidden in the standalone Tuner)
 
 - **The standalone PcmTuner no longer shows Read ECU and Write Cal**, in the toolbar or the File menu (with their dividers), because it can never flash. PcmSuite and PcmHammer still show them, greyed out until the host sets `AppIdentity.CanFlash`. `AppIdentity.ShowFlashCommands` decides which programs show them.

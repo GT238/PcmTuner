@@ -35,15 +35,28 @@ internal static class SettingsSections
         };
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
-        row.Children.Add(new TextBlock { Text = "Theme", VerticalAlignment = VerticalAlignment.Center });
+        row.Children.Add(new TextBlock { Text = "Theme", VerticalAlignment = VerticalAlignment.Center, MinWidth = 44 });
         row.Children.Add(box);
 
-        var note = new TextBlock { Text = "System follows your operating system's light or dark setting.", FontSize = 11, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        // The style: Ignition is the original look; Classic is the plain look of the PCM Hammer and PCM Logger apps.
+        var styleBox = new ComboBox { Width = 160, ItemsSource = ThemeSettings.Styles, SelectedItem = ThemeSettings.LoadStyle() };
+        styleBox.SelectionChanged += (_, _) =>
+        {
+            if (styleBox.SelectedItem is not string style) return;
+            ThemeSettings.SaveStyle(style);
+            ThemeSettings.Apply(ThemeSettings.Load(), style);
+        };
+        var styleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+        styleRow.Children.Add(new TextBlock { Text = "Style", VerticalAlignment = VerticalAlignment.Center, MinWidth = 44 });
+        styleRow.Children.Add(styleBox);
+
+        var note = new TextBlock { Text = "System follows your operating system's light or dark setting. Ignition is the original orange and cyan look; Classic is the plain look of the PCM Hammer and PCM Logger apps.", FontSize = 11, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
         if (Avalonia.Application.Current?.TryFindResource("SubtleTextBrush", out var brush) == true && brush is Avalonia.Media.IBrush subtle)
             note.Foreground = subtle;
 
         var stack = new StackPanel { Spacing = 8 };
         stack.Children.Add(row);
+        stack.Children.Add(styleRow);
         stack.Children.Add(note);
         return stack;
     }
