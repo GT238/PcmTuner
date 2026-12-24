@@ -22,11 +22,6 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly HashSet<string> _backedUp = new(StringComparer.OrdinalIgnoreCase);
     private string? _calibrationPath;
 
-    /// <summary>The program's name, for the header.</summary>
-    public string AppName => PcmSuite.Base.UI.Services.AppIdentity.Name;
-
-    public string AppSubtitle => PcmSuite.Base.UI.Services.AppIdentity.Subtitle;
-
     /// <summary>Whether reading or writing the PCM is available in this program (greys out those commands).</summary>
     public bool CanFlash => PcmSuite.Base.UI.Services.AppIdentity.CanFlash;
 

@@ -50,7 +50,7 @@ Done in steps that each build on their own, with no change in behaviour:
 3. Theme settings and the Settings window: they read the data folder from the Tuner engine's paths, so the data folder moves to the Base first.
 4. Device Connection: the picker moves out of the Logger. It needs the serial-port shim the Logger carries today.
 5. Settings built from sections, so the Logger's options become the Logger's section and Hammer can add its own.
-6. The header and menu bar as a shared shell with slots, so each module adds its menus. This is the largest step, because today they are part of the Tuner's main window. Split in small parts: **6a done:** the menu bar (`ShellMenu`) with slots for the File, Edit, View, Configuration, Tools and Help items, the module menus and the panel items; the Tuner fills them. **6b done:** Credits and About are top-level items owned by the Base (`ShellMenu.CreditsCommand`, `AboutCommand`). 6c: the Flasher slot, once the Hammer rewrite lands. 6d: the header.
+6. The header and menu bar as a shared shell with slots, so each module adds its menus. This is the largest step, because today they are part of the Tuner's main window. Split in small parts: **6a done:** the menu bar (`ShellMenu`) with slots for the File, Edit, View, Configuration, Tools and Help items, the module menus and the panel items; the Tuner fills them. **6b done:** Credits and About are top-level items owned by the Base (`ShellMenu.CreditsCommand`, `AboutCommand`). 6c: the Flasher slot, once the Hammer rewrite lands. **6d done:** the header (`ShellHeader`: logo, program name and kind from `AppIdentity`, dragging, minimize/maximize/close, and a middle and a right slot that a program fills).
 
 ## Still to do
 
