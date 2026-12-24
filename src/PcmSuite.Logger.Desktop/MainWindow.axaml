@@ -30,7 +30,7 @@
           <Button Classes="cyan" Classes.danger="{Binding IsConnected}" VerticalAlignment="Center"
                   MinWidth="96" Content="{Binding ConnectButtonText}"
                   Command="{Binding ToggleConnectionCommand}"
-                  ToolTip.Tip="Connect to or disconnect from the PCM with the device chosen under Configuration > Device Connection" />
+                  ToolTip.Tip="{Binding ConnectButtonHint}" ToolTip.ShowOnDisabled="True" />
         </StackPanel>
       </shell:ShellHeader.RightContent>
     </shell:ShellHeader>

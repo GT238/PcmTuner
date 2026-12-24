@@ -17,6 +17,17 @@ public partial class HammerView : UserControl
         set => SelectDeviceButton.Command = value;
     }
 
+    /// <summary>Connects the operation buttons to the host's commands, which ask, take the adapter and then run PCM Hammer's operation.</summary>
+    internal void UseOperations(Services.HammerHost host)
+    {
+        ReadPropertiesButton.Command = host.ReadPropertiesCommand;
+        ReadPcmButton.Command = host.ReadPcmCommand;
+        WritePcmButton.Command = host.WritePcmCommand;
+        TestWriteButton.Command = host.TestWriteCommand;
+        VerifyPcmButton.Command = host.VerifyPcmCommand;
+        HaltKernelButton.Command = host.HaltKernelCommand;
+    }
+
     /// <summary>What the Settings page's Device box reads (the host).</summary>
     public object? SettingsContext
     {

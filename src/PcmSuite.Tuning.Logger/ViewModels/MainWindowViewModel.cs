@@ -139,7 +139,19 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ConnectButtonText))]
+    [NotifyCanExecuteChangedFor(nameof(ToggleConnectionCommand))]
     private bool _isConnected;
+
+    /// <summary>Why the adapter cannot be taken right now (the flasher is working on the PCM), or null. While it is set, Connect is greyed out and says why.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ConnectButtonHint))]
+    [NotifyCanExecuteChangedFor(nameof(ToggleConnectionCommand))]
+    private string? _adapterBusyReason;
+
+    /// <summary>The tooltip of the Connect button: what it does, or why it is greyed out.</summary>
+    public string ConnectButtonHint => this.AdapterBusyReason ?? "Connect to or disconnect from the PCM with the device chosen under Configuration > Device Connection";
+
+    private bool CanToggleConnection() => this.IsConnected || this.AdapterBusyReason == null;
 
     /// <summary>Whether the Settings page has its own tab header. A host that opens the page from its own menu turns this off.</summary>
     [ObservableProperty]
@@ -1956,7 +1968,7 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
     }
 
     /// <summary>The Connect/Disconnect button: connect when idle, release the interface when connected.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanToggleConnection))]
     private async Task ToggleConnection()
     {
         if (this.IsConnected)

@@ -69,6 +69,9 @@ public sealed class LoggerHost : IDeviceUser
         // The Logger and the flasher share one adapter: whoever connects second makes the first let go.
         logger.BeforeConnectAsync = () => DeviceArbiter.AcquireAsync(this);
         logger.BeforeConnectRefusal = () => DeviceArbiter.Refusal;
+        // Greyed out while the flasher is in the middle of an operation, with the reason.
+        DeviceArbiter.Register(this);
+        DeviceArbiter.BusyChanged += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => Logger.AdapterBusyReason = DeviceArbiter.BusyReasonFor(this));
         // An interface chosen in the flasher becomes the Logger's choice too (it is remembered; nothing connects).
         DeviceChoices.Chosen += OnDeviceChosen;
         Menu = BuildMenu();
@@ -80,6 +83,12 @@ public sealed class LoggerHost : IDeviceUser
     string IDeviceUser.Name => "The Logger";
 
     bool IDeviceUser.HoldsDevice => Logger.IsConnected;
+
+    string? IDeviceUser.ReleaseWarning => Logger.IsRecording
+        ? "The Logger is recording a log. Taking the adapter stops the Logger and ends the recording."
+        : Logger.IsLogging ? "The Logger is logging. Taking the adapter stops it." : null;
+
+    string? IDeviceUser.BusyReason => null;   // the Logger can always let go
 
     async Task<bool> IDeviceUser.ReleaseDeviceAsync(Action<string> reason)
     {
