@@ -3,6 +3,11 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-24 (the flasher finds its kernels)
+
+- **The Hammer UI library copies PCM Hammer's kernels** from `Kernels/build` in PCM Hammer's sources into a `Kernels` folder next to every program built on it (PcmHammer, PcmSuite). PCM Hammer builds them with `Kernels\BuildAll.cmd` and does not commit them, so before this a Read PCM stopped at "Failed to load kernel from file". With no kernels built the build warns and carries on. `-p:PcmHammerKernelsDir=<folder>/` (trailing slash) uses kernels built elsewhere.
+- **Tried on a P01** (OBDX Pro, read only): Read PCM uploaded the P01 kernel, read 512 KiB in 2 minutes 10 seconds, all six CRC ranges matched the PCM, and the PCM went back to normal mode.
+
 ## 2026-12-24 (the Flasher in the Suite)
 
 - **A Flasher slot.** A host can register a screen with `ModulePages.Add(page)` (`IModulePage`: a title, a view and a menu). The Tuner's window adds each registered menu between Tuner and Tools and shows the page in the work area; choosing Tuner or Logger shows those again. PcmSuite registers PCM Hammer's `HammerHost`, so the Suite now has Flasher next to Tuner and Logger. The standalone Tuner registers nothing and is unchanged.
