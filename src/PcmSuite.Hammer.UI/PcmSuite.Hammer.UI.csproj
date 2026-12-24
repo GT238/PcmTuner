@@ -8,6 +8,17 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
+
+  <!-- PCM Hammer's flasher reaches the PCM through Windows-only device code (J2534 and the Windows API library), so for now this builds on Windows only.
+       Elsewhere the project is an empty stand-in, so the solution still builds there. -->
+  <PropertyGroup>
+    <HasFlasher Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(NoPcmDevices)' != 'true'">true</HasFlasher>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(HasFlasher)' != 'true'">
+    <Compile Remove="**/*.cs" />
+    <AvaloniaXaml Remove="**/*.axaml" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
@@ -17,6 +28,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PcmSuite.Base.UI\PcmSuite.Base.UI.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(HasFlasher)' == 'true'">
     <ProjectReference Include="$(PcmHammerDir)Apps/UI/Avalonia/PCMHammerAvalonia/PCMHammerAvalonia.csproj" />
   </ItemGroup>
 </Project>

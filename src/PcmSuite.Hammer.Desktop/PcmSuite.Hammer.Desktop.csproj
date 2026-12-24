@@ -1,8 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The PCM Hammer flasher on its own. A thin host: the flasher's screen and menu live in PcmSuite.Hammer.UI (HammerHost), the frame (header, menu bar,
        Settings, Help, Credits) in PcmSuite.Base.UI. The flashing engine is PcmLibrary and PCM Hammer's flasher view-model, unchanged. -->
+
+  <!-- PCM Hammer's flasher reaches the PCM through Windows-only device code (J2534 and the Windows API library), so for now this builds on Windows only.
+       Elsewhere the project is an empty stand-in, so the solution still builds there. -->
   <PropertyGroup>
-    <OutputType>WinExe</OutputType>
+    <HasFlasher Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(NoPcmDevices)' != 'true'">true</HasFlasher>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OutputType Condition="'$(HasFlasher)' == 'true'">WinExe</OutputType>
+    <OutputType Condition="'$(HasFlasher)' != 'true'">Library</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -12,6 +19,11 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\PcmSuite.Base.UI\Assets\PcmHammer.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup Condition="'$(HasFlasher)' != 'true'">
+    <Compile Remove="**/*.cs" />
+    <AvaloniaXaml Remove="**/*.axaml" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" />
