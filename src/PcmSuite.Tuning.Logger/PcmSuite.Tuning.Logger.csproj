@@ -28,18 +28,15 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PcmSuite.Base.UI\PcmSuite.Base.UI.csproj" />
+    <ProjectReference Include="..\PcmSuite.Connection\PcmSuite.Connection.csproj" />
     <ProjectReference Include="$(PcmHammerDir)Apps/PcmLibrary/PcmLibrary.csproj" />
   </ItemGroup>
 
-  <!-- The device layer (J2534 pass-through drivers and serial interfaces) is Windows-only for now. Elsewhere the project still builds, with
-       stand-ins that find no devices, and the Live tab says that connecting needs Windows. -->
+  <!-- The device layer (J2534 pass-through drivers and serial interfaces) is Windows-only for now, and comes in through PcmSuite.Connection, which has the stand-ins that find
+       no devices elsewhere. This only says whether the Live tab can connect (same test as there). -->
   <PropertyGroup>
     <HasDevices Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(NoPcmDevices)' != 'true'">true</HasDevices>
   </PropertyGroup>
-  <ItemGroup Condition="'$(HasDevices)' == 'true'">
-    <ProjectReference Include="$(PcmHammerDir)Apps/J2534DotNet/J2534DotNet/J2534DotNet.csproj" />
-    <ProjectReference Include="$(PcmHammerDir)Apps/PcmLibraryWindowsApi/PcmLibraryWindowsApi.csproj" />
-  </ItemGroup>
   <PropertyGroup Condition="'$(HasDevices)' == 'true'">
     <DefineConstants>$(DefineConstants);PCM_DEVICES</DefineConstants>
   </PropertyGroup>

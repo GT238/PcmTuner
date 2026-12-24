@@ -3,6 +3,11 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-24 (one connection library)
+
+- **The Logger and the Flasher open the adapter through the same code.** The new `src/PcmSuite.Connection` library holds the port and J2534 lists, the driver check, the picker's Auto Detect and Test (`PcmDeviceProbe`) and `DeviceOpener`, which opens and initializes a chosen interface. Before this, the Logger and the Flasher each had their own copy.
+- **No change in what you see.** The same messages, timeouts (30 s detect, 20 s initialize) and cleanup on a failed open apply to both. The Logger no longer references the Windows device libraries directly; it gets them through the connection library.
+
 ## 2026-12-24 (the Flasher's buttons take the adapter)
 
 - **Opening the Flasher page changes nothing.** The Logger keeps its connection. The Flasher's operation buttons (Read Properties, Read PCM, Write PCM, Test Write, Verify PCM, Halt Running Kernel, and the same items in the Flasher menu) are enabled whenever a device is chosen, whether or not the flasher has the adapter.
