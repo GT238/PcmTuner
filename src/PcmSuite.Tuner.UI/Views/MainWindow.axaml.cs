@@ -105,7 +105,7 @@ public partial class MainWindow : Window
         // The Logger tab takes the whole work area (the navigator too) so the dashboard has room.
         void ApplyLayout()
         {
-            var logger = vm.IsLiveView;
+            var logger = vm.IsLiveView || ModulePageHost.IsVisible;
             var nav = !logger && vm.ShowNavigator;
             NavigatorPanel.IsVisible = nav;
             NavigatorSplitter.IsVisible = nav;
@@ -115,6 +115,7 @@ public partial class MainWindow : Window
             Grid.SetColumn(WorkspacePanel, first);
             Grid.SetColumnSpan(WorkspacePanel, last - first + 1);
         }
+        _applyLayout = ApplyLayout;
         vm.ResetPanelSizes = () =>
         {
             MainColumns.ColumnDefinitions[0].Width = new GridLength(300);
@@ -123,7 +124,10 @@ public partial class MainWindow : Window
         vm.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(MainWindowViewModel.IsLiveView) or nameof(MainWindowViewModel.ShowNavigator))
+            {
+                if (vm.IsLiveView) HideModulePage();
                 ApplyLayout();
+            }
             else if (e.PropertyName == nameof(MainWindowViewModel.FitTableWidth))
                 ApplyFitEverywhere();
         };
@@ -138,16 +142,40 @@ public partial class MainWindow : Window
                 if (e.Source is MenuItem { } item && !item.Items.OfType<MenuItem>().Any()) switchMode();
             }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
         }
-        SwitchOnChoice(TunerMenu, () => vm.IsLiveView = false);
+        SwitchOnChoice(TunerMenu, () => { HideModulePage(); vm.IsLiveView = false; });
         // The Logger (its screen, pages, Device Connection and menu) is hosted by the Logger library; the Tuner puts its menu
         // in the module-menu slot and brings the Logger forward whenever a page is asked for.
         var host = new PCMLoggerAvalonia.Services.LoggerHost(logger, () => this);
         ShellBar.ModuleMenus.Insert(0, host.Menu);
-        SwitchOnChoice(host.Menu, () => { if (!vm.IsLiveView) vm.ShowLiveCommand.Execute(null); });
+        SwitchOnChoice(host.Menu, () => { HideModulePage(); if (!vm.IsLiveView) vm.ShowLiveCommand.Execute(null); });
         LiveHost.Content = host.View;
         vm.ShowDeviceConnection = host.ShowDeviceConnectionAsync;
         host.PageShown += _ => vm.IsLiveView = true;
         vm.ShowLivePage = host.ShowPage;
+
+        // Pages other modules give the program (the Suite's flasher): their menus join the menu bar, and a page is shown while its menu is in use.
+        foreach (var page in PcmSuite.Base.UI.Services.ModulePages.All)
+        {
+            ShellBar.ModuleMenus.Add(page.Menu);
+            SwitchOnChoice(page.Menu, () => ShowModulePage(vm, page));
+        }
+    }
+
+    private Action? _applyLayout;
+
+    private void ShowModulePage(MainWindowViewModel vm, PcmSuite.Base.UI.Services.IModulePage page)
+    {
+        vm.IsLiveView = false;
+        ModulePageContent.Content = page.View;
+        ModulePageHost.IsVisible = true;
+        _applyLayout?.Invoke();
+    }
+
+    private void HideModulePage()
+    {
+        if (!ModulePageHost.IsVisible) return;
+        ModulePageHost.IsVisible = false;
+        _applyLayout?.Invoke();
     }
 
     /// <summary>The X on a workspace tab: the button's own data is the tab (a table or a panel) to close.</summary>

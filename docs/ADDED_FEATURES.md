@@ -3,6 +3,13 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-24 (the Flasher in the Suite)
+
+- **A Flasher slot.** A host can register a screen with `ModulePages.Add(page)` (`IModulePage`: a title, a view and a menu). The Tuner's window adds each registered menu between Tuner and Tools and shows the page in the work area; choosing Tuner or Logger shows those again. PcmSuite registers PCM Hammer's `HammerHost`, so the Suite now has Flasher next to Tuner and Logger. The standalone Tuner registers nothing and is unchanged.
+- **One adapter, taken in turns.** `DeviceArbiter` (Base) keeps track of who holds the adapter (`IDeviceUser`). The Logger's Connect and the Flasher's Device Connection each ask first; the other one lets go of the adapter, and says why when it cannot. The Flasher refuses to let go while it reads, writes or restores a device. The device picker greys Auto Detect and Test while the other side holds the port.
+- **Known limit.** The Logger and PCM Hammer still keep their own saved device choice, so choosing a device in one does not change the other.
+- Menu item "Write OS, Calibration & Boot" no longer shows a doubled ampersand.
+
 ## 2026-12-24 (the first PcmHammer screens)
 
 - **A PcmHammer program on its own** (`src/PcmSuite.Hammer.Desktop`, built as `PcmHammerApp.exe`) over a new **Hammer UI library** (`src/PcmSuite.Hammer.UI`). The screen is ours: the shared header and menu bar, then Device, Operations and Kernel cards on the left, Results and Debug logs on the right and a status line with the progress along the bottom, all following the Style setting. What it drives is PCM Hammer's own flasher view-model (`PCMHammerAvalonia`, referenced and unchanged) and PcmLibrary, so no flashing code was written or copied. `HammerHost` builds the screen and the Flasher menu, the way `LoggerHost` does for the Logger.
