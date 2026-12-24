@@ -1,8 +1,7 @@
-#if HAMMER_UI
 using PcmSuite.Hammer.UI.Services;
 using Xunit;
 
-namespace PcmSuite.Tests;
+namespace PcmSuite.Hammer.Tests;
 
 public class FlasherBridgeTests
 {
@@ -14,4 +13,3 @@ public class FlasherBridgeTests
         FlasherBridge.Verify();
     }
 }
-#endif

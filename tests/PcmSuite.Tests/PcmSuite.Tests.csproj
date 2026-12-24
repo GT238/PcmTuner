@@ -21,13 +21,6 @@
     <ProjectReference Include="..\..\src\PcmSuite.Tuning.Logger\PcmSuite.Tuning.Logger.csproj" />
     <ProjectReference Include="..\..\src\PcmSuite.Tuner.UI\PcmSuite.Tuner.UI.csproj" />
   </ItemGroup>
-  <!-- The Hammer screens build on Windows only (PCM Hammer's flasher needs the Windows device code); their tests follow. -->
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(NoPcmDevices)' != 'true'">
-    <DefineConstants>$(DefineConstants);HAMMER_UI</DefineConstants>
-  </PropertyGroup>
-  <ItemGroup Condition="'$(DefineConstants)' != '' And $(DefineConstants.Contains('HAMMER_UI'))">
-    <ProjectReference Include="..\..\src\PcmSuite.Hammer.UI\PcmSuite.Hammer.UI.csproj" />
-  </ItemGroup>
   <!-- The real images of every PCM type that PCM Hammer keeps for its own tests (part of the PCM Hammer sources, so always there). -->
   <ItemGroup>
     <None Include="$(PcmHammerDir)Apps\Tests\TestData\*.bin" Link="PcmHammerTestData\%(Filename)%(Extension)"
