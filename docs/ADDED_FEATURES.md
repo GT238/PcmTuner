@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23 (theme setting and data folder in the Base UI)
+
+- **The theme choice (System, Dark, Light) and the folder it is saved in moved into the Base UI** (`ThemeSettings`, `AppFolders`), so every program shares them. A host still points the data folder somewhere else through `TunerPaths.DataFolderOverride`, which now passes straight through to the Base. Nothing looks or behaves differently.
+
 ## 2026-12-23 (Device Connection picker in the Base UI)
 
 - **The Device Connection dialog moved into the Base UI** (`DeviceSelectDialog`). It draws the choices (none, serial port and type, J2534, 4x) and reports the results of Auto Detect and Test; the Logger supplies the device types and does the port opening through a small `IDeviceProbe` (`LoggerDeviceProbe`). The wording of every message is unchanged, and so is the auxiliary-bus picker that uses the same dialog.

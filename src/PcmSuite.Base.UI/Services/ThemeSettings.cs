@@ -2,7 +2,7 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Styling;
 
-namespace PcmSuite.Tuner.UI.Services;
+namespace PcmSuite.Base.UI.Services;
 
 /// <summary>The look the person chose (System, Dark or Light), kept in this app's own small file.</summary>
 public static class ThemeSettings
@@ -11,7 +11,7 @@ public static class ThemeSettings
     public const string Dark = "Dark";
     public const string Light = "Light";
 
-    private static string FilePath => System.IO.Path.Combine(TunerPaths.DataFolder, "settings.json");
+    private static string FilePath => System.IO.Path.Combine(AppFolders.DataFolder, "settings.json");
 
     private sealed class Stored { public string Theme { get; set; } = Dark; }
 

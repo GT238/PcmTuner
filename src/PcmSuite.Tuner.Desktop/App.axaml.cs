@@ -1,5 +1,6 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using PcmSuite.Base.UI.Services;
 using PcmSuite.Tuner.UI.Services;
 using PcmSuite.Tuner.UI.ViewModels;
 using PcmSuite.Tuner.UI.Views;
