@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23 (shared header)
+
+- **The header strip now comes from the Base UI** (`ShellHeader`). The Base owns the logo, the program name and kind (from `AppIdentity`), dragging the window and the minimize, maximize and close buttons. The Tuner window only fills the middle (file, project, OS, controller, VIN chips) and the right (connection status and Connect button). Nothing looks or behaves differently.
+
 ## 2026-12-23 (Help and Credits in the Base UI)
 
 - **The Help and Credits windows, their catalogues, the Markdown view and the HTML reader moved into the Base UI.** The catalogues start empty and each module adds its own part (the Tuner registers its manual, the Logger's manual and the two credits pages). Nothing looks or behaves differently; Hammer can add its parts later without touching the Tuner. The Logger project now references the Base UI.
