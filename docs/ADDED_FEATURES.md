@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-23 (Device Connection picker in the Base UI)
+
+- **The Device Connection dialog moved into the Base UI** (`DeviceSelectDialog`). It draws the choices (none, serial port and type, J2534, 4x) and reports the results of Auto Detect and Test; the Logger supplies the device types and does the port opening through a small `IDeviceProbe` (`LoggerDeviceProbe`). The wording of every message is unchanged, and so is the auxiliary-bus picker that uses the same dialog.
+
 ## 2026-12-23 (shared header)
 
 - **The header strip now comes from the Base UI** (`ShellHeader`). The Base owns the logo, the program name and kind (from `AppIdentity`), dragging the window and the minimize, maximize and close buttons. The Tuner window only fills the middle (file, project, OS, controller, VIN chips) and the right (connection status and Connect button). Nothing looks or behaves differently.

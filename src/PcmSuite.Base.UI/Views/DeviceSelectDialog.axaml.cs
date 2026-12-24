@@ -4,24 +4,24 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using FluentAvalonia.UI.Controls;
-using PcmHacking;
-using PCMLoggerAvalonia.Services;
+using PcmSuite.Base.UI.Services;
 
-namespace PCMLoggerAvalonia.Views;
+namespace PcmSuite.Base.UI.Views;
 
 /// <summary>
 /// Choose the interface, WinForms "Select Device" style: none, a serial port + type, or a J2534 device,
 /// plus the 4x option, with Auto Detect and Test to check the choice and a link to the recommended
 /// interface. J2534 is only offered on Windows (its drivers do not exist on Linux/macOS). One dialog,
-/// one codebase - it just shows what the platform can do.
+/// one codebase - it just shows what the platform can do. The dialog lives in the Base UI; what it asks of the device layer (the
+/// device types, opening a port for Auto Detect and Test) comes from the module through an <see cref="IDeviceProbe"/>.
 /// </summary>
 public partial class DeviceSelectDialog : Window
 {
     private const string AutoDetect = "Auto-detect";
 
-    // The probes log through this; the dialog reports results itself, so the messages are dropped.
-    private readonly ILogger _logger = new StatusLogger(_ => { }, _ => { });
+    private readonly IDeviceProbe _probe = null!;
     private bool _isConnected;
     private bool _busy;
 
@@ -50,7 +50,8 @@ public partial class DeviceSelectDialog : Window
     }
 
     public DeviceSelectDialog(
-        IReadOnlyList<SerialPortInfo> ports,
+        IDeviceProbe probe,
+        IReadOnlyList<DevicePort> ports,
         IReadOnlyList<string> j2534Devices,
         bool j2534Supported,
         bool useJ2534,
@@ -62,12 +63,15 @@ public partial class DeviceSelectDialog : Window
         bool isConnected)
         : this()
     {
+        _probe = probe;
         _isConnected = isConnected;
 
+        this.BuyLink.IsVisible = !string.IsNullOrEmpty(probe.PurchaseUrl);
         this.PortBox.ItemsSource = ports;
         this.PortBox.SelectedItem = ports.FirstOrDefault(p => p.PortName == currentPort) ?? ports.FirstOrDefault();
 
-        List<string> types = new() { AutoDetect, ElmDevice.DeviceType, AvtDevice.DeviceType, OBDXProDevice.DeviceType };
+        List<string> types = new() { AutoDetect };
+        types.AddRange(probe.SerialDeviceTypes);
         this.DeviceTypeBox.ItemsSource = types;
         this.DeviceTypeBox.SelectedItem = currentSerialType != null && types.Contains(currentSerialType) ? currentSerialType : AutoDetect;
 
@@ -118,11 +122,11 @@ public partial class DeviceSelectDialog : Window
         this.FourXCheck.IsVisible = false;
         this.BuyLink.IsVisible = false;
 
-        List<string> types = new() { UsbCanAnalyzerDevice.DeviceType, ElmDevice.DeviceType, AvtDevice.DeviceType, OBDXProDevice.DeviceType };
+        List<string> types = new(_probe.AuxiliaryDeviceTypes);
         this.DeviceTypeBox.ItemsSource = types;
         this.DeviceTypeBox.SelectedItem = currentSerialType != null && types.Contains(currentSerialType)
             ? currentSerialType
-            : UsbCanAnalyzerDevice.DeviceType;
+            : types.FirstOrDefault();
     }
 
     private bool IsNone => this.NoneRadio.IsChecked == true;
@@ -175,7 +179,7 @@ public partial class DeviceSelectDialog : Window
     // Open the recommended interface's purchase page in the default browser.
     private void BuyLink_Click(object? sender, RoutedEventArgs e)
     {
-        string? url = DeviceCatalog.Recommended?.PurchaseUrl;
+        string? url = _probe.PurchaseUrl;
         if (string.IsNullOrEmpty(url))
         {
             return;
@@ -194,7 +198,7 @@ public partial class DeviceSelectDialog : Window
     // Scan the selected serial port for a compatible device, then report what was found.
     private async void AutoDetect_Click(object? sender, RoutedEventArgs e)
     {
-        string? portName = (this.PortBox.SelectedItem as SerialPortInfo)?.PortName;
+        string? portName = (this.PortBox.SelectedItem as DevicePort)?.PortName;
         if (string.IsNullOrEmpty(portName))
         {
             await this.ShowMessageAsync("Auto Detect", "Choose a serial port first, then click Auto Detect to scan it.");
@@ -203,41 +207,45 @@ public partial class DeviceSelectDialog : Window
 
         this.SetBusy(true);
         this.StatusText.Text = "Scanning " + portName + " for a compatible device...";
-        Device? device = null;
         try
         {
-            // Bound the scan: a defunct or busy port can make the open / probe sequence hang.
-            Task<Device?> detectTask = DeviceFactory.AutoDetectSerialDevice(portName, _logger);
-            if (!await detectTask.AwaitWithTimeout(TimeSpan.FromSeconds(30)))
+            ProbeResult result = await _probe.AutoDetectAsync(portName);
+            switch (result.Status)
             {
-                DisposeWhenFinished(detectTask);
-                this.StatusText.Text = "Auto detect timed out on " + portName + ".";
-                await this.ShowMessageAsync(
-                    "Auto Detect",
-                    "Auto detect timed out on " + portName + "." + Environment.NewLine + Environment.NewLine +
-                    "The port may be in use, or a connected device may not be responding.");
-                return;
+                case ProbeStatus.TimedOut:
+                    this.StatusText.Text = "Auto detect timed out on " + portName + ".";
+                    await this.ShowMessageAsync(
+                        "Auto Detect",
+                        "Auto detect timed out on " + portName + "." + Environment.NewLine + Environment.NewLine +
+                        "The port may be in use, or a connected device may not be responding.");
+                    break;
+
+                case ProbeStatus.Ok:
+                    string deviceType = result.DeviceType ?? string.Empty;
+
+                    // Reflect the result back into the dialog so the user can just click OK to keep it.
+                    this.SerialRadio.IsChecked = true;
+                    if (this.DeviceTypeBox.ItemsSource is IEnumerable<string> types && types.Contains(deviceType))
+                    {
+                        this.DeviceTypeBox.SelectedItem = deviceType;
+                    }
+
+                    this.StatusText.Text = "Found " + deviceType + " on " + portName + ".";
+                    await this.ShowMessageAsync("Auto Detect", "Found a " + deviceType + " device on " + portName + ".");
+                    break;
+
+                case ProbeStatus.Error:
+                    this.StatusText.Text = "Auto detect failed: " + result.Message;
+                    await this.ShowMessageAsync(
+                        "Auto Detect",
+                        "Auto detect failed on " + portName + ":" + Environment.NewLine + Environment.NewLine + result.Message);
+                    break;
+
+                default:
+                    this.StatusText.Text = "No compatible device found on " + portName + ".";
+                    await this.ShowMessageAsync("Auto Detect", "No compatible devices found on " + portName + ".");
+                    break;
             }
-
-            device = detectTask.Result;
-            if (device == null)
-            {
-                this.StatusText.Text = "No compatible device found on " + portName + ".";
-                await this.ShowMessageAsync("Auto Detect", "No compatible devices found on " + portName + ".");
-                return;
-            }
-
-            string deviceType = device.GetDeviceType();
-
-            // Reflect the result back into the dialog so the user can just click OK to keep it.
-            this.SerialRadio.IsChecked = true;
-            if (this.DeviceTypeBox.ItemsSource is IEnumerable<string> types && types.Contains(deviceType))
-            {
-                this.DeviceTypeBox.SelectedItem = deviceType;
-            }
-
-            this.StatusText.Text = "Found " + deviceType + " on " + portName + ".";
-            await this.ShowMessageAsync("Auto Detect", "Found a " + deviceType + " device on " + portName + ".");
         }
         catch (Exception exception)
         {
@@ -248,10 +256,6 @@ public partial class DeviceSelectDialog : Window
         }
         finally
         {
-            // AutoDetectSerialDevice opens the port; dispose it so OK / Test / Connect can reopen it.
-            try { device?.Dispose(); }
-            catch (Exception) { /* async void: nothing can catch this later, and the scan is already over */ }
-
             this.SetBusy(false);
         }
     }
@@ -260,7 +264,7 @@ public partial class DeviceSelectDialog : Window
     private async void Test_Click(object? sender, RoutedEventArgs e)
     {
         bool serial = this.IsSerial;
-        string? portName = (this.PortBox.SelectedItem as SerialPortInfo)?.PortName;
+        string? portName = (this.PortBox.SelectedItem as DevicePort)?.PortName;
         string? type = this.DeviceTypeBox.SelectedItem as string;
         bool autoDetect = type == null || type == AutoDetect;
 
@@ -280,7 +284,6 @@ public partial class DeviceSelectDialog : Window
         }
         else
         {
-#if !LINUX_CLI
             string? j2534 = this.J2534Box.SelectedItem as string;
             if (string.IsNullOrEmpty(j2534))
             {
@@ -289,84 +292,61 @@ public partial class DeviceSelectDialog : Window
             }
 
             target = j2534;
-#else
-            await this.ShowMessageAsync("Test Device", "J2534 is not available on this platform.");
-            return;
-#endif
         }
 
         // Everything from here on is inside the try, so that however the open or the test goes (an exception,
-        // a timeout, a cancelled dialog) the finally still releases the device and re-enables the buttons.
-        Device? device = null;
+        // a timeout, a cancelled dialog) the finally still re-enables the buttons. The probe releases the device itself.
         this.SetBusy(true);
         try
         {
             this.StatusText.Text = "Opening " + target + "...";
 
-            // Opening can fail or hang just as testing can, so it is inside the try and timed like Auto Detect.
-            if (serial)
-            {
-                if (autoDetect)
-                {
-                    Task<Device?> detectTask = DeviceFactory.AutoDetectSerialDevice(portName!, _logger);
-                    if (!await detectTask.AwaitWithTimeout(TimeSpan.FromSeconds(30)))
-                    {
-                        DisposeWhenFinished(detectTask);
+            ProbeResult result = await _probe.TestAsync(
+                new DeviceProbeTarget(serial, portName, autoDetect ? null : type, this.J2534Box.SelectedItem as string),
+                status => Dispatcher.UIThread.Post(() => this.StatusText.Text = status));
 
-                        this.StatusText.Text = "Timed out opening " + target + ".";
-                        await this.ShowMessageAsync(
-                            "Test Device",
-                            "FAIL" + Environment.NewLine + Environment.NewLine +
-                            "Timed out opening " + target + "." + Environment.NewLine + Environment.NewLine +
-                            "The port may be in use, or the device may not be responding.");
-                        return;
-                    }
+            string description = (result.DeviceType ?? string.Empty) + onPort;
+            switch (result.Status)
+            {
+                case ProbeStatus.TimedOut:
+                    this.StatusText.Text = "Timed out opening " + target + ".";
+                    await this.ShowMessageAsync(
+                        "Test Device",
+                        "FAIL" + Environment.NewLine + Environment.NewLine +
+                        "Timed out opening " + target + "." + Environment.NewLine + Environment.NewLine +
+                        "The port may be in use, or the device may not be responding.");
+                    break;
 
-                    device = detectTask.Result;
-                }
-                else
-                {
-                    device = DeviceFactory.CreateSerialDevice(portName, type, _logger);
-                }
-            }
-            else
-            {
-#if !LINUX_CLI
-                device = DeviceFactory.CreateJ2534Device(this.J2534Box.SelectedItem as string, _logger);
-#endif
-            }
+                case ProbeStatus.CouldNotCreate:
+                    this.StatusText.Text = "Could not create " + target + ".";
+                    await this.ShowMessageAsync("Test Device", "FAIL" + Environment.NewLine + Environment.NewLine + "Could not create " + target + ".");
+                    break;
 
-            if (device == null)
-            {
-                this.StatusText.Text = "Could not create " + target + ".";
-                await this.ShowMessageAsync("Test Device", "FAIL" + Environment.NewLine + Environment.NewLine + "Could not create " + target + ".");
-                return;
-            }
+                case ProbeStatus.TestTimedOut:
+                    this.StatusText.Text = "Timed out testing " + description + ".";
+                    await this.ShowMessageAsync(
+                        "Test Device",
+                        "FAIL" + Environment.NewLine + Environment.NewLine +
+                        "Timed out trying to use " + description + "." + Environment.NewLine + Environment.NewLine +
+                        "The port may be in use, or the device may not be responding.");
+                    break;
 
-            string description = device.GetDeviceType() + onPort;
-            this.StatusText.Text = "Testing " + device.GetDeviceType() + "...";
+                case ProbeStatus.Ok:
+                    this.StatusText.Text = description + " test OK.";
+                    await this.ShowMessageAsync("Test Device", "OK" + Environment.NewLine + Environment.NewLine + description + " initialized successfully.");
+                    break;
 
-            // Guard with a timeout: a defunct port (a stale Bluetooth COM port, say) can make
-            // Initialize() hang, which would otherwise freeze the dialog.
-            Task<bool> initializeTask = device.Initialize();
-            if (!await initializeTask.AwaitWithTimeout(TimeSpan.FromSeconds(20)))
-            {
-                this.StatusText.Text = "Timed out testing " + description + ".";
-                await this.ShowMessageAsync(
-                    "Test Device",
-                    "FAIL" + Environment.NewLine + Environment.NewLine +
-                    "Timed out trying to use " + description + "." + Environment.NewLine + Environment.NewLine +
-                    "The port may be in use, or the device may not be responding.");
-            }
-            else if (initializeTask.Result)
-            {
-                this.StatusText.Text = description + " test OK.";
-                await this.ShowMessageAsync("Test Device", "OK" + Environment.NewLine + Environment.NewLine + description + " initialized successfully.");
-            }
-            else
-            {
-                this.StatusText.Text = description + " test FAILED.";
-                await this.ShowMessageAsync("Test Device", "FAIL" + Environment.NewLine + Environment.NewLine + "Unable to initialize " + description + ".");
+                case ProbeStatus.Error:
+                    this.StatusText.Text = target + " test FAILED: " + result.Message;
+                    await this.ShowMessageAsync(
+                        "Test Device",
+                        "FAIL" + Environment.NewLine + Environment.NewLine + "Unable to use " + target + ":" + Environment.NewLine + Environment.NewLine + result.Message);
+                    break;
+
+                default:
+                    this.StatusText.Text = description + " test FAILED.";
+                    await this.ShowMessageAsync("Test Device", "FAIL" + Environment.NewLine + Environment.NewLine + "Unable to initialize " + description + ".");
+                    break;
             }
         }
         catch (Exception exception)
@@ -378,36 +358,8 @@ public partial class DeviceSelectDialog : Window
         }
         finally
         {
-            try { device?.Dispose(); }
-            catch (Exception) { /* async void: nothing can catch this later, and the test is already over */ }
-
             this.SetBusy(false);
         }
-    }
-
-    // If a scan finishes after we gave up on it, close what it opened so the port is not left held.
-    private static void DisposeWhenFinished(Task<Device?> detectTask)
-    {
-        _ = detectTask.ContinueWith(
-            t =>
-            {
-                try
-                {
-                    if (t.IsFaulted)
-                    {
-                        _ = t.Exception;
-                    }
-                    else if (t.Status == TaskStatus.RanToCompletion)
-                    {
-                        t.Result?.Dispose();
-                    }
-                }
-                catch (Exception)
-                {
-                    // Nothing is waiting on this any more.
-                }
-            },
-            TaskScheduler.Default);
     }
 
     private void Cancel_Click(object? sender, RoutedEventArgs e) => this.Close();
@@ -428,7 +380,7 @@ public partial class DeviceSelectDialog : Window
         }
         else
         {
-            this.PortName = (this.PortBox.SelectedItem as SerialPortInfo)?.PortName;
+            this.PortName = (this.PortBox.SelectedItem as DevicePort)?.PortName;
             string? type = this.DeviceTypeBox.SelectedItem as string;
             this.DeviceType = type == AutoDetect ? null : type;
         }

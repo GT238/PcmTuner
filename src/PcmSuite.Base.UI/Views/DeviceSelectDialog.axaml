@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="PCMLoggerAvalonia.Views.DeviceSelectDialog"
+        x:Class="PcmSuite.Base.UI.Views.DeviceSelectDialog"
         Width="400" SizeToContent="Height"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
