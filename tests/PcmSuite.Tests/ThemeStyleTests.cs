@@ -16,6 +16,12 @@ public class ThemeStyleTests
     }
 
     [Fact]
+    public void IsDark_AcceptsNull_ForAControlNotOnScreenYet()
+    {
+        Assert.False(ThemeSettings.IsDark(null));
+    }
+
+    [Fact]
     public void EveryStyleListedIsKnown_AndIgnitionComesFirst()
     {
         Assert.Equal(ThemeSettings.Ignition, ThemeSettings.Styles[0]);

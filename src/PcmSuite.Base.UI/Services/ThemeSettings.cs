@@ -95,7 +95,8 @@ public static class ThemeSettings
     }
 
     /// <summary>True for Dark and for every style's dark variant. Controls that draw their own colours use this, not a comparison with <see cref="ThemeVariant.Dark"/>.</summary>
-    public static bool IsDark(ThemeVariant variant) => variant == ThemeVariant.Dark || variant.InheritVariant == ThemeVariant.Dark;
+    public static bool IsDark(ThemeVariant? variant) => variant is not null && (variant == ThemeVariant.Dark || variant.InheritVariant == ThemeVariant.Dark);
+    // (A control that is not on screen yet has no variant, so null is allowed and means "not dark", as the old comparison did.)
 
     /// <summary>Applies the theme in the saved style.</summary>
     public static void Apply(string theme) => Apply(theme, LoadStyle());
