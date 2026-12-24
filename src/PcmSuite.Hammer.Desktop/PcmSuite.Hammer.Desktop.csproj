@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The PCM Hammer flasher on its own. A thin host: the flasher's screen and menu live in PcmSuite.Hammer.UI (HammerHost), the frame (header, menu bar,
+       Settings, Help, Credits) in PcmSuite.Base.UI. The flashing engine is PcmLibrary and PCM Hammer's flasher view-model, unchanged. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PcmHammer</RootNamespace>
+    <AssemblyName>PcmHammerApp</AssemblyName>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\PcmSuite.Base.UI\Assets\PcmHammer.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="FluentAvaloniaUI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PcmSuite.Hammer.UI\PcmSuite.Hammer.UI.csproj" />
+    <ProjectReference Include="..\PcmSuite.Base.UI\PcmSuite.Base.UI.csproj" />
+  </ItemGroup>
+
+  <!-- Version stamped into the build (shown in About). -->
+  <Import Project="..\..\build\BuildInfo.targets" />
+</Project>

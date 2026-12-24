@@ -3,6 +3,11 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-24 (the first PcmHammer screens)
+
+- **A PcmHammer program on its own** (`src/PcmSuite.Hammer.Desktop`, built as `PcmHammerApp.exe`) over a new **Hammer UI library** (`src/PcmSuite.Hammer.UI`). The screen is ours: the shared header and menu bar, then Device, Operations and Kernel cards on the left, Results and Debug logs on the right and a status line with the progress along the bottom, all following the Style setting. What it drives is PCM Hammer's own flasher view-model (`PCMHammerAvalonia`, referenced and unchanged) and PcmLibrary, so no flashing code was written or copied. `HammerHost` builds the screen and the Flasher menu, the way `LoggerHost` does for the Logger.
+- **Still PCM Hammer's for now:** the Select Device picker, Settings window and the dialogs the operations open (write type, VIN, brute force). As the Base takes over each of these (Device Connection first), the Hammer screen drops its own. Nothing here has been run against a PCM yet.
+
 ## 2026-12-23 (the standalone PcmLogger)
 
 - **A PcmLogger program on its own** (`src/PcmSuite.Logger.Desktop`, built as `PcmLoggerApp.exe`): the shared header and menu bar around the Logger's own screen. The menu bar is File, Configuration, Logger, Credits, Help and About; there is no Tuner menu, no calibration chips and no table toolbar. Configuration has Device Connection and the Settings page (Device, Appearance, Paths, View, Options). It opens in the **Classic** style until you pick another (`ThemeSettings.DefaultStyle`), keeps its look in `%APPDATA%\PcmLoggerApp`, and logs to `Documents\PcmLogger\Live logs`. The logging itself is the same Logger code and PcmLibrary the Tuner uses; nothing was copied or changed there.
