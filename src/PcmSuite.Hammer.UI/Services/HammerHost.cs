@@ -175,11 +175,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
                 return;
             }
 
-            if (!await DeviceArbiter.AcquireAsync(this))
-            {
-                log.AddUserMessage(DeviceArbiter.Refusal ?? "The adapter is in use.");
-                return;
-            }
+            if (!await TakeAdapterAsync()) return;
 
             Device? device = await OpenInitializedAsync(!dialog.UseJ2534, dialog.PortName, dialog.DeviceType, dialog.J2534DeviceType);
             if (device == null) return;
@@ -207,6 +203,28 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
             Flasher.StatusText = "Ready";
             OnPropertyChanged(nameof(DeviceSummary));
         }
+    }
+
+    /// <summary>
+    /// Asks the arbiter for the adapter. When another part had it (the Logger), it has just stopped talking to the PCM, and the PCM does not answer for a few seconds after
+    /// that (a device opened straight away finds no PCM), so wait before the caller opens the device. False, with the reason in the Results log, when the adapter was refused.
+    /// </summary>
+    private async Task<bool> TakeAdapterAsync()
+    {
+        bool fromAnother = DeviceArbiter.HolderNameFor(this) != null;
+        if (!await DeviceArbiter.AcquireAsync(this))
+        {
+            _bridge.Logger.AddUserMessage(DeviceArbiter.Refusal ?? "The adapter is in use.");
+            return false;
+        }
+
+        if (fromAnother)
+        {
+            Flasher.StatusText = "Waiting for the PCM to settle...";
+            await Task.Delay(TimeSpan.FromSeconds(6));
+        }
+
+        return true;
     }
 
     /// <summary>Opens and initializes a device (20 seconds at most for the initialize), saying in the Results log what went wrong. Null when it could not be used; nothing is left open then.</summary>
@@ -248,11 +266,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
             return false;
         }
 
-        if (!await DeviceArbiter.AcquireAsync(this))
-        {
-            log.AddUserMessage(DeviceArbiter.Refusal ?? "The adapter is in use.");
-            return false;
-        }
+        if (!await TakeAdapterAsync()) return false;
 
         try
         {
