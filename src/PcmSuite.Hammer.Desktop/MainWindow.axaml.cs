@@ -26,7 +26,22 @@ public partial class MainWindow : Window
         SettingsItem.CommandParameter = true;
         Menu.CreditsCommand = new RelayCommand(() => new CreditsWindow().Show(this));
         Menu.AboutCommand = new RelayCommand(ShowAbout);
+        Closing += OnClosing;
         KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F1), Command = new RelayCommand(() => new HelpWindow().Show(this)) });
+    }
+
+    private bool _closed, _closing;
+
+    // Closing waits for the logs to be saved and the adapter released, then closes again.
+    private async void OnClosing(object? sender, WindowClosingEventArgs e)
+    {
+        if (_closed) return;
+        e.Cancel = true;
+        if (_closing) return;   // a second click on X while the first close is still working
+        _closing = true;
+        await _hammer.ShutdownAsync();
+        _closed = true;
+        Close();
     }
 
     private void Exit_Click(object? sender, RoutedEventArgs e) => Close();
