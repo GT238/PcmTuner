@@ -383,6 +383,7 @@ public partial class MainView : UserControl
             vm.Enable4x = dialog.Enable4x;
             vm.UpdateDeviceSummary();
             vm.SaveDeviceSelection();
+            DeviceChoices.Publish(vm, new DeviceChoice(vm.NoInterface, vm.UseJ2534, vm.SelectedPortName, vm.SelectedDeviceType, vm.SelectedJ2534Device, vm.Enable4x));
         }
     }
 

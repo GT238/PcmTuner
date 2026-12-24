@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-24 (one device choice)
+
+- **An interface chosen in the Logger or in the flasher is chosen for both.** `DeviceChoices` (Base) passes the choice from the picker's OK to the other side, which remembers it in its own settings: the Logger's choice goes into PCM Hammer's saved device, and the flasher's into the Logger's. Only the remembered choice moves; nothing connects or lets go of the adapter because of it, and a program with just one of them is unchanged.
+
 ## 2026-12-24 (the flasher finds its kernels)
 
 - **The Hammer UI library copies PCM Hammer's kernels** from `Kernels/build` in PCM Hammer's sources into a `Kernels` folder next to every program built on it (PcmHammer, PcmSuite). PCM Hammer builds them with `Kernels\BuildAll.cmd` and does not commit them, so before this a Read PCM stopped at "Failed to load kernel from file". With no kernels built the build warns and carries on. `-p:PcmHammerKernelsDir=<folder>/` (trailing slash) uses kernels built elsewhere.
@@ -12,7 +16,7 @@ Each entry names where the feature lives and what it does.
 
 - **A Flasher slot.** A host can register a screen with `ModulePages.Add(page)` (`IModulePage`: a title, a view and a menu). The Tuner's window adds each registered menu between Tuner and Tools and shows the page in the work area; choosing Tuner or Logger shows those again. PcmSuite registers PCM Hammer's `HammerHost`, so the Suite now has Flasher next to Tuner and Logger. The standalone Tuner registers nothing and is unchanged.
 - **One adapter, taken in turns.** `DeviceArbiter` (Base) keeps track of who holds the adapter (`IDeviceUser`). The Logger's Connect and the Flasher's Device Connection each ask first; the other one lets go of the adapter, and says why when it cannot. The Flasher refuses to let go while it reads, writes or restores a device. The device picker greys Auto Detect and Test while the other side holds the port.
-- **Known limit.** The Logger and PCM Hammer still keep their own saved device choice, so choosing a device in one does not change the other.
+- **The Logger and PCM Hammer keep their own saved device choice**, and pass a new choice to each other (see "one device choice").
 - Menu item "Write OS, Calibration & Boot" no longer shows a doubled ampersand.
 
 ## 2026-12-24 (the first PcmHammer screens)
