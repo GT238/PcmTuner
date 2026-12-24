@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="using:PcmSuite.Base.UI.Views"
+        x:Class="PcmHammer.MainWindow"
+        x:CompileBindings="False"
+        Title="PcmHammer"
+        Icon="avares://PcmSuite.Base.UI/Assets/PcmHammer.ico"
+        Width="1100" Height="720"
+        MinWidth="860" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        WindowDecorations="BorderOnly"
+        Background="{DynamicResource ShellGradientBrush}">
+  <DockPanel>
+    <shell:ShellHeader x:Name="Header" DockPanel.Dock="Top" />
+
+    <shell:ShellMenu x:Name="Menu" DockPanel.Dock="Top">
+      <shell:ShellMenu.FileItems>
+        <MenuItem Header="E_xit" Click="Exit_Click" />
+      </shell:ShellMenu.FileItems>
+      <shell:ShellMenu.ConfigurationItems>
+        <MenuItem Header="Settings" x:Name="SettingsItem" />
+      </shell:ShellMenu.ConfigurationItems>
+      <shell:ShellMenu.HelpItems>
+        <MenuItem Header="_Documentation" Click="Help_Click" InputGesture="F1" />
+      </shell:ShellMenu.HelpItems>
+    </shell:ShellMenu>
+
+    <ContentControl x:Name="FlasherHost" Margin="8" />
+  </DockPanel>
+</Window>

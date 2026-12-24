@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The PCM Hammer flasher's screens, in the shared frame. The screens here are ours (same look as the Tuner and the Logger, following the Style setting);
+       what they drive is PCM Hammer's own flasher view-model and PcmLibrary, referenced and unchanged. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PcmSuite.Hammer.UI</RootNamespace>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+
+  <!-- PCM Hammer's flasher reaches the PCM through Windows-only device code (J2534 and the Windows API library), so for now this builds on Windows only.
+       Elsewhere the project is an empty stand-in, so the solution still builds there. -->
+  <PropertyGroup>
+    <HasFlasher Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(NoPcmDevices)' != 'true'">true</HasFlasher>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(HasFlasher)' != 'true'">
+    <Compile Remove="**/*.cs" />
+    <AvaloniaXaml Remove="**/*.axaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="FluentAvaloniaUI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PcmSuite.Base.UI\PcmSuite.Base.UI.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(HasFlasher)' == 'true'">
+    <ProjectReference Include="$(PcmHammerDir)Apps/UI/Avalonia/PCMHammerAvalonia/PCMHammerAvalonia.csproj" />
+  </ItemGroup>
+</Project>

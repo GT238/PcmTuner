@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PcmSuite.Hammer.UI.Views.HammerView"
+             x:CompileBindings="False">
+  <!-- The flasher's one screen: what to do on the left, what happened on the right, and the status line along the bottom.
+       Bound to PCM Hammer's flasher view-model, so every button here runs PCM Hammer's own operation. -->
+  <Grid RowDefinitions="*,Auto" ColumnDefinitions="260,*">
+    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="10" Margin="0,0,10,0">
+      <Border Classes="card" Padding="12">
+        <StackPanel Spacing="6">
+          <TextBlock Text="DEVICE" FontWeight="700" FontSize="11" Opacity="0.7" />
+          <Button Content="_Select Device" Command="{Binding SelectDeviceCommand}" HorizontalAlignment="Stretch" />
+          <Button Content="Re-_Initialize Device" Command="{Binding ReInitializeDeviceCommand}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+      </Border>
+      <Border Classes="card" Padding="12">
+        <StackPanel Spacing="6">
+          <TextBlock Text="OPERATIONS" FontWeight="700" FontSize="11" Opacity="0.7" />
+          <Button Content="Read _Properties" Command="{Binding ReadPropertiesCommand}" HorizontalAlignment="Stretch" />
+          <Button Content="Read P_CM" Command="{Binding ReadPCMCommand}" HorizontalAlignment="Stretch" />
+          <Button Content="_Write PCM" Command="{Binding WritePCMCommand}" HorizontalAlignment="Stretch" />
+          <Button Content="T_est Write" Command="{Binding TestWriteCommand}" HorizontalAlignment="Stretch" />
+          <Button Content="_Verify PCM" Command="{Binding VerifyPCMCommand}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+      </Border>
+      <Border Classes="card" Padding="12">
+        <StackPanel Spacing="6">
+          <TextBlock Text="KERNEL" FontWeight="700" FontSize="11" Opacity="0.7" />
+          <Button Content="_Halt Running Kernel" Command="{Binding HaltRunningKernelCommand}" HorizontalAlignment="Stretch" />
+          <Button Content="_Cancel" Classes="danger" Command="{Binding CancelCurrentCommand}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <TabControl Grid.Row="0" Grid.Column="1">
+      <TabItem Header="Results">
+        <Border Classes="card" Padding="0">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" x:Name="ResultsScroll">
+            <SelectableTextBlock x:Name="ResultsText" Margin="8" TextWrapping="Wrap" Classes="mono" />
+          </ScrollViewer>
+        </Border>
+      </TabItem>
+      <TabItem Header="Debug">
+        <Border Classes="card" Padding="0">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" x:Name="DebugScroll">
+            <SelectableTextBlock x:Name="DebugText" Margin="8" TextWrapping="Wrap" Classes="mono" />
+          </ScrollViewer>
+        </Border>
+      </TabItem>
+    </TabControl>
+
+    <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="card" Padding="10,6" Margin="0,10,0,0">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" IsVisible="{Binding IsOperationRunning}">
+          <TextBlock Text="{Binding RetryCount, StringFormat='Retries: {0}'}" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding TransferRate, StringFormat='{}{0:F1} KB/s'}" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding TimeRemaining}" VerticalAlignment="Center" />
+          <ProgressBar Width="160" Minimum="0" Maximum="100" Value="{Binding ProgressPercent}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>
