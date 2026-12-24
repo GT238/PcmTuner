@@ -177,7 +177,7 @@
     </shell:ShellHeader>
 
     <!-- Menu Bar -->
-    <shell:ShellMenu DockPanel.Dock="Top"
+    <shell:ShellMenu x:Name="ShellBar" DockPanel.Dock="Top"
                      CreditsCommand="{Binding ShowCreditsCommand}"
                      AboutCommand="{Binding ShowAboutCommand}">
       <shell:ShellMenu.FileItems>
@@ -259,24 +259,6 @@
         <MenuItem Header="_Documentation" Command="{Binding ShowHelpCommand}" InputGesture="F1" />
       </shell:ShellMenu.HelpItems>
       <shell:ShellMenu.ModuleMenus>
-      <MenuItem Header="_Logger" x:Name="LoggerMenu">
-        <MenuItem Header="Parameters" Command="{Binding ShowLiveCommand}" CommandParameter="Parameters" />
-        <MenuItem Header="Live Values" Command="{Binding ShowLiveCommand}" CommandParameter="Live Values" />
-        <MenuItem Header="Dashboard" Command="{Binding ShowLiveCommand}" CommandParameter="Dashboard" />
-        <MenuItem Header="Monitors" Command="{Binding ShowLiveCommand}" CommandParameter="Monitors" />
-        <MenuItem Header="Trouble Codes" Command="{Binding ShowLiveCommand}" CommandParameter="Trouble Codes" />
-        <Separator />
-        <MenuItem Header="Load Log for Playback..." Command="{Binding LoadLogForPlaybackCommand}" />
-        <Separator />
-        <MenuItem Header="{Binding Scanner.Logger.StartStopButtonText}" Command="{Binding Scanner.Logger.ToggleLoggingCommand}" />
-        <MenuItem Header="{Binding Scanner.Logger.RecordButtonText}" Command="{Binding Scanner.Logger.ToggleRecordingCommand}"
-                  IsEnabled="{Binding Scanner.Logger.IsLogging}" />
-        <Separator />
-        <MenuItem Header="Open Setup..." Command="{Binding Scanner.Logger.OpenSetupCommand}" />
-        <MenuItem Header="Save Setup..." Command="{Binding Scanner.Logger.SaveSetupCommand}" />
-        <Separator />
-        <MenuItem Header="Read Trouble Codes" Command="{Binding Scanner.Logger.ReadCodesCommand}" />
-      </MenuItem>
       <MenuItem Header="_Tuner" x:Name="TunerMenu">
         <MenuItem Header="Calibration Details / Vehicle Info..." Command="{Binding ShowCalibrationDetailsCommand}" />
         <MenuItem Header="Check Checksums..." Command="{Binding CheckChecksumsCommand}" />

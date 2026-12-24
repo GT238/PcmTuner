@@ -139,39 +139,15 @@ public partial class MainWindow : Window
             }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
         }
         SwitchOnChoice(TunerMenu, () => vm.IsLiveView = false);
-        SwitchOnChoice(LoggerMenu, () => { if (!vm.IsLiveView) vm.ShowLiveCommand.Execute(null); });
-        logger.ShowConnectButton = false;   // the header has the Connect button
-        logger.ShowSettingsTab = false;   // the Settings page is opened from the Configuration menu instead
-        var view = new PCMLoggerAvalonia.Views.MainView { DataContext = logger };
-        LiveHost.Content = view;
-        // The first tab is the hidden Settings page, so start on Parameters once the view is on screen.
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-        {
-            var tabs = view.GetVisualDescendants().OfType<TabControl>().FirstOrDefault();
-            var first = tabs?.Items.OfType<TabItem>().FirstOrDefault(t => (t.Header as string) == "Parameters");
-            if (tabs != null && first != null) tabs.SelectedItem = first;
-        }, Avalonia.Threading.DispatcherPriority.Loaded);
-        vm.ShowDeviceConnection = () => view.ShowDeviceDialogAsync(this);
-        vm.Scanner.Logger.DeviceConnectionRequested = vm.ShowDeviceConnection;
-        vm.ShowLivePage = page =>
-        {
-            vm.IsLiveView = true;
-            // Settings is shown on its own, without the Logger's header, toolbar or tabs. Leaving it for the
-            // Logger without a named page lands on Parameters.
-            bool wasSettings = logger.IsSettingsPage;
-            logger.IsSettingsPage = page == "Settings";
-            if (page == null && wasSettings) page = "Parameters";
-            if (page == null) return;
-            // The logger's tab bar is its first TabControl; pick the page by its header once the view is on screen.
-            if (page == "Dashboard") logger.ShowDashboard = true;
-            if (page == "Monitors") logger.ShowMonitors = true;
-            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-            {
-                var tabs = view.GetVisualDescendants().OfType<TabControl>().FirstOrDefault();
-                var item = tabs?.Items.OfType<TabItem>().FirstOrDefault(t => (t.Header as string) == page);
-                if (tabs != null && item != null) tabs.SelectedItem = item;
-            }, Avalonia.Threading.DispatcherPriority.Loaded);
-        };
+        // The Logger (its screen, pages, Device Connection and menu) is hosted by the Logger library; the Tuner puts its menu
+        // in the module-menu slot and brings the Logger forward whenever a page is asked for.
+        var host = new PCMLoggerAvalonia.Services.LoggerHost(logger, () => this);
+        ShellBar.ModuleMenus.Insert(0, host.Menu);
+        SwitchOnChoice(host.Menu, () => { if (!vm.IsLiveView) vm.ShowLiveCommand.Execute(null); });
+        LiveHost.Content = host.View;
+        vm.ShowDeviceConnection = host.ShowDeviceConnectionAsync;
+        host.PageShown += _ => vm.IsLiveView = true;
+        vm.ShowLivePage = host.ShowPage;
     }
 
     /// <summary>The X on a workspace tab: the button's own data is the tab (a table or a panel) to close.</summary>

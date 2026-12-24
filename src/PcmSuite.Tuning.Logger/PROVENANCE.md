@@ -36,6 +36,10 @@ unsaved-dashboard prompt, "required by the dashboard" locking of Parameters rows
 
 When PCM Hammer's logger changes, compare these files with their originals and bring the changes across.
 
+## Hosting (Tuner change)
+
+`Services/LoggerHost.cs` (new): the Logger as a module a program hosts inside the shared frame. It builds `MainView`, shows a page by name, wires the Device Connection dialog and supplies the Logger menu. It only drives the existing view-model; the Tuner uses it, and so can a standalone PcmLogger.
+
 ## Changed after the refresh: links in MarkdownView
 
 `Controls/MarkdownView.cs`: a link to a web address (http or https) now opens in the browser; before, only `#heading` links did anything. Added for the Tuner's Credits page. Not in PCM Hammer's copy.

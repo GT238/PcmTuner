@@ -2207,14 +2207,6 @@ public partial class MainWindowViewModel : ViewModelBase
         if (ShowDeviceConnection != null) await ShowDeviceConnection();
     }
 
-    /// <summary>Logger > Load Log for Playback: shows the Monitors page and asks for a saved log, which then plays back there.</summary>
-    [RelayCommand]
-    private void LoadLogForPlayback()
-    {
-        ShowLivePage?.Invoke("Monitors");
-        Scanner.Logger.LoadLogCommand.Execute(null);
-    }
-
     /// <summary>Set by the window: puts the panel sizes back to the defaults.</summary>
     public Action? ResetPanelSizes { get; set; }
 

@@ -73,12 +73,27 @@ public class ShellMenu : Menu
         AddMenu("_Edit", EditItems);
         AddMenu("_View", ViewItems);
         AddMenu("_Configuration", ConfigurationItems);
+        _moduleStart = Items.Count;
         foreach (var item in ModuleMenus) Items.Add(item);
+        _moduleCount = ModuleMenus.Count;
+        // A module may add its menu after the shell has loaded (a host builds it in code), so the slot stays in step.
+        ModuleMenus.CollectionChanged += (_, _) => SyncModuleMenus();
         AddMenu("_Tools", ToolsItems);
         foreach (var item in PanelItems) Items.Add(item);
         Items.Add(CommandItem("_Credits", CreditsCommandProperty));
         AddMenu("_Help", HelpItems);
         Items.Add(CommandItem("_About", AboutCommandProperty));
+    }
+
+    private int _moduleStart;
+    private int _moduleCount;
+
+    private void SyncModuleMenus()
+    {
+        for (int i = 0; i < _moduleCount; i++) Items.RemoveAt(_moduleStart);
+        int n = 0;
+        foreach (var item in ModuleMenus) Items.Insert(_moduleStart + n++, item);
+        _moduleCount = n;
     }
 
     private MenuItem CommandItem(string header, StyledProperty<ICommand?> command)
