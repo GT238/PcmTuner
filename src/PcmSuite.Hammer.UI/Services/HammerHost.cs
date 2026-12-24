@@ -92,6 +92,29 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
         ShowSettingsCommand = new RelayCommand<bool>(View.ShowSettings);
         Menu = BuildMenu();
         HammerSettingsSections.Register(this);
+        DeviceChoices.Chosen += OnDeviceChosen;
+    }
+
+    /// <summary>An interface chosen in the Logger becomes the flasher's saved choice too. It is only remembered: the flasher keeps whatever device it has open.</summary>
+    private void OnDeviceChosen(object source, DeviceChoice choice)
+    {
+        if (ReferenceEquals(source, this)) return;
+        AppSettings saved = Flasher.PersistedSettings;
+        if (choice.NoInterface)
+        {
+            saved.SavedDeviceType = DeviceConfiguration.Constants.DeviceCategoryNone;
+            saved.SavedSerialPort = saved.SavedSerialDevice = saved.SavedJ2534Device = string.Empty;
+        }
+        else
+        {
+            saved.SavedDeviceType = choice.UseJ2534 ? DeviceConfiguration.Constants.DeviceCategoryJ2534 : DeviceConfiguration.Constants.DeviceCategorySerial;
+            saved.SavedSerialPort = choice.UseJ2534 ? string.Empty : choice.PortName ?? string.Empty;
+            saved.SavedSerialDevice = choice.UseJ2534 ? string.Empty : choice.SerialDeviceType ?? string.Empty;
+            saved.SavedJ2534Device = choice.UseJ2534 ? choice.J2534Device ?? string.Empty : string.Empty;
+        }
+        saved.SavedDevice4xCommunicationEnabled = choice.Enable4x;
+        Flasher.SavePersistedSettings();
+        OnPropertyChanged(nameof(DeviceSummary));
     }
 
     /// <summary>
@@ -164,6 +187,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
             saved.SavedJ2534Device = dialog.UseJ2534 ? dialog.J2534DeviceType ?? string.Empty : string.Empty;
             saved.SavedDevice4xCommunicationEnabled = dialog.Enable4x;
             Flasher.SavePersistedSettings();
+            DeviceChoices.Publish(this, new DeviceChoice(false, dialog.UseJ2534, dialog.PortName, dialog.DeviceType, dialog.J2534DeviceType, dialog.Enable4x));
             _bridge.Use(device, dialog.Enable4x);
             connected = true;
         }

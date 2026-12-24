@@ -40,6 +40,19 @@ public sealed class LoggerHost : IDeviceUser
     /// <summary>Raised whenever a page is asked for, so a program that shows other things as well (the Tuner's tables) can bring the Logger forward first.</summary>
     public event Action<string?>? PageShown;
 
+    private void OnDeviceChosen(object source, DeviceChoice choice)
+    {
+        if (ReferenceEquals(source, Logger)) return;
+        Logger.NoInterface = choice.NoInterface;
+        Logger.UseJ2534 = choice.UseJ2534;
+        Logger.SelectedPortName = choice.PortName;
+        Logger.SelectedDeviceType = choice.SerialDeviceType;
+        Logger.SelectedJ2534Device = choice.J2534Device;
+        Logger.Enable4x = choice.Enable4x;
+        Logger.UpdateDeviceSummary();
+        Logger.SaveDeviceSelection();
+    }
+
     /// <param name="logger">The Logger view-model to host.</param>
     /// <param name="owner">The window that owns dialogs (the Device Connection picker).</param>
     public LoggerHost(MainWindowViewModel logger, Func<Window?> owner)
@@ -56,6 +69,8 @@ public sealed class LoggerHost : IDeviceUser
         // The Logger and the flasher share one adapter: whoever connects second makes the first let go.
         logger.BeforeConnectAsync = () => DeviceArbiter.AcquireAsync(this);
         logger.BeforeConnectRefusal = () => DeviceArbiter.Refusal;
+        // An interface chosen in the flasher becomes the Logger's choice too (it is remembered; nothing connects).
+        DeviceChoices.Chosen += OnDeviceChosen;
         Menu = BuildMenu();
 
         // The first tab is the hidden Settings page, so start on Parameters once the view is on screen.
