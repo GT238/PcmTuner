@@ -19,6 +19,9 @@ public static class AppIdentity
     /// <summary>True once the host can read or write a PCM's flash. Neither host can yet, so those buttons and menu items are greyed out.</summary>
     public static bool CanFlash { get; set; }
 
+    /// <summary>Whether this program shows the read and write commands at all. The standalone PcmTuner has no use for them, so it hides them; PcmSuite and PcmHammer show them (greyed out until <see cref="CanFlash"/>).</summary>
+    public static bool ShowFlashCommands => Name is "PcmSuite" or "PcmHammer";
+
     /// <summary>The tool tip on the greyed-out read and write commands.</summary>
     public static string FlashHint => Name == "PcmSuite"
         ? "Reading and writing the PCM is not built into PcmSuite yet. Use PCM Hammer for now."

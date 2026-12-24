@@ -196,9 +196,9 @@
         <MenuItem Header="Show Change Log..." Command="{Binding ShowChangeLogCommand}" />
         <MenuItem Header="Export Data to Text File..." Command="{Binding ExportDataCommand}" />
         <MenuItem Header="Export Notes..." Command="{Binding ExportNotesCommand}" />
-        <Separator />
-        <MenuItem Header="Read from Vehicle (Flash/Read)..." Command="{Binding ReadFromVehicleCommand}" IsEnabled="{Binding CanFlash}" ToolTip.Tip="{Binding FlashHint}" ToolTip.ShowOnDisabled="True" />
-        <MenuItem Header="Write Calibration to Vehicle..." Command="{Binding WriteCalibrationToVehicleCommand}" IsEnabled="{Binding CanFlash}" ToolTip.Tip="{Binding FlashHint}" ToolTip.ShowOnDisabled="True" />
+        <Separator IsVisible="{Binding ShowFlash}" />
+        <MenuItem Header="Read from Vehicle (Flash/Read)..." IsVisible="{Binding ShowFlash}" Command="{Binding ReadFromVehicleCommand}" IsEnabled="{Binding CanFlash}" ToolTip.Tip="{Binding FlashHint}" ToolTip.ShowOnDisabled="True" />
+        <MenuItem Header="Write Calibration to Vehicle..." IsVisible="{Binding ShowFlash}" Command="{Binding WriteCalibrationToVehicleCommand}" IsEnabled="{Binding CanFlash}" ToolTip.Tip="{Binding FlashHint}" ToolTip.ShowOnDisabled="True" />
         <Separator />
         <MenuItem Header="Recent Files" ItemsSource="{Binding RecentFiles}">
           <MenuItem.Styles>
@@ -347,14 +347,14 @@
               <TextBlock Text="SAVE" />
             </StackPanel>
           </Button>
-          <Border Width="1" Margin="4,3" Background="{DynamicResource DividerBrush}" />
-          <Button Classes="primary" Command="{Binding ReadFromVehicleCommand}" IsEnabled="{Binding CanFlash}" ToolTip.Tip="{Binding FlashHint}" ToolTip.ShowOnDisabled="True">
+          <Border Width="1" Margin="4,3" Background="{DynamicResource DividerBrush}" IsVisible="{Binding ShowFlash}" />
+          <Button Classes="primary" IsVisible="{Binding ShowFlash}" Command="{Binding ReadFromVehicleCommand}" IsEnabled="{Binding CanFlash}" ToolTip.Tip="{Binding FlashHint}" ToolTip.ShowOnDisabled="True">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <Path Classes="icon icon-dark" Data="M13 2 L5 13 H11 L10 22 L19 9 H12 Z" />
               <TextBlock Text="READ ECU" />
             </StackPanel>
           </Button>
-          <Button Classes="danger" Command="{Binding WriteCalibrationToVehicleCommand}" IsEnabled="{Binding CanFlash}" ToolTip.Tip="{Binding FlashHint}" ToolTip.ShowOnDisabled="True">
+          <Button Classes="danger" IsVisible="{Binding ShowFlash}" Command="{Binding WriteCalibrationToVehicleCommand}" IsEnabled="{Binding CanFlash}" ToolTip.Tip="{Binding FlashHint}" ToolTip.ShowOnDisabled="True">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <Path Classes="icon" Data="M12 16 V3 M7 8 L12 3 L17 8 M4 17 V21 H20 V17" />
               <TextBlock Text="WRITE CAL" />
