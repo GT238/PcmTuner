@@ -10,6 +10,27 @@ public partial class HammerView : UserControl
 {
     private MainWindowViewModel? _flasher;
 
+    /// <summary>The command behind Select Device: the host's Device Connection dialog.</summary>
+    public System.Windows.Input.ICommand? DeviceConnectionCommand
+    {
+        get => SelectDeviceButton.Command;
+        set => SelectDeviceButton.Command = value;
+    }
+
+    /// <summary>What the Settings page's Device box reads (the host).</summary>
+    public object? SettingsContext
+    {
+        get => SettingsHost.DataContext;
+        set => SettingsHost.DataContext = value;
+    }
+
+    /// <summary>Shows the Settings page in place of the flasher, or the flasher again.</summary>
+    public void ShowSettings(bool show)
+    {
+        SettingsHost.IsVisible = show;
+        FlasherGrid.IsVisible = !show;
+    }
+
     public HammerView()
     {
         InitializeComponent();

@@ -18,6 +18,7 @@
         <MenuItem Header="E_xit" Click="Exit_Click" />
       </shell:ShellMenu.FileItems>
       <shell:ShellMenu.ConfigurationItems>
+        <MenuItem Header="Device Connection..." x:Name="DeviceItem" />
         <MenuItem Header="Settings" x:Name="SettingsItem" />
       </shell:ShellMenu.ConfigurationItems>
       <shell:ShellMenu.HelpItems>
