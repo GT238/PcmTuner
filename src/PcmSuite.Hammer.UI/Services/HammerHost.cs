@@ -37,8 +37,8 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost
     /// <summary>Shows or hides the Settings page.</summary>
     public IRelayCommand<bool> ShowSettingsCommand { get; }
 
-    string IDeviceSettingsHost.DeviceSummary => DeviceSummary;
-    System.Windows.Input.ICommand IDeviceSettingsHost.ShowDeviceConnectionCommand => DeviceConnectionCommand;
+    /// <summary>The same command, under the name the Base's Device box on the Settings page binds to (it finds public properties by name).</summary>
+    public System.Windows.Input.ICommand ShowDeviceConnectionCommand => DeviceConnectionCommand;
 
     /// <summary>A short description of the chosen interface, from PCM Hammer's saved settings.</summary>
     public string DeviceSummary
@@ -152,6 +152,17 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost
             Flasher.StatusText = "Ready";
             OnPropertyChanged(nameof(DeviceSummary));
         }
+    }
+
+    /// <summary>
+    /// What to do when the program closes: save the Results and Debug logs if the settings ask for it (as PCM Hammer's own window does), then let go of the
+    /// adapter so the port is free for the next program.
+    /// </summary>
+    public async Task ShutdownAsync()
+    {
+        await Flasher.HandleApplicationShutdownAsync();
+        try { _bridge.Release(); }
+        catch (Exception exception) { _bridge.Logger.AddDebugMessage("Releasing the device on close: " + exception.Message); }
     }
 
     private static string? Empty(string value) => string.IsNullOrEmpty(value) ? null : value;
