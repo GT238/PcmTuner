@@ -384,6 +384,9 @@ public partial class MainView : UserControl
             vm.UpdateDeviceSummary();
             vm.SaveDeviceSelection();
             DeviceChoices.Publish(vm, new DeviceChoice(vm.NoInterface, vm.UseJ2534, vm.SelectedPortName, vm.SelectedDeviceType, vm.SelectedJ2534Device, vm.Enable4x));
+
+            // As in the WinForms logger, choosing an interface connects to it.
+            await vm.ConnectToChosenDeviceAsync();
         }
     }
 

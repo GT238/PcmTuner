@@ -1978,6 +1978,53 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
     /// <summary>What to tell the person when <see cref="BeforeConnectAsync"/> said no.</summary>
     public Func<string?>? BeforeConnectRefusal { get; set; }
 
+    /// <summary>A connect that opened the adapter but got no further: close it again, so the port is free for the next try instead of "Access to the path is denied".</summary>
+    private void ReleaseFailedConnection()
+    {
+        try
+        {
+            _device?.Dispose();
+        }
+        catch
+        {
+            // Best effort: the port is being released regardless.
+        }
+
+        _device = null;
+        _vehicle = null;
+    }
+
+    /// <summary>
+    /// After the person has chosen an interface in the Device Connection dialog: connect to it straight away, as the WinForms logger does. Whatever was connected is
+    /// let go of first, so a changed choice takes effect. "No interface" only disconnects.
+    /// </summary>
+    public async Task ConnectToChosenDeviceAsync()
+    {
+        bool reconnecting = this.IsConnected;
+        if (reconnecting)
+        {
+            await this.Disconnect();
+        }
+
+        if (this.NoInterface)
+        {
+            return;
+        }
+
+        // The PCM does not answer for a few seconds after a logging session ends, so a reconnect that finds no PCM is tried again a few times.
+        int attempts = reconnecting ? 4 : 1;
+        for (int attempt = 1; attempt <= attempts && !this.IsConnected; attempt++)
+        {
+            if (reconnecting)
+            {
+                this.StatusText = attempt == 1 ? "Reconnecting..." : $"Reconnecting (try {attempt} of {attempts})...";
+                await Task.Delay(TimeSpan.FromSeconds(4));
+            }
+
+            await this.Connect();
+        }
+    }
+
     /// <summary>Lets go of the adapter for another part of the program: stops logging and releases it. Nothing happens when it is not connected.</summary>
     public Task ReleaseAdapterAsync() => this.IsConnected ? this.Disconnect() : Task.CompletedTask;
 
@@ -2108,7 +2155,7 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
             if (!await _device.Initialize())
             {
                 this.StatusText = $"Could not initialize {_device.GetDeviceType()}.";
-                _device = null;
+                this.ReleaseFailedConnection();
                 return;
             }
 
@@ -2128,6 +2175,7 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
             if (pcm == null)
             {
                 this.StatusText = $"Connected to {_device.GetDeviceType()}, but no PCM was found on VPW or CAN.";
+                this.ReleaseFailedConnection();
                 return;
             }
 
@@ -2197,6 +2245,7 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
         catch (Exception exception)
         {
             this.StatusText = "Connect failed: " + exception.Message;
+            this.ReleaseFailedConnection();
         }
     }
 

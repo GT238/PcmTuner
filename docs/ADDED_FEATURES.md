@@ -3,6 +3,12 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-24 (the Logger connects when a device is chosen)
+
+- **OK in the Logger's Device Connection dialog now connects**, as the WinForms logger does: it connects to the chosen interface and, with auto-start on, begins logging. If it was already connected it lets go and reconnects to the new choice, trying up to four times, four seconds apart, because the PCM does not answer for a few seconds after a logging session ends. Choosing None only disconnects. Cancel changes nothing. Before this OK only remembered the choice and Connect in the header did the rest. The flasher's choice reaching the Logger (see "one device choice") still only remembers it.
+- **A connect that fails no longer keeps the port.** When the Logger opened the adapter but then could not initialize it or find a PCM, it left the port open, and every later try said "Access to the path 'COM3' is denied" until the program was restarted. It now closes the adapter when a connect does not complete.
+- Not done: the WinForms logger also connects when it starts; the Avalonia Logger still waits for Connect.
+
 ## 2026-12-24 (one device choice)
 
 - **An interface chosen in the Logger or in the flasher is chosen for both.** `DeviceChoices` (Base) passes the choice from the picker's OK to the other side, which remembers it in its own settings: the Logger's choice goes into PCM Hammer's saved device, and the flasher's into the Logger's. Only the remembered choice moves; nothing connects or lets go of the adapter because of it, and a program with just one of them is unchanged.
