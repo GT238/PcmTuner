@@ -11,15 +11,19 @@ namespace PcmHammer;
 /// <summary>The standalone PcmHammer: the Base frame (header and menu bar) around the flasher's screen. Everything the flasher does comes from <see cref="HammerHost"/>.</summary>
 public partial class MainWindow : Window
 {
-    private readonly HammerHost _hammer = new();
+    private readonly HammerHost _hammer;
 
     public MainWindow()
     {
         InitializeComponent();
+        _hammer = new HammerHost(() => this);
         DataContext = _hammer.Flasher;
         FlasherHost.Content = _hammer.View;
 
         Menu.ModuleMenus.Add(_hammer.Menu);
+        DeviceItem.Command = _hammer.DeviceConnectionCommand;
+        SettingsItem.Command = _hammer.ShowSettingsCommand;
+        SettingsItem.CommandParameter = true;
         Menu.CreditsCommand = new RelayCommand(() => new CreditsWindow().Show(this));
         Menu.AboutCommand = new RelayCommand(ShowAbout);
         KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F1), Command = new RelayCommand(() => new HelpWindow().Show(this)) });
