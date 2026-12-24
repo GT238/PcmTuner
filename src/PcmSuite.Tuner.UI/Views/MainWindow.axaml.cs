@@ -28,6 +28,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Services.TunerHelpAndCredits.Register();
+        Services.TunerSettingsSections.Register();
         Closed += (_, _) => (DataContext as MainWindowViewModel)?.Scanner.Shutdown();
         DataContextChanged += (_, _) =>
         {
@@ -50,7 +51,6 @@ public partial class MainWindow : Window
             vm.ShowCreditsDialog = () => { new CreditsWindow().Show(this); return Task.CompletedTask; };
             vm.ShowHelpDialog = () => { new HelpWindow().Show(this); return Task.CompletedTask; };
             vm.ShowInfoDialog = (title, body) => new InfoWindow(title, body).ShowDialog(this);
-            vm.ShowSettingsDialog = () => new SettingsWindow().ShowDialog(this);
             vm.ShowDefinitionEditor = (draft, bin, others) => new DefinitionEditorWindow(draft, bin, others).ShowDialog<PcmSuite.Tuning.Core.Models.TableDefinition?>(this);
             vm.ShowVeWizardDialog = async wizard => await new VeWizardWindow(wizard).ShowDialog<bool>(this);
             vm.ShowPatchDialog = patch => new PatchWindow(patch).ShowDialog(this);
@@ -152,6 +152,7 @@ public partial class MainWindow : Window
             if (tabs != null && first != null) tabs.SelectedItem = first;
         }, Avalonia.Threading.DispatcherPriority.Loaded);
         vm.ShowDeviceConnection = () => view.ShowDeviceDialogAsync(this);
+        vm.Scanner.Logger.DeviceConnectionRequested = vm.ShowDeviceConnection;
         vm.ShowLivePage = page =>
         {
             vm.IsLiveView = true;

@@ -46,7 +46,7 @@ A project is one folder per vehicle, inside your projects folder. It holds the B
 - **Open Current Project Folder** shows it in your file manager.
 - **Reference BINs Folder** opens a shared folder for BINs you compare against, such as a factory file or a read from another car. Compare opens in that folder when it holds any BINs.
 
-The projects folder and the XDF folder are chosen under **Tools > Options...** (see [Settings](#settings)).
+The projects folder and the XDF folder are chosen on the Settings page (see [Settings](#settings)).
 
 ## Opening a BIN and its XDF
 
@@ -194,13 +194,15 @@ Then save, flash with your flash tool, record a new drive and repeat until the t
 
 ## Settings
 
-**Tools > Options...** holds:
+The **Settings** page (**Configuration > Settings**, **View > Theme...** or **Tools > Options...**) is built from sections:
 
-- **Theme**: System follows your operating system's light or dark setting, or choose Dark or Light.
-- **Projects folder** and **XDF folder**: the folders the Tuner uses. The standalone PcmTuner and the PcmSuite share these two.
+- **Device**: opens Device Connection and shows the chosen device.
+- **Appearance**: the theme. System follows your operating system's light or dark setting, or choose Dark or Light.
+- **Paths**, **View** and **Options**: the Logger's log folder, which pages show, auto-start and auto-save.
+- **Folders**: the projects folder and the XDF folder. The standalone PcmTuner and the PcmSuite share these two.
 - **Online catalogue**: off by default.
 
-**View** holds the Calibration Navigator toggle, **Units** (the units of the open table), **Theme...** and **Reset Layout**.
+**View** holds the Calibration Navigator toggle, **Units** (the units of the open table), **Theme...** (opens the Settings page) and **Reset Layout**.
 
 ## When something goes wrong
 

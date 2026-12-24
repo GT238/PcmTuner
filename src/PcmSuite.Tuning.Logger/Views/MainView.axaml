@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PCMLoggerAvalonia.ViewModels"
              xmlns:ctrl="using:PCMLoggerAvalonia.Controls"
+             xmlns:base="using:PcmSuite.Base.UI.Views"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="1040" d:DesignHeight="620"
@@ -75,94 +76,81 @@
                 </Style>
             </TabControl.Styles>
 
-            <!-- Settings: paths, which views to show, theme, options (the device is chosen from the host's Configuration menu) -->
+            <!-- Settings: a page built from sections. This screen declares its own (the auxiliary device, paths, which views to show,
+                 options); the Base adds the device and the look, and a host adds what belongs to it (the device is chosen from the
+                 Configuration menu or the Device section). -->
             <TabItem Header="Settings" IsVisible="{Binding ShowSettingsTab}">
-                <ScrollViewer>
-                    <StackPanel Spacing="14" Margin="4" MaxWidth="660" HorizontalAlignment="Left">
+                <base:SettingsPage>
 
-                        <!-- Auxiliary device: aftermarket CAN sensors (e.g. an AEM wideband) through a second interface.
-                             Shown while "Auxiliary bus" is ticked under View; desktop only. -->
-                        <Border BorderBrush="#40808080" IsVisible="{Binding ShowAuxiliaryBus}"
-                                BorderThickness="1" CornerRadius="6" Padding="10">
-                            <StackPanel Spacing="8">
-                                <TextBlock Text="Auxiliary device" FontWeight="SemiBold"/>
-                                <StackPanel Spacing="6">
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <Button Content="Select _Auxiliary Device…" Click="SelectAuxiliaryDevice_Click" MinWidth="170"/>
-                                        <TextBlock Text="{Binding AuxiliarySummary}" VerticalAlignment="Center"
-                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                                    </StackPanel>
-                                    <TextBlock Text="{Binding AuxiliaryStatus}" TextWrapping="Wrap"
-                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Paths -->
-                        <Border BorderBrush="#40808080"
-                                BorderThickness="1" CornerRadius="6" Padding="10">
-                            <StackPanel Spacing="8">
-                                <TextBlock Text="Paths" FontWeight="SemiBold"/>
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Button Content="Set Log _Folder…" Command="{Binding SetLogFolderCommand}" MinWidth="130"/>
-                                    <TextBlock Text="{Binding LogFolder}" VerticalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis"
-                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                                </StackPanel>
-                                <Button Content="_Open Log Folder" Command="{Binding OpenLogFolderCommand}"
-                                        MinWidth="130" HorizontalAlignment="Left"/>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- View -->
-                        <Border BorderBrush="#40808080"
-                                BorderThickness="1" CornerRadius="6" Padding="10">
-                            <StackPanel Spacing="8">
-                                <TextBlock Text="View" FontWeight="SemiBold"/>
-                                <WrapPanel>
-                                    <CheckBox Content="_Debug" IsChecked="{Binding ShowDebug}" Margin="0,0,18,0"/>
-                                    <CheckBox Content="Dash_board" IsChecked="{Binding ShowDashboard}" Margin="0,0,18,0"/>
-                                    <CheckBox Content="_Monitors" IsChecked="{Binding ShowMonitors}" Margin="0,0,18,0"/>
-                                    <CheckBox Content="_PIDs" IsChecked="{Binding ShowPids}" Margin="0,0,18,0"/>
-                                    <CheckBox Content="_Zoom" IsChecked="{Binding ShowZoom}" Margin="0,0,18,0"
-                                              ToolTip.Tip="Big readout of the parameters flagged Zoom on the Parameters tab"/>
-                                </WrapPanel>
-                                <!-- Off by default: almost nobody has an auxiliary bus. Ticking it also turns the bus on. -->
-                                <CheckBox IsChecked="{Binding AuxiliaryBusEnabled}"
-                                          IsVisible="{Binding AuxiliaryBusSupported}"
-                                          AutomationProperties.Name="Auxiliary bus (CAN sensors on a separate interface)">
-                                    <AccessText Text="A_uxiliary bus (CAN sensors on a separate interface)" TextWrapping="Wrap"/>
-                                </CheckBox>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Options -->
-                        <Border BorderBrush="#40808080"
-                                BorderThickness="1" CornerRadius="6" Padding="10">
-                            <StackPanel Spacing="8">
-                                <TextBlock Text="Options" FontWeight="SemiBold"/>
-                                <CheckBox Content="Auto s_tart logging" IsChecked="{Binding AutoStartLogging}"/>
-
-                                <!-- Record by itself while a condition holds (the Uno logger's auto-save). -->
-                                <TextBlock Text="Auto-save: record only while" Margin="0,6,0,0"
-                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                                <CheckBox Content="the accelerator pedal is above 80"
-                                          IsChecked="{Binding AutoSaveAccelerator}"
-                                          IsEnabled="{Binding AutoSaveAcceleratorAvailable}"/>
-                                <CheckBox Content="knock retard is above 0"
-                                          IsChecked="{Binding AutoSaveKnockRetard}"
-                                          IsEnabled="{Binding AutoSaveKnockRetardAvailable}"/>
-                                <CheckBox Content="the cruise Set button is pressed"
-                                          IsChecked="{Binding AutoSaveCruiseButton}"
-                                          IsEnabled="{Binding AutoSaveCruiseButtonAvailable}"/>
-                                <TextBlock Text="Each needs its parameter ticked on the Parameters tab. The 2 seconds before are kept."
-                                           TextWrapping="Wrap"
+                    <!-- Auxiliary device: aftermarket CAN sensors (e.g. an AEM wideband) through a second interface.
+                         Shown while "Auxiliary bus" is ticked under View; desktop only. -->
+                    <base:SettingsSection Title="Auxiliary device" Order="100" IsVisible="{Binding ShowAuxiliaryBus}">
+                        <StackPanel Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button Content="Select _Auxiliary Device…" Click="SelectAuxiliaryDevice_Click" MinWidth="170"/>
+                                <TextBlock Text="{Binding AuxiliarySummary}" VerticalAlignment="Center"
                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                             </StackPanel>
-                        </Border>
+                            <TextBlock Text="{Binding AuxiliaryStatus}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                    </base:SettingsSection>
 
-                    </StackPanel>
-                </ScrollViewer>
+                    <base:SettingsSection Title="Paths" Order="110">
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button Content="Set Log _Folder…" Command="{Binding SetLogFolderCommand}" MinWidth="130"/>
+                                <TextBlock Text="{Binding LogFolder}" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            </StackPanel>
+                            <Button Content="_Open Log Folder" Command="{Binding OpenLogFolderCommand}"
+                                    MinWidth="130" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </base:SettingsSection>
+
+                    <base:SettingsSection Title="View" Order="120">
+                        <StackPanel Spacing="8">
+                            <WrapPanel>
+                                <CheckBox Content="_Debug" IsChecked="{Binding ShowDebug}" Margin="0,0,18,0"/>
+                                <CheckBox Content="Dash_board" IsChecked="{Binding ShowDashboard}" Margin="0,0,18,0"/>
+                                <CheckBox Content="_Monitors" IsChecked="{Binding ShowMonitors}" Margin="0,0,18,0"/>
+                                <CheckBox Content="_PIDs" IsChecked="{Binding ShowPids}" Margin="0,0,18,0"/>
+                                <CheckBox Content="_Zoom" IsChecked="{Binding ShowZoom}" Margin="0,0,18,0"
+                                          ToolTip.Tip="Big readout of the parameters flagged Zoom on the Parameters tab"/>
+                            </WrapPanel>
+                            <!-- Off by default: almost nobody has an auxiliary bus. Ticking it also turns the bus on. -->
+                            <CheckBox IsChecked="{Binding AuxiliaryBusEnabled}"
+                                      IsVisible="{Binding AuxiliaryBusSupported}"
+                                      AutomationProperties.Name="Auxiliary bus (CAN sensors on a separate interface)">
+                                <AccessText Text="A_uxiliary bus (CAN sensors on a separate interface)" TextWrapping="Wrap"/>
+                            </CheckBox>
+                        </StackPanel>
+                    </base:SettingsSection>
+
+                    <base:SettingsSection Title="Options" Order="130">
+                        <StackPanel Spacing="8">
+                            <CheckBox Content="Auto s_tart logging" IsChecked="{Binding AutoStartLogging}"/>
+
+                            <!-- Record by itself while a condition holds (the Uno logger's auto-save). -->
+                            <TextBlock Text="Auto-save: record only while" Margin="0,6,0,0"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            <CheckBox Content="the accelerator pedal is above 80"
+                                      IsChecked="{Binding AutoSaveAccelerator}"
+                                      IsEnabled="{Binding AutoSaveAcceleratorAvailable}"/>
+                            <CheckBox Content="knock retard is above 0"
+                                      IsChecked="{Binding AutoSaveKnockRetard}"
+                                      IsEnabled="{Binding AutoSaveKnockRetardAvailable}"/>
+                            <CheckBox Content="the cruise Set button is pressed"
+                                      IsChecked="{Binding AutoSaveCruiseButton}"
+                                      IsEnabled="{Binding AutoSaveCruiseButtonAvailable}"/>
+                            <TextBlock Text="Each needs its parameter ticked on the Parameters tab. The 2 seconds before are kept."
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                    </base:SettingsSection>
+
+                </base:SettingsPage>
             </TabItem>
 
             <!-- Parameters: every supported PID; tick Enable to log it (the WinForms Parameters tab) -->

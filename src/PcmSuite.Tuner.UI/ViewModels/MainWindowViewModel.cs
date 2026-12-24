@@ -1351,10 +1351,6 @@ public partial class MainWindowViewModel : ViewModelBase
     public Action? ExitApplication { get; set; }
     public Func<Task>? ShowAboutDialog { get; set; }
     public Func<string, string, Task>? ShowInfoDialog { get; set; }
-    public Func<Task>? ShowSettingsDialog { get; set; }
-
-    [RelayCommand]
-    private Task OpenSettingsAsync() => ShowSettingsDialog?.Invoke() ?? Task.CompletedTask;
 
     [RelayCommand]
     private async Task OpenFileAsync()

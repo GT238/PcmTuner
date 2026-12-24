@@ -46,6 +46,15 @@ public partial class MainView : UserControl
         // Re-evaluate the responsive layout when the view is resized or the view model changes.
         this.SizeChanged += (_, _) => this.UpdateResponsiveLayout();
         this.DataContextChanged += this.OnDataContextChangedForLayout;
+
+        // The Settings page's Device section opens the Device Connection dialog; a host that has its own window to own it replaces this.
+        this.DataContextChanged += (_, _) =>
+        {
+            if (this.DataContext is MainWindowViewModel vm)
+            {
+                vm.DeviceConnectionRequested ??= () => this.ShowDeviceDialogAsync();
+            }
+        };
     }
 
     private void OnDataContextChangedForLayout(object? sender, EventArgs e)

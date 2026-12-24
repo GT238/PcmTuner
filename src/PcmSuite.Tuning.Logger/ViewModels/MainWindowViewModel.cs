@@ -26,7 +26,7 @@ namespace PCMLoggerAvalonia.ViewModels;
 /// protocol/logging work lives in PcmLibrary; this only connects the pieces and marshals rows to the
 /// UI thread.
 /// </summary>
-public partial class MainWindowViewModel : ViewModelBase
+public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Services.IDeviceSettingsHost
 {
     private readonly StatusLogger _logger;
 
@@ -343,6 +343,23 @@ public partial class MainWindowViewModel : ViewModelBase
                 : (this.SelectedDeviceType ?? "Auto-detect") + " on " + this.SelectedPortName;
         }
     }
+
+    /// <summary>
+    /// Opens the Device Connection dialog. The screen that shows this one sets it (the Logger's own view by default; a host such as
+    /// the Tuner window passes its own window as the owner).
+    /// </summary>
+    public Func<Task>? DeviceConnectionRequested { get; set; }
+
+    [RelayCommand]
+    private async Task ShowDeviceConnection()
+    {
+        if (this.DeviceConnectionRequested is { } open)
+        {
+            await open();
+        }
+    }
+
+    System.Windows.Input.ICommand PcmSuite.Base.UI.Services.IDeviceSettingsHost.ShowDeviceConnectionCommand => this.ShowDeviceConnectionCommand;
 
     [RelayCommand]
     private async Task SetLogFolder()
