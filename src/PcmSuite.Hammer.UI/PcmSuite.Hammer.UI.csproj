@@ -22,4 +22,32 @@
   <ItemGroup>
     <ProjectReference Include="$(PcmHammerDir)Apps/UI/Avalonia/PCMHammerAvalonia/PCMHammerAvalonia.csproj" />
   </ItemGroup>
+
+  <!-- The flasher loads its kernels from a Kernels folder next to the program. PCM Hammer builds them into Kernels/build (Kernels\BuildAll.cmd); they are not committed.
+       Whatever is there is copied to every program built on this library, so a build from a fresh checkout works once the kernels are built.
+       Point PcmHammerKernelsDir at another folder to use kernels built elsewhere. -->
+  <PropertyGroup>
+    <PcmHammerKernelsDir Condition="'$(PcmHammerKernelsDir)' == ''">$(PcmHammerDir)Kernels\build\</PcmHammerKernelsDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <KernelBinary Include="$(PcmHammerKernelsDir)*.bin" />
+    <Content Include="@(KernelBinary)" Link="Kernels\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="ReportMissingKernels" BeforeTargets="CoreCompile">
+    <Warning Condition="'@(KernelBinary)' == ''" Text="No PCM kernels found in $(PcmHammerKernelsDir). Reading and writing a PCM will fail with 'Failed to load kernel from file' until they are built (Kernels\BuildAll.cmd in PCM Hammer's sources) or PcmHammerKernelsDir points at them." />
+  </Target>
+
+  <!-- The flasher loads its kernels from a Kernels folder next to the program. PCM Hammer builds them into Kernels/build (Kernels\BuildAll.cmd); they are not committed.
+       Whatever is there is copied to every program built on this library, so a build from a fresh checkout works once the kernels are built.
+       Point PcmHammerKernelsDir at another folder to use kernels built elsewhere. -->
+  <PropertyGroup>
+    <PcmHammerKernelsDir Condition="'$(PcmHammerKernelsDir)' == ''">$(PcmHammerDir)Kernels\build\</PcmHammerKernelsDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <KernelBinary Include="$(PcmHammerKernelsDir)*.bin" />
+    <Content Include="@(KernelBinary)" Link="Kernels\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="ReportMissingKernels" BeforeTargets="CoreCompile">
+    <Warning Condition="'@(KernelBinary)' == ''" Text="No PCM kernels found in $(PcmHammerKernelsDir). Reading and writing a PCM will fail with 'Failed to load kernel from file' until they are built (Kernels\BuildAll.cmd in PCM Hammer's sources) or PcmHammerKernelsDir points at them." />
+  </Target>
 </Project>
