@@ -1,15 +1,27 @@
+using System.ComponentModel;
+using System.Runtime.InteropServices;
 using Avalonia.Controls;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using PcmHacking;
+using PCMHammerAvalonia.Models;
 using PCMHammerAvalonia.ViewModels;
+using PcmSuite.Base.UI.Services;
+using PcmSuite.Base.UI.Views;
 using PcmSuite.Hammer.UI.Views;
 
 namespace PcmSuite.Hammer.UI.Services;
 
 /// <summary>
 /// The flasher as a module a program hosts inside the shared frame (header and menu bar from the Base UI), the way the Logger is hosted. It builds the
-/// flasher's screen over PCM Hammer's own view-model and supplies the Flasher menu. It adds no flashing of its own.
+/// flasher's screen over PCM Hammer's own view-model, shows the Base's Device Connection picker and hands the chosen device to the flasher, adds the
+/// flasher's box to the Settings page, and supplies the Flasher menu. It adds no flashing of its own.
 /// </summary>
-public sealed class HammerHost
+public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost
 {
+    private readonly Func<Window?> _owner;
+    private readonly FlasherBridge _bridge;
+
     /// <summary>PCM Hammer's flasher view-model: the device, the operations, the logs and the status.</summary>
     public MainWindowViewModel Flasher { get; }
 
@@ -19,11 +31,136 @@ public sealed class HammerHost
     /// <summary>The "Flasher" menu for the shell's module-menu slot.</summary>
     public MenuItem Menu { get; }
 
-    public HammerHost()
+    /// <summary>Opens the Device Connection dialog (the Base's picker).</summary>
+    public IAsyncRelayCommand DeviceConnectionCommand { get; }
+
+    /// <summary>Shows or hides the Settings page.</summary>
+    public IRelayCommand<bool> ShowSettingsCommand { get; }
+
+    string IDeviceSettingsHost.DeviceSummary => DeviceSummary;
+    System.Windows.Input.ICommand IDeviceSettingsHost.ShowDeviceConnectionCommand => DeviceConnectionCommand;
+
+    /// <summary>A short description of the chosen interface, from PCM Hammer's saved settings.</summary>
+    public string DeviceSummary
     {
+        get
+        {
+            AppSettings s = Flasher.PersistedSettings;
+            if (string.IsNullOrEmpty(s.SavedDeviceType) || s.SavedDeviceType == DeviceConfiguration.Constants.DeviceCategoryNone) return "No interface chosen";
+            return s.SavedDeviceType == DeviceConfiguration.Constants.DeviceCategorySerial
+                ? (string.IsNullOrEmpty(s.SavedSerialDevice) ? "Serial" : s.SavedSerialDevice) + " on " + s.SavedSerialPort
+                : s.SavedJ2534Device;
+        }
+    }
+
+    /// <param name="owner">The window that owns dialogs (the Device Connection picker).</param>
+    public HammerHost(Func<Window?> owner)
+    {
+        _owner = owner;
         Flasher = new MainWindowViewModel();
-        View = new HammerView { DataContext = Flasher };
+        _bridge = new FlasherBridge(Flasher);
+        DeviceConnectionCommand = new AsyncRelayCommand(ShowDeviceConnectionAsync, () => !Flasher.IsOperationRunning && !Flasher.IsRestoringDevice);
+        Flasher.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(MainWindowViewModel.IsOperationRunning) or nameof(MainWindowViewModel.IsRestoringDevice))
+                DeviceConnectionCommand.NotifyCanExecuteChanged();
+        };
+
+        View = new HammerView { DataContext = Flasher, SettingsContext = this, DeviceConnectionCommand = DeviceConnectionCommand };
+        ShowSettingsCommand = new RelayCommand<bool>(View.ShowSettings);
         Menu = BuildMenu();
+        HammerSettingsSections.Register(this);
+    }
+
+    /// <summary>
+    /// Device Connection: lets go of the current device so the picker can open its port, shows the Base picker, and on OK opens and initializes the choice, saves it in
+    /// PCM Hammer's settings and gives it to the flasher. A cancelled or failed choice brings the previous device back, as PCM Hammer's own picker does.
+    /// </summary>
+    public async Task ShowDeviceConnectionAsync()
+    {
+        if (Flasher.IsOperationRunning || Flasher.IsRestoringDevice) return;
+        if (_owner() is not Window owner) return;
+
+        AppSettings saved = Flasher.PersistedSettings;
+        bool hadDevice = Flasher.Vehicle != null;
+        bool had4x = Flasher.Vehicle?.Enable4xReadWrite ?? false;
+        ILogger log = _bridge.Logger;
+        bool connected = false;
+
+        _bridge.Release();
+        Flasher.StatusText = "Selecting Device...";
+        try
+        {
+            IReadOnlyList<DevicePort> ports = PortDiscovery.GetPorts(log).Select(p => new DevicePort(p.PortName, p.Name)).ToList();
+            IReadOnlyList<string> j2534 = J2534Names(log);
+            bool windows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+            var dialog = new DeviceSelectDialog(
+                new HammerDeviceProbe(log), ports, j2534, windows,
+                saved.SavedDeviceType == DeviceConfiguration.Constants.DeviceCategoryJ2534,
+                Empty(saved.SavedSerialPort), Empty(saved.SavedSerialDevice), Empty(saved.SavedJ2534Device),
+                saved.SavedDevice4xCommunicationEnabled,
+                saved.SavedDeviceType == DeviceConfiguration.Constants.DeviceCategoryNone,
+                false);
+            await dialog.ShowDialog(owner);
+            if (!dialog.Accepted) return;
+
+            if (dialog.NoInterface)
+            {
+                // "None" is a choice: stay disconnected, and remember it so the next start does not try to reconnect anything.
+                saved.SavedDeviceType = DeviceConfiguration.Constants.DeviceCategoryNone;
+                saved.SavedSerialPort = saved.SavedSerialDevice = saved.SavedJ2534Device = string.Empty;
+                Flasher.SavePersistedSettings();
+                log.AddDebugMessage("No interface selected.");
+                return;
+            }
+
+            Flasher.StatusText = "Opening the device...";
+            Device? device = await HammerDevices.OpenAsync(!dialog.UseJ2534, dialog.PortName, dialog.DeviceType, dialog.J2534DeviceType, log);
+            if (device == null)
+            {
+                log.AddUserMessage("Could not open the chosen device. Use Device Connection to choose another.");
+                return;
+            }
+
+            Task<bool> initialize = device.Initialize();
+            if (!await initialize.AwaitWithTimeout(TimeSpan.FromSeconds(20)) || !initialize.Result)
+            {
+                try { device.Dispose(); } catch (Exception) { /* the open failed; nothing more to release */ }
+                log.AddUserMessage("Unable to initialize " + device.GetDeviceType() + ". Use Device Connection to choose another.");
+                return;
+            }
+
+            saved.SavedDeviceType = dialog.UseJ2534 ? DeviceConfiguration.Constants.DeviceCategoryJ2534 : DeviceConfiguration.Constants.DeviceCategorySerial;
+            saved.SavedSerialPort = dialog.UseJ2534 ? string.Empty : dialog.PortName ?? string.Empty;
+            saved.SavedSerialDevice = dialog.UseJ2534 ? string.Empty : dialog.DeviceType ?? string.Empty;
+            saved.SavedJ2534Device = dialog.UseJ2534 ? dialog.J2534DeviceType ?? string.Empty : string.Empty;
+            saved.SavedDevice4xCommunicationEnabled = dialog.Enable4x;
+            Flasher.SavePersistedSettings();
+            _bridge.Use(device, dialog.Enable4x);
+            connected = true;
+        }
+        catch (Exception exception)
+        {
+            _bridge.Logger.AddDebugMessage("Device Connection failed: " + exception);
+            Flasher.StatusText = "Error selecting device: " + exception.Message;
+            return;
+        }
+        finally
+        {
+            // Closing the picker without choosing must not leave the person disconnected.
+            if (hadDevice && !connected && Flasher.Vehicle == null) await _bridge.ReconnectSavedAsync(had4x);
+            Flasher.StatusText = "Ready";
+            OnPropertyChanged(nameof(DeviceSummary));
+        }
+    }
+
+    private static string? Empty(string value) => string.IsNullOrEmpty(value) ? null : value;
+
+    private static IReadOnlyList<string> J2534Names(ILogger log)
+    {
+        if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) return Array.Empty<string>();
+        try { return J2534DeviceFinder.FindInstalledJ2534DLLs(log).Select(d => d.Name).ToList(); }
+        catch (Exception) { return Array.Empty<string>(); }
     }
 
     private MenuItem BuildMenu()
@@ -35,6 +172,8 @@ public sealed class HammerHost
             Header = "_Flasher",
             ItemsSource = new object[]
             {
+                new MenuItem { Header = "_Flasher Screen", Command = ShowSettingsCommand, CommandParameter = false },
+                new Separator(),
                 Item("_Read Entire PCM", Flasher.ReadPCMCommand),
                 Item("_Verify Entire PCM", Flasher.VerifyPCMCommand),
                 Item("Change _VIN", Flasher.ChangeVINCommand),
