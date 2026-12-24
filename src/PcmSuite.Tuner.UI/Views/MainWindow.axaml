@@ -737,6 +737,10 @@
             </DockPanel>
             <ContentControl x:Name="LiveHost" Margin="4" />
           </DockPanel>
+          <!-- A page a module gives the program (the Suite's flasher). It covers the work area while its menu is in use, and is hidden again by the Tuner and Logger menus. -->
+          <Border x:Name="ModulePageHost" Classes="panel" IsVisible="False">
+            <ContentControl x:Name="ModulePageContent" Margin="4" />
+          </Border>
           </Grid>
         </Border>
       </Grid>

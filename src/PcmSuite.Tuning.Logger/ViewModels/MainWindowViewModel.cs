@@ -1969,6 +1969,18 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
         }
     }
 
+    /// <summary>
+    /// Asked just before the Logger opens the adapter. A host that has other parts which use the same adapter (the flasher) asks them to let go here;
+    /// false means do not connect, and <see cref="BeforeConnectRefusal"/> says why.
+    /// </summary>
+    public Func<Task<bool>>? BeforeConnectAsync { get; set; }
+
+    /// <summary>What to tell the person when <see cref="BeforeConnectAsync"/> said no.</summary>
+    public Func<string?>? BeforeConnectRefusal { get; set; }
+
+    /// <summary>Lets go of the adapter for another part of the program: stops logging and releases it. Nothing happens when it is not connected.</summary>
+    public Task ReleaseAdapterAsync() => this.IsConnected ? this.Disconnect() : Task.CompletedTask;
+
     /// <summary>Release the interface and stop any live logging, back to the disconnected state.</summary>
     private async Task Disconnect()
     {
@@ -2031,6 +2043,12 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
         if (this.NoInterface)
         {
             this.StatusText = "No interface selected - use Select OBD2 Device.";
+            return;
+        }
+
+        if (this.BeforeConnectAsync != null && !await this.BeforeConnectAsync())
+        {
+            this.StatusText = this.BeforeConnectRefusal?.Invoke() ?? "The adapter is in use.";
             return;
         }
 

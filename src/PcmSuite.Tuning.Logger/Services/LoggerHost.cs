@@ -7,6 +7,7 @@ using Avalonia.Data;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
+using PcmSuite.Base.UI.Services;
 using PCMLoggerAvalonia.ViewModels;
 using PCMLoggerAvalonia.Views;
 
@@ -17,7 +18,7 @@ namespace PCMLoggerAvalonia.Services;
 /// shows its pages by name, wires the Device Connection dialog, and supplies the Logger menu, so the Tuner and the standalone PcmLogger
 /// use the same one. It adds no logging of its own: everything it drives is the Logger view-model on top of PcmLibrary.
 /// </summary>
-public sealed class LoggerHost
+public sealed class LoggerHost : IDeviceUser
 {
     private readonly Func<Window?> _owner;
 
@@ -52,10 +53,23 @@ public sealed class LoggerHost
         ShowPageCommand = new RelayCommand<string?>(ShowPage);
         DeviceConnectionCommand = new AsyncRelayCommand(ShowDeviceConnectionAsync);
         logger.DeviceConnectionRequested = ShowDeviceConnectionAsync;
+        // The Logger and the flasher share one adapter: whoever connects second makes the first let go.
+        logger.BeforeConnectAsync = () => DeviceArbiter.AcquireAsync(this);
+        logger.BeforeConnectRefusal = () => DeviceArbiter.Refusal;
         Menu = BuildMenu();
 
         // The first tab is the hidden Settings page, so start on Parameters once the view is on screen.
         Dispatcher.UIThread.Post(() => SelectTab("Parameters"), DispatcherPriority.Loaded);
+    }
+
+    string IDeviceUser.Name => "The Logger";
+
+    bool IDeviceUser.HoldsDevice => Logger.IsConnected;
+
+    async Task<bool> IDeviceUser.ReleaseDeviceAsync(Action<string> reason)
+    {
+        await Logger.ReleaseAdapterAsync();
+        return true;
     }
 
     public Task ShowDeviceConnectionAsync() => View.ShowDeviceDialogAsync(_owner());

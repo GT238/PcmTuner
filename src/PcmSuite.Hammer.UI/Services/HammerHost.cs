@@ -17,7 +17,7 @@ namespace PcmSuite.Hammer.UI.Services;
 /// flasher's screen over PCM Hammer's own view-model, shows the Base's Device Connection picker and hands the chosen device to the flasher, adds the
 /// flasher's box to the Settings page, and supplies the Flasher menu. It adds no flashing of its own.
 /// </summary>
-public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost
+public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, IDeviceUser, IModulePage
 {
     private readonly Func<Window?> _owner;
     private readonly FlasherBridge _bridge;
@@ -36,6 +36,28 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost
 
     /// <summary>Shows or hides the Settings page.</summary>
     public IRelayCommand<bool> ShowSettingsCommand { get; }
+
+    string IModulePage.Title => "Flasher";
+
+    Control IModulePage.View => View;
+
+    string IDeviceUser.Name => "The flasher";
+
+    bool IDeviceUser.HoldsDevice => Flasher.Vehicle != null;
+
+    /// <summary>Another part wants the adapter. Let go of it, unless a read, a write or a connect is in progress: that must finish first.</summary>
+    Task<bool> IDeviceUser.ReleaseDeviceAsync(Action<string> reason)
+    {
+        if (Flasher.IsOperationRunning || Flasher.IsRestoringDevice)
+        {
+            reason("The flasher is working on the PCM. Wait for it to finish (or cancel it) before using the Logger.");
+            return Task.FromResult(false);
+        }
+
+        _bridge.Release();
+        Flasher.StatusText = "Ready";
+        return Task.FromResult(true);
+    }
 
     /// <summary>The same command, under the name the Base's Device box on the Settings page binds to (it finds public properties by name).</summary>
     public System.Windows.Input.ICommand ShowDeviceConnectionCommand => DeviceConnectionCommand;
@@ -100,7 +122,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost
                 Empty(saved.SavedSerialPort), Empty(saved.SavedSerialDevice), Empty(saved.SavedJ2534Device),
                 saved.SavedDevice4xCommunicationEnabled,
                 saved.SavedDeviceType == DeviceConfiguration.Constants.DeviceCategoryNone,
-                false);
+                DeviceArbiter.HeldByAnother(this));   // the Logger has the port open: the dialog cannot Test or Auto Detect until it lets go
             await dialog.ShowDialog(owner);
             if (!dialog.Accepted) return;
 
@@ -111,6 +133,12 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost
                 saved.SavedSerialPort = saved.SavedSerialDevice = saved.SavedJ2534Device = string.Empty;
                 Flasher.SavePersistedSettings();
                 log.AddDebugMessage("No interface selected.");
+                return;
+            }
+
+            if (!await DeviceArbiter.AcquireAsync(this))
+            {
+                log.AddUserMessage(DeviceArbiter.Refusal ?? "The adapter is in use.");
                 return;
             }
 
@@ -184,6 +212,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost
             ItemsSource = new object[]
             {
                 new MenuItem { Header = "_Flasher Screen", Command = ShowSettingsCommand, CommandParameter = false },
+                Item("Device _Connection...", DeviceConnectionCommand),
                 new Separator(),
                 Item("_Read Entire PCM", Flasher.ReadPCMCommand),
                 Item("_Verify Entire PCM", Flasher.VerifyPCMCommand),
