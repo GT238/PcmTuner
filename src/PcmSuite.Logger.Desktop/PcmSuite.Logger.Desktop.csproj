@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Logger on its own: live values, recording, trouble codes and playback, with no calibration editing.
+       A thin host: the Logger's screen, menu and pages live in PcmSuite.Tuning.Logger (LoggerHost), the frame (header, menu bar, Settings,
+       Help, Credits, Device Connection) in PcmSuite.Base.UI. The logging engine is PcmLibrary, unchanged. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PcmLogger</RootNamespace>
+    <AssemblyName>PcmLoggerApp</AssemblyName>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\PcmSuite.Base.UI\Assets\PcmHammer.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="FluentAvaloniaUI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PcmSuite.Tuning.Logger\PcmSuite.Tuning.Logger.csproj" />
+    <ProjectReference Include="..\PcmSuite.Base.UI\PcmSuite.Base.UI.csproj" />
+  </ItemGroup>
+
+  <!-- Version stamped into the build (shown in About). -->
+  <Import Project="..\..\build\BuildInfo.targets" />
+</Project>

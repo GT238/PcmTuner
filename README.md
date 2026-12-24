@@ -20,6 +20,8 @@ cd PcmTuner
 dotnet run --project src/PcmSuite.Tuner.Desktop -c Release
 ```
 
+The Logger on its own (live values, recording, trouble codes, playback, no calibration editing) is `src/PcmSuite.Logger.Desktop`.
+
 Use `--recursive`. A plain `git clone` leaves `extern/PcmHammer` empty and the build fails. If you already cloned: `git submodule update --init`.
 
 Tests: `dotnet test PcmTuner.sln`. Tests that need real BIN or XDF files look in `Bin` and `XDF` folders at the top of the repository (never committed) and show as skipped when those files are not there.

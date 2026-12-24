@@ -1,0 +1,53 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="using:PcmSuite.Base.UI.Views"
+        x:Class="PcmLogger.MainWindow"
+        x:CompileBindings="False"
+        Title="PcmLogger"
+        Icon="avares://PcmSuite.Base.UI/Assets/PcmHammer.ico"
+        Width="1200" Height="780"
+        MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        WindowDecorations="BorderOnly"
+        Background="{DynamicResource ShellGradientBrush}">
+  <DockPanel>
+    <!-- Brand strip: the Base owns it; this window fills the right with the connection state and the one Connect button. -->
+    <shell:ShellHeader x:Name="Header" DockPanel.Dock="Top">
+      <shell:ShellHeader.CenterContent>
+        <Border Classes="chip chip-cyan">
+          <TextBlock Text="{Binding DeviceSummary}" Classes="mono" FontSize="11" MaxWidth="320"
+                     TextTrimming="CharacterEllipsis" Foreground="{DynamicResource CyanBrightBrush}" />
+        </Border>
+      </shell:ShellHeader.CenterContent>
+      <shell:ShellHeader.RightContent>
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <Border Classes="chip chip-danger" Padding="10,6" VerticalAlignment="Center" IsVisible="{Binding !IsConnected}">
+            <TextBlock Text="DISCONNECTED" FontSize="11" FontWeight="700" Foreground="{DynamicResource DangerBrush}" />
+          </Border>
+          <Border Classes="chip" Padding="10,6" VerticalAlignment="Center" IsVisible="{Binding IsConnected}">
+            <TextBlock Text="CONNECTED" FontSize="11" FontWeight="700" Foreground="{DynamicResource SuccessBrush}" />
+          </Border>
+          <Button Classes="cyan" Classes.danger="{Binding IsConnected}" VerticalAlignment="Center"
+                  MinWidth="96" Content="{Binding ConnectButtonText}"
+                  Command="{Binding ToggleConnectionCommand}"
+                  ToolTip.Tip="Connect to or disconnect from the PCM with the device chosen under Configuration > Device Connection" />
+        </StackPanel>
+      </shell:ShellHeader.RightContent>
+    </shell:ShellHeader>
+
+    <shell:ShellMenu x:Name="Menu" DockPanel.Dock="Top">
+      <shell:ShellMenu.FileItems>
+        <MenuItem Header="E_xit" Click="Exit_Click" />
+      </shell:ShellMenu.FileItems>
+      <shell:ShellMenu.ConfigurationItems>
+        <MenuItem Header="Device Connection..." x:Name="DeviceItem" />
+        <MenuItem Header="Settings" x:Name="SettingsItem" />
+      </shell:ShellMenu.ConfigurationItems>
+      <shell:ShellMenu.HelpItems>
+        <MenuItem Header="_Documentation" Click="Help_Click" InputGesture="F1" />
+      </shell:ShellMenu.HelpItems>
+    </shell:ShellMenu>
+
+    <ContentControl x:Name="LiveHost" Margin="8" />
+  </DockPanel>
+</Window>
