@@ -1,6 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:styling="using:FluentAvalonia.Styling">
+        xmlns:styling="using:FluentAvalonia.Styling"
+        xmlns:svc="using:PcmSuite.Base.UI.Services">
   <!-- The program's look (theme, accent, surfaces, brushes). A host includes this one file from its App.axaml. -->
   <styling:FluentAvaloniaTheme />
   <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
@@ -18,6 +19,13 @@
     <Color x:Key="SystemAccentColorDark3">#8C3A06</Color>
 
     <ResourceDictionary.ThemeDictionaries>
+      <!-- Extra styles, one pair of files each in Styles/Themes (see ThemeSettings). Ignition, the default look, is the Dark and Light dictionaries below. -->
+      <ResourceDictionary x:Key="{x:Static svc:ThemeSettings.ClassicDark}">
+        <ResourceDictionary.MergedDictionaries><ResourceInclude Source="avares://PcmSuite.Base.UI/Styles/Themes/ClassicDark.axaml" /></ResourceDictionary.MergedDictionaries>
+      </ResourceDictionary>
+      <ResourceDictionary x:Key="{x:Static svc:ThemeSettings.ClassicLight}">
+        <ResourceDictionary.MergedDictionaries><ResourceInclude Source="avares://PcmSuite.Base.UI/Styles/Themes/ClassicLight.axaml" /></ResourceDictionary.MergedDictionaries>
+      </ResourceDictionary>
       <ResourceDictionary x:Key="Dark">
         <!-- Surfaces -->
         <SolidColorBrush x:Key="ShellBackgroundBrush" Color="#0A0D13" />

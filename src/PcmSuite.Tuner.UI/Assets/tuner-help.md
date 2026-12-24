@@ -197,7 +197,7 @@ Then save, flash with your flash tool, record a new drive and repeat until the t
 The **Settings** page (**Configuration > Settings**, **View > Theme...** or **Tools > Options...**) is built from sections:
 
 - **Device**: opens Device Connection and shows the chosen device.
-- **Appearance**: the theme. System follows your operating system's light or dark setting, or choose Dark or Light.
+- **Appearance**: the **Theme** (System follows your operating system's light or dark setting, or choose Dark or Light) and the **Style**. Ignition is the original orange and cyan look; Classic is the plain look of the PCM Hammer and PCM Logger apps, with grey surfaces and a lavender accent. Only the colours and surfaces change; the screens are laid out the same in every style.
 - **Paths**, **View** and **Options**: the Logger's log folder, which pages show, auto-start and auto-save.
 - **Folders**: the projects folder and the XDF folder. The standalone PcmTuner and the PcmSuite share these two.
 - **Online catalogue**: off by default.
