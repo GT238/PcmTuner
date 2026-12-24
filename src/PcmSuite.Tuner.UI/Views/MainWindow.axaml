@@ -228,7 +228,7 @@
         <MenuItem Header="Calibration Navigator" ToggleType="CheckBox" IsChecked="{Binding ShowNavigator, Mode=TwoWay}" />
         <Separator />
         <MenuItem Header="Units" Command="{Binding ShowUnitsCommand}" />
-        <MenuItem Header="Theme..." Command="{Binding OpenSettingsCommand}" />
+        <MenuItem Header="Theme..." Command="{Binding ShowLiveCommand}" CommandParameter="Settings" />
         <Separator />
         <MenuItem Header="Reset Layout" Command="{Binding ResetLayoutCommand}" />
       </shell:ShellMenu.ViewItems>
@@ -253,7 +253,7 @@
         <MenuItem Header="Hex View..." Command="{Binding ShowHexViewCommand}" />
         <MenuItem Header="Tire / Gear / VSS Wizard..." />
         <Separator />
-        <MenuItem Header="Options..." Command="{Binding OpenSettingsCommand}" />
+        <MenuItem Header="Options..." Command="{Binding ShowLiveCommand}" CommandParameter="Settings" />
       </shell:ShellMenu.ToolsItems>
       <shell:ShellMenu.HelpItems>
         <MenuItem Header="_Documentation" Command="{Binding ShowHelpCommand}" InputGesture="F1" />
