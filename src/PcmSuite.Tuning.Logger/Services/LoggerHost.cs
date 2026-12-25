@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
 using PcmSuite.Base.UI.Services;
+using PcmSuite.Connection;
 using PCMLoggerAvalonia.ViewModels;
 using PCMLoggerAvalonia.Views;
 

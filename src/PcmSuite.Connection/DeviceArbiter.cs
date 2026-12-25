@@ -1,4 +1,4 @@
-namespace PcmSuite.Base.UI.Services;
+namespace PcmSuite.Connection;
 
 /// <summary>A program part that can hold the one adapter: the Logger while it is connected, the flasher while it has a device.</summary>
 public interface IDeviceUser
