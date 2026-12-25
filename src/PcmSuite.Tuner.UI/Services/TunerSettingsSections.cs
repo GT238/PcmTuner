@@ -92,17 +92,30 @@ public static class TunerSettingsSections
 
     private static Control BuildCatalogue()
     {
-        var box = new CheckBox { Content = "Allow Identify BIN in Catalogue to contact the Tuning Files catalogue", IsChecked = AppSettings.Load().UseCatalogue };
+        var current = AppSettings.Load();
+        var address = new TextBox { Text = current.CatalogueUrl, Watermark = "https://example.org/catalog/index.json", MinWidth = 420 };
+        var box = new CheckBox { Content = "Allow Identify BIN in Catalogue to contact the catalogue at this address", IsChecked = current.UseCatalogue && !string.IsNullOrWhiteSpace(current.CatalogueUrl), IsEnabled = !string.IsNullOrWhiteSpace(current.CatalogueUrl) };
+        address.LostFocus += (_, _) =>
+        {
+            var settings = AppSettings.Load();
+            settings.CatalogueUrl = (address.Text ?? "").Trim();
+            if (string.IsNullOrEmpty(settings.CatalogueUrl)) settings.UseCatalogue = false;
+            settings.Save();
+            box.IsEnabled = !string.IsNullOrEmpty(settings.CatalogueUrl);
+            if (!box.IsEnabled) box.IsChecked = false;
+        };
         box.IsCheckedChanged += (_, _) =>
         {
             var settings = AppSettings.Load();
-            settings.UseCatalogue = box.IsChecked == true;
+            settings.UseCatalogue = box.IsChecked == true && !string.IsNullOrWhiteSpace(settings.CatalogueUrl);
             settings.Save();
         };
 
         var stack = new StackPanel { Spacing = 8 };
+        stack.Children.Add(new TextBlock { Text = "Catalogue address (an index.json you trust)" });
+        stack.Children.Add(address);
         stack.Children.Add(box);
-        stack.Children.Add(Note("Off by default. When it is on, only the address of the public catalogue file is requested; nothing about your BIN or vehicle is sent."));
+        stack.Children.Add(Note("The Tuner has no catalogue of its own and contacts nothing until you add an address here and allow it. Only you decide which catalogues to trust; files a catalogue offers are checked against their stated checksum, but the Tuner cannot vouch for what they contain. When it is on, only the address of the public catalogue file is requested; nothing about your BIN or vehicle is sent."));
         return stack;
     }
 }

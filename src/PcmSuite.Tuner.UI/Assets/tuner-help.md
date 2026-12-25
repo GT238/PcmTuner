@@ -57,7 +57,7 @@ The XDF says where each table is in the BIN and how to scale it. When you open a
 - A BIN with **no XDF** still opens, with no tables. You can look at its bytes in the hex view, check its checksums and copy segments. Choosing an XDF later keeps what you did.
 - **Protected XDFs.** Some XDFs (often named "Operating System ..." or "OS...") are protected by their author and are not readable text. Only TunerPro can open them. The Tuner says so, keeps whatever XDF was open, and skips them when it searches. Use an unprotected XDF for the same operating system.
 - **Tools > Download File from the Web (XDF or BIN)...** fetches a file from an address you give it. Nothing is contacted until you press its button.
-- **Tools > Use Online Catalogue (on/off)** and **Identify BIN in Catalogue** use the Tuning Files catalogue. The catalogue is off until you turn it on, and only the address of a public file is requested: nothing about your BIN or you is sent.
+- **Tools > Use Online Catalogue (on/off)** and **Identify BIN in Catalogue** use a catalogue you add yourself under **Configuration > Settings > Online catalogue**. The Tuner ships with no catalogue address and contacts nothing until you add one and allow it; only the address of a public file is requested, and nothing about your BIN or you is sent. You decide which catalogues to trust: files are checked against their stated checksum, but the Tuner cannot vouch for what a catalogue holds.
 
 ## Editing a table
 
