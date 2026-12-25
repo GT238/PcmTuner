@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25 (log folder default)
+
+- **A program's default log folder is no longer saved as the person's choice.** The Tuner, Suite and PcmLogger each set where recordings go at start-up, which wrote that folder into the shared `%APPDATA%\PCMLogger\settings.json` and replaced a folder chosen earlier. `ApplyLogFolderDefault` now uses the saved folder when there is one and otherwise applies the default without saving it.
+
 ## 2026-12-25 (Identify PCM menu item)
 
 - **Flasher > Identify PCM (Read Properties)** runs the same command as the Read Properties button, as the WinForms program offers under Identify PCM. It is greyed while another operation holds the adapter.

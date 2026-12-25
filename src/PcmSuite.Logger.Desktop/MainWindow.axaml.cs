@@ -22,7 +22,7 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         PlatformPaths.ResourceDirectory = Path.Combine(AppContext.BaseDirectory, "LiveData");
-        _logger.LogFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PcmLogger", "Live logs");
+        _logger.ApplyLogFolderDefault(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PcmLogger", "Live logs"));
         if (!MainWindowViewModel.DevicesAvailable)
             _logger.StatusText = "Reading values from a PCM is available on Windows for now.";
 

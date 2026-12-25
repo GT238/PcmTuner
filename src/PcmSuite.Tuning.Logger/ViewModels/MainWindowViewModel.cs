@@ -338,6 +338,16 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
     [ObservableProperty] private bool _connectOnLaunch;
 
     private bool _applyingConnectDefault;
+    private bool _applyingLogFolderDefault;
+
+    /// <summary>Called by the host with where its recordings go by default; a folder the person has chosen and saved wins, and the default is not saved.</summary>
+    public void ApplyLogFolderDefault(string hostDefault)
+    {
+        if (!string.IsNullOrEmpty(_settings.LogFolder) && Directory.Exists(_settings.LogFolder)) return;
+        _applyingLogFolderDefault = true;
+        try { this.LogFolder = hostDefault; }
+        finally { _applyingLogFolderDefault = false; }
+    }
 
     /// <summary>Called by the host with its default for <see cref="ConnectOnLaunch"/>; a choice the person has saved wins.</summary>
     public void ApplyConnectOnLaunchDefault(bool hostDefault)
@@ -955,6 +965,7 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
                 _settings.Save();
                 break;
             case nameof(this.LogFolder):
+                if (_applyingLogFolderDefault) break;
                 _settings.ShowDebug = this.ShowDebug;
                 _settings.ShowDashboard = this.ShowDashboard;
                 _settings.ShowMonitors = this.ShowMonitors;
