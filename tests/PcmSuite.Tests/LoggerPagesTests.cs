@@ -1,4 +1,5 @@
 using PcmHacking;
+using PcmSuite.Connection;
 using PCMLoggerAvalonia.Services;
 using PCMLoggerAvalonia.ViewModels;
 using Xunit;

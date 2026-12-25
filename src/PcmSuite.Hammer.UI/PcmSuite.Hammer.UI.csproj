@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PcmSuite.Base.UI\PcmSuite.Base.UI.csproj" />
+    <ProjectReference Include="..\PcmSuite.Connection\PcmSuite.Connection.csproj" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(PcmHammerDir)Apps/UI/Avalonia/PCMHammerAvalonia/PCMHammerAvalonia.csproj" />

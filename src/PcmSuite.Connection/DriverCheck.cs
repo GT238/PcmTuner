@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using PcmHacking;
 
-namespace PCMLoggerAvalonia.Services;
+namespace PcmSuite.Connection;
 
 /// <summary>
 /// A J2534 driver is a DLL loaded into this program, so a 32-bit driver cannot be used by a 64-bit program. Most drivers install under

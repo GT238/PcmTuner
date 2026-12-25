@@ -9,6 +9,7 @@ using PCMHammerAvalonia.Models;
 using PCMHammerAvalonia.ViewModels;
 using PcmSuite.Base.UI.Services;
 using PcmSuite.Base.UI.Views;
+using PcmSuite.Connection;
 using PcmSuite.Hammer.UI.Views;
 
 namespace PcmSuite.Hammer.UI.Services;
@@ -152,11 +153,11 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
         Flasher.StatusText = "Selecting Device...";
         try
         {
-            IReadOnlyList<DevicePort> ports = PortDiscovery.GetPorts(log).Select(p => new DevicePort(p.PortName, p.Name)).ToList();
-            IReadOnlyList<string> j2534 = J2534Names(log);
+            IReadOnlyList<DevicePort> ports = DeviceLists.Ports(log);
+            IReadOnlyList<string> j2534 = DeviceLists.J2534Names(log);
             bool windows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
             var dialog = new DeviceSelectDialog(
-                new HammerDeviceProbe(log), ports, j2534, windows,
+                new PcmDeviceProbe(log), ports, j2534, windows,
                 saved.SavedDeviceType == DeviceConfiguration.Constants.DeviceCategoryJ2534,
                 Empty(saved.SavedSerialPort), Empty(saved.SavedSerialDevice), Empty(saved.SavedJ2534Device),
                 saved.SavedDevice4xCommunicationEnabled,
@@ -232,22 +233,14 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
     {
         ILogger log = _bridge.Logger;
         Flasher.StatusText = "Opening the device...";
-        Device? device = await HammerDevices.OpenAsync(serial, port, serialType, j2534, log);
-        if (device == null)
+        OpenResult opened = await DeviceOpener.OpenAsync(new DeviceChoice(false, !serial, port, serialType, j2534, true), log, s => Flasher.StatusText = s);
+        if (opened.Device == null)
         {
-            log.AddUserMessage("Could not open the chosen device. Use Device Connection to choose another.");
+            log.AddUserMessage(opened.Problem + " Use Device Connection to choose another.");
             return null;
         }
 
-        Task<bool> initialize = device.Initialize();
-        if (!await initialize.AwaitWithTimeout(TimeSpan.FromSeconds(20)) || !initialize.Result)
-        {
-            try { device.Dispose(); } catch (Exception) { /* the open failed; nothing more to release */ }
-            log.AddUserMessage("Unable to initialize " + device.GetDeviceType() + ". Use Device Connection to choose another.");
-            return null;
-        }
-
-        return device;
+        return opened.Device;
     }
 
     /// <summary>
@@ -358,13 +351,6 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
     }
 
     private static string? Empty(string value) => string.IsNullOrEmpty(value) ? null : value;
-
-    private static IReadOnlyList<string> J2534Names(ILogger log)
-    {
-        if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) return Array.Empty<string>();
-        try { return J2534DeviceFinder.FindInstalledJ2534DLLs(log).Select(d => d.Name).ToList(); }
-        catch (Exception) { return Array.Empty<string>(); }
-    }
 
     private MenuItem BuildMenu()
     {

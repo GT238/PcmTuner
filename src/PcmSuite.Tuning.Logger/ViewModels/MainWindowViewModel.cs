@@ -13,6 +13,8 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PcmHacking;
+using PcmSuite.Base.UI.Services;
+using PcmSuite.Connection;
 using PCMLoggerAvalonia.Services;
 // On the android target Android.App.Application is also in scope; this keeps Application meaning
 // Avalonia's (harmless on desktop, where it is the only Application).
@@ -960,7 +962,6 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
     public string? SelectedJ2534Device { get; set; }
     public bool Enable4x { get; set; } = true;   // on by default, matching the WinForms logger
 
-    /// <summary>J2534 pass-through drivers only exist on Windows.</summary>
     /// <summary>True where the Tuner has the device layer it needs to reach a PCM (Windows, for now).</summary>
     public static bool DevicesAvailable =>
 #if PCM_DEVICES
@@ -999,30 +1000,8 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
         _vehicle = null;
     }
 
-    public static bool IsJ2534Supported => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-
-    /// <summary>The serial ports currently present, for the Select Device dialog. Desktop only - the
-    /// dialog and its Windows-only PortDiscovery/SerialPortInfo are not built for Android, which uses
-    /// its own serial enumeration (see PickSerialPort) and the Android DeviceFactory.</summary>
-    public IReadOnlyList<SerialPortInfo> GetSerialPorts() => PortDiscovery.GetPorts(_logger).ToList();
-
-    /// <summary>The installed J2534 devices (Windows only; empty elsewhere).</summary>
-    public IReadOnlyList<string> GetJ2534Devices()
-    {
-        if (!IsJ2534Supported)
-        {
-            return Array.Empty<string>();
-        }
-
-        try
-        {
-            return J2534DeviceFinder.FindInstalledJ2534DLLs(_logger).Select(d => d.Name).ToList();
-        }
-        catch
-        {
-            return Array.Empty<string>();
-        }
-    }
+    /// <summary>Where the device layer's messages go (the Select Device dialog's port and driver lists).</summary>
+    public ILogger DeviceLogger => _logger;
 
 
     /// <summary>
@@ -2114,30 +2093,10 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
         try
         {
             string? portUsed = null;   // for the Devices summary once connected
-            // J2534 pass-through drivers are Windows-only; Android has no J2534 path, so it compiles
-            // down to the serial branch below.
-            if (this.UseJ2534)
+            string? portName = null;
+            if (!this.UseJ2534)
             {
-                string? driverProblem = DriverCheck.Problem(this.SelectedJ2534Device, _logger);
-                if (driverProblem != null)
-                {
-                    this.StatusText = driverProblem;
-                    return;
-                }
-
-                this.StatusText = $"Opening J2534 device {this.SelectedJ2534Device}...";
-                _device = DeviceFactory.CreateJ2534Device(this.SelectedJ2534Device, _logger);
-                if (_device == null)
-                {
-                    this.StatusText = "Could not open the selected J2534 device.";
-                    return;
-                }
-            }
-            else
-            {
-                this.StatusText = "Looking for a serial interface...";
-
-                string? portName = this.SelectedPortName ?? PickSerialPort();
+                portName = this.SelectedPortName ?? PickSerialPort();
                 if (portName == null)
                 {
                     this.StatusText = "No serial ports found - plug in an interface or use Select Device.";
@@ -2145,31 +2104,17 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
                 }
 
                 portUsed = portName;
-
-                if (this.SelectedDeviceType == null)
-                {
-                    this.StatusText = $"Detecting device on {portName}...";
-                    _device = await DeviceFactory.AutoDetectSerialDevice(portName, _logger);
-                }
-                else
-                {
-                    this.StatusText = $"Opening {this.SelectedDeviceType} on {portName}...";
-                    _device = DeviceFactory.CreateSerialDevice(portName, this.SelectedDeviceType, _logger);
-                }
-
-                if (_device == null)
-                {
-                    this.StatusText = $"No supported interface found on {portName}.";
-                    return;
-                }
             }
 
-            if (!await _device.Initialize())
+            DeviceChoice choice = new(false, this.UseJ2534, portName, this.SelectedDeviceType, this.SelectedJ2534Device, this.Enable4x);
+            OpenResult opened = await DeviceOpener.OpenAsync(choice, _logger, s => this.StatusText = s);
+            if (opened.Device == null)
             {
-                this.StatusText = $"Could not initialize {_device.GetDeviceType()}.";
-                this.ReleaseFailedConnection();
+                this.StatusText = opened.Problem ?? "Could not open the device.";
                 return;
             }
+
+            _device = opened.Device;
 
             Protocol protocol = new();
             ToolPresentNotifier notifier = new(_device, protocol, _logger);
