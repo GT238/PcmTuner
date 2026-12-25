@@ -7,6 +7,10 @@ Each entry names where the feature lives and what it does.
 
 - **Flasher > PCM Recovery > Read... and Write...** run PCM Hammer's recovery commands for a PCM stuck in its boot loader. Both always ask first (Read says it uploads a kernel and changes nothing; Write says it writes the whole flash without detecting the PCM and can leave it unusable), then PCM Hammer asks for the PCM type and the file. Only VPW types are supported, as upstream.
 
+## 2026-12-25 (no built-in catalogue)
+
+- **The Tuner no longer ships with a catalogue address.** The online catalogue was off by default but pointed at the Tuning Files archive; now Configuration > Settings > Online catalogue has an empty address box, and Use Online Catalogue and Identify BIN in Catalogue say so until the person adds one and allows it. The Tuner is then never responsible for what a catalogue holds. An address saved by earlier versions (the built-in one) is cleared on first load, with the catalogue switched off.
+
 ## 2026-12-25 (interface chip in the header)
 
 - **The Tuner and Suite header show the chosen interface** (for example "OBDX Pro on COM3"), as the standalone Logger's header does, next to the connection state. Clicking it opens Device Connection.

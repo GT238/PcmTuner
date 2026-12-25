@@ -24,19 +24,33 @@ namespace PcmSuite.Tuning.Core.Models
         /// </summary>
         public bool UseCatalogue { get; set; } = false;
 
-        /// <summary>The archive's index.json. Only https (or a loopback address) is accepted.</summary>
-        public string CatalogueUrl { get; set; } = "https://gt238.github.io/Tuning-Files/catalog/index.json";
+        /// <summary>The catalogue's index.json that the person has chosen to trust. Empty until they add one: the Tuner ships with no catalogue address, so it is never responsible for what a catalogue holds. Only https (or a loopback address) is accepted.</summary>
+        public string CatalogueUrl { get; set; } = "";
+
+        // Earlier versions saved this address as a built-in default. It was never the person's own choice, so it is cleared.
+        private const string FormerDefaultCatalogueUrl = "https://gt238.github.io/Tuning-Files/catalog/index.json";
 
         private static string FilePath =>
             Path.Combine(AppPaths.DataFolder, "settings.json");
 
-        public static AppSettings Load()
+        public static AppSettings Load() => LoadFrom(FilePath);
+
+        /// <summary>Reads the settings from a given file (the tests use it); a missing or unreadable file gives the defaults.</summary>
+        public static AppSettings LoadFrom(string filePath)
         {
             try
             {
-                if (File.Exists(FilePath))
-                    return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath))
-                           ?? new AppSettings();
+                if (File.Exists(filePath))
+                {
+                    var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(filePath)) ?? new AppSettings();
+                    if (string.Equals(loaded.CatalogueUrl, FormerDefaultCatalogueUrl, StringComparison.OrdinalIgnoreCase))
+                    {
+                        loaded.CatalogueUrl = "";
+                        loaded.UseCatalogue = false;
+                    }
+
+                    return loaded;
+                }
             }
             catch { }
             return new AppSettings();

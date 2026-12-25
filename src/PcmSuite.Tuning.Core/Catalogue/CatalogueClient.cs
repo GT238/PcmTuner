@@ -14,7 +14,6 @@ public sealed record CatalogueLoad(CatalogueIndex? Index, bool FromCache, string
 /// </summary>
 public sealed class CatalogueClient
 {
-    public const string DefaultIndexUrl = "https://gt238.github.io/Tuning-Files/catalog/index.json";
 
     /// <summary>Larger than any P01/P59 BIN (1 MiB) and the index; a bigger response is not what this expects.</summary>
     private const long MaxBytes = 8 * 1024 * 1024;

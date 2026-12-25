@@ -2302,6 +2302,12 @@ public partial class MainWindowViewModel : ViewModelBase
     private void ToggleCatalogue()
     {
         var settings = PcmSuite.Tuning.Core.Models.AppSettings.Load();
+        if (!settings.UseCatalogue && string.IsNullOrWhiteSpace(settings.CatalogueUrl))
+        {
+            Notify("There is no catalogue address yet. Add one under Configuration > Settings > Catalogue first; the Tuner contacts nothing until you do.");
+            return;
+        }
+
         settings.UseCatalogue = !settings.UseCatalogue;
         settings.Save();
         Log(settings.UseCatalogue
@@ -2322,6 +2328,12 @@ public partial class MainWindowViewModel : ViewModelBase
         if (!settings.UseCatalogue)
         {
             Notify("The online catalogue is off. Turn it on in Tools > Use Online Catalogue; nothing is contacted until you do.");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(settings.CatalogueUrl))
+        {
+            Notify("There is no catalogue address yet. Add one under Configuration > Settings > Catalogue.");
             return;
         }
 
