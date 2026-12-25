@@ -246,6 +246,32 @@ public partial class MainWindow : Window
         doc.SetSelection(anchor.Row, anchor.Column, cell.Value.Row, cell.Value.Column);
     }
 
+    /// <summary>Shift + an arrow key (or Home, End, Page Up, Page Down) stretches the cell selection, the way dragging with the mouse does.</summary>
+    private void TableGrid_OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (!e.KeyModifiers.HasFlag(KeyModifiers.Shift) || e.KeyModifiers.HasFlag(KeyModifiers.Control)) return;
+        if (e.Source is TextBox) return; // a cell being edited keeps its own keys
+        if (sender is not DataGrid grid || grid.DataContext is not TableDocumentViewModel doc) return;
+        var (dRow, dColumn) = e.Key switch
+        {
+            Key.Up => (-1, 0),
+            Key.Down => (1, 0),
+            Key.Left => (0, -1),
+            Key.Right => (0, 1),
+            Key.PageUp => (-10, 0),
+            Key.PageDown => (10, 0),
+            Key.Home => (0, -100000),
+            Key.End => (0, 100000),
+            _ => (0, 0)
+        };
+        if (dRow == 0 && dColumn == 0) return;
+        doc.ExtendSelectionBy(dRow, dColumn);
+        var active = doc.SelectionActiveCell;
+        if (active.Row >= 0 && active.Row < doc.Rows.Count && active.Column + 1 < grid.Columns.Count)
+            grid.ScrollIntoView(doc.Rows[active.Row], grid.Columns[active.Column + 1]);
+        e.Handled = true;
+    }
+
     private void TableGrid_OnPointerReleased(object? sender, PointerReleasedEventArgs e) =>
         _selectionAnchor = null;
 
@@ -483,6 +509,7 @@ public partial class MainWindow : Window
                 grid.AddHandler(PointerPressedEvent, TableGrid_OnPointerPressed, both, true);
                 grid.AddHandler(PointerMovedEvent, TableGrid_OnPointerMoved, both, true);
                 grid.AddHandler(PointerReleasedEvent, TableGrid_OnPointerReleased, both, true);
+                grid.AddHandler(KeyDownEvent, TableGrid_OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
             }
             RebuildGridColumns(grid);
             ApplyFit(grid);
