@@ -131,6 +131,8 @@
                     <base:SettingsSection Title="Options" Order="130">
                         <StackPanel Spacing="8">
                             <CheckBox Content="Auto s_tart logging" IsChecked="{Binding AutoStartLogging}"/>
+                            <CheckBox Content="Connect when the program _starts" IsChecked="{Binding ConnectOnLaunch}"
+                                      ToolTip.Tip="Connect to the chosen interface as soon as the program opens, like the WinForms logger."/>
 
                             <!-- Record by itself while a condition holds (the Uno logger's auto-save). -->
                             <TextBlock Text="Auto-save: record only while" Margin="0,6,0,0"

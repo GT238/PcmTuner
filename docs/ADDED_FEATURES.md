@@ -3,6 +3,12 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25 (the Logger can connect when the program starts)
+
+- **New option "Connect when the program starts"** in the Logger's Settings (Options). The WinForms logger connects at startup; now the Avalonia one can too.
+- **Defaults differ by program.** On in the standalone PcmLogger, off in the Suite and the Tuner (so the Flasher page and the adapter are not taken without a click). A choice you make is remembered and wins.
+- A failed connect only shows its reason in the status line. Nothing connects when the interface is set to None.
+
 ## 2026-12-24 (picker and hint fixes in the Suite)
 
 - **The Logger's device picker knows when the flasher has the adapter.** Test and Auto Detect are greyed out then, as they already are in the Flasher's picker when the Logger holds it, instead of failing on a busy port.

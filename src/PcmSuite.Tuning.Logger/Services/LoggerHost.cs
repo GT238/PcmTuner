@@ -55,7 +55,8 @@ public sealed class LoggerHost : IDeviceUser
 
     /// <param name="logger">The Logger view-model to host.</param>
     /// <param name="owner">The window that owns dialogs (the Device Connection picker).</param>
-    public LoggerHost(MainWindowViewModel logger, Func<Window?> owner)
+    /// <param name="connectOnLaunchByDefault">Whether to connect at startup until the person chooses otherwise.</param>
+    public LoggerHost(MainWindowViewModel logger, Func<Window?> owner, bool connectOnLaunchByDefault = false)
     {
         Logger = logger;
         _owner = owner;
@@ -76,6 +77,11 @@ public sealed class LoggerHost : IDeviceUser
         // An interface chosen in the flasher becomes the Logger's choice too (it is remembered; nothing connects).
         DeviceChoices.Chosen += OnDeviceChosen;
         Menu = BuildMenu();
+
+        // Connect at startup when that is chosen (or is this program's default); a failed connect just says why in the status line.
+        logger.ApplyConnectOnLaunchDefault(connectOnLaunchByDefault);
+        if (logger.ConnectOnLaunch && !logger.NoInterface && MainWindowViewModel.DevicesAvailable)
+            Dispatcher.UIThread.Post(async () => { try { await logger.ConnectCommand.ExecuteAsync(null); } catch (Exception) { /* shown in the status line */ } }, DispatcherPriority.Background);
 
         // The first tab is the hidden Settings page, so start on Parameters once the view is on screen.
         Dispatcher.UIThread.Post(() => SelectTab("Parameters"), DispatcherPriority.Loaded);
