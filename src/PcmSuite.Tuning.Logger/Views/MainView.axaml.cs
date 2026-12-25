@@ -371,7 +371,7 @@ public partial class MainView : UserControl
             vm.SelectedJ2534Device,
             vm.Enable4x,
             vm.NoInterface,
-            vm.IsConnected);
+            vm.IsConnected || (vm.AdapterHeldElsewhere?.Invoke() ?? false));
         await dialog.ShowDialog(owner);
 
         if (dialog.Accepted)

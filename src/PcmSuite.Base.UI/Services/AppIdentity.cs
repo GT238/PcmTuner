@@ -24,6 +24,6 @@ public static class AppIdentity
 
     /// <summary>The tool tip on the greyed-out read and write commands.</summary>
     public static string FlashHint => Name == "PcmSuite"
-        ? "Reading and writing the PCM is not built into PcmSuite yet. Use PCM Hammer for now."
+        ? "Use the Flasher page (Read PCM, Write PCM) to read or write the PCM."
         : "Reading and writing the PCM is available only in the standalone PCM Hammer or in PcmSuite.";
 }
