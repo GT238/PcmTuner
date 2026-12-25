@@ -145,9 +145,38 @@ public partial class TableDocumentViewModel : ViewModelBase
             Rows[row].Values[column].IsLive = true;
     }
 
+    // The corner a selection was started from and the corner that moves when it is stretched (with the mouse or Shift + arrow keys).
+    private int _anchorRow, _anchorColumn, _activeRow, _activeColumn;
+
+    /// <summary>Stretches the selection from where it was started by the given number of rows and columns (what Shift + an arrow key does). Stops at the edges of the table.</summary>
+    public void ExtendSelectionBy(int rowDelta, int columnDelta)
+    {
+        if (Table.RowCount == 0 || Table.ColumnCount == 0) return;
+        // A selection made some other way (a click, a paste, an edit) starts from its own top-left corner.
+        var known = _anchorRow >= SelectionStartRow && _anchorRow <= SelectionEndRow
+                    && _anchorColumn >= SelectionStartColumn && _anchorColumn <= SelectionEndColumn
+                    && _activeRow >= SelectionStartRow && _activeRow <= SelectionEndRow
+                    && _activeColumn >= SelectionStartColumn && _activeColumn <= SelectionEndColumn;
+        if (!known)
+        {
+            _anchorRow = _activeRow = SelectionStartRow;
+            _anchorColumn = _activeColumn = SelectionStartColumn;
+        }
+        var row = (int)Math.Clamp((long)_activeRow + rowDelta, 0, Table.RowCount - 1);
+        var column = (int)Math.Clamp((long)_activeColumn + columnDelta, 0, Table.ColumnCount - 1);
+        SetSelection(_anchorRow, _anchorColumn, row, column);
+    }
+
+    /// <summary>The cell the stretched selection currently ends on (so the grid can scroll to it).</summary>
+    public (int Row, int Column) SelectionActiveCell => (_activeRow, _activeColumn);
+
     public void SetSelection(int row1, int col1, int row2, int col2)
     {
         if (Table.RowCount == 0 || Table.ColumnCount == 0) return;
+        _anchorRow = Math.Clamp(row1, 0, Table.RowCount - 1);
+        _anchorColumn = Math.Clamp(col1, 0, Table.ColumnCount - 1);
+        _activeRow = Math.Clamp(row2, 0, Table.RowCount - 1);
+        _activeColumn = Math.Clamp(col2, 0, Table.ColumnCount - 1);
         var r1 = Math.Clamp(Math.Min(row1, row2), 0, Table.RowCount - 1);
         var r2 = Math.Clamp(Math.Max(row1, row2), 0, Table.RowCount - 1);
         var c1 = Math.Clamp(Math.Min(col1, col2), 0, Table.ColumnCount - 1);

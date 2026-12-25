@@ -3,6 +3,11 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25 (keyboard selection in tables)
+
+- **Shift + arrow keys (and Home, End, Page Up, Page Down) stretch the cell selection** in a table grid, the way dragging with the mouse does. Before, they only highlighted rows, so Selected Cells, Smooth and Interpolate acted on a single cell. A cell being edited keeps its own keys.
+- **The Add an Amount box (and every other one-line prompt) takes typing as soon as it opens**, with the suggested value selected, and Enter confirms it.
+
 ## 2026-12-25 (PCM Recovery)
 
 - **Flasher > PCM Recovery > Read... and Write...** run PCM Hammer's recovery commands for a PCM stuck in its boot loader. Both always ask first (Read says it uploads a kernel and changes nothing; Write says it writes the whole flash without detecting the PCM and can leave it unusable), then PCM Hammer asks for the PCM type and the file. Only VPW types are supported, as upstream.
