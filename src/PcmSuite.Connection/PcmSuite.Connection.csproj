@@ -10,6 +10,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <!-- PCM Hammer's own credits page, read from PCM Hammer's sources, not copied. -->
+    <AvaloniaResource Include="$(PcmHammerDir)Apps\UI\Shared\credits.html" Link="Credits\PcmHammer-credits.html" />
     <ProjectReference Include="..\PcmSuite.Base.UI\PcmSuite.Base.UI.csproj" />
     <ProjectReference Include="$(PcmHammerDir)Apps/PcmLibrary/PcmLibrary.csproj" />
   </ItemGroup>

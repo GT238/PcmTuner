@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25 (credits in PcmHammer)
+
+- **The standalone PcmHammer's Credits window was empty.** Only the Logger added PCM Hammer's credits page; the flasher did not. Now the page ("PCM Hammer and PCM Logger", read from PCM Hammer's own sources) is added by whichever of the two a program hosts, once (`PcmHammerCredits` in the connection library).
+
 ## 2026-12-25 (connection library, part 2)
 
 - **The Logger no longer talks to the device layer directly.** Picking a default serial port and opening the auxiliary-bus interface now go through `PcmSuite.Connection` (`DeviceLists.PreferredPort`, `DeviceOpener.CreateAsync`), like the main connection.

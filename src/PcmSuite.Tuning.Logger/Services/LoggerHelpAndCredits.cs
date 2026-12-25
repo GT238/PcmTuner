@@ -19,13 +19,6 @@ public static class LoggerHelpAndCredits
         _registered = true;
 
         HelpCatalog.Add(new HelpPart("The Logger", HelpView.ReadManual));
-        CreditsCatalog.Add(new CreditsPart("PCM Hammer and PCM Logger", ReadHammerCredits));
-    }
-
-    private static string ReadHammerCredits()
-    {
-        using var stream = Avalonia.Platform.AssetLoader.Open(new Uri("avares://PcmSuite.Tuning.Logger/Credits/PcmHammer-credits.html"));
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
+        PcmSuite.Connection.PcmHammerCredits.Register();
     }
 }
