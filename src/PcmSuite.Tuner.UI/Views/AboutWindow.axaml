@@ -35,7 +35,7 @@
         <TextBlock Grid.Row="1" Grid.Column="0" Text="UI" Classes="micro-label" />
         <TextBlock Grid.Row="1" Grid.Column="1" Text="Avalonia 12 / FluentAvalonia" FontSize="12" />
         <TextBlock Grid.Row="2" Grid.Column="0" Text="STATUS" Classes="micro-label" />
-        <TextBlock Grid.Row="2" Grid.Column="1" Text="Edits BIN files; it does not write to a vehicle. Use your flash tool for that."
+        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="StatusText" Text="Edits BIN files."
                    FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" TextWrapping="Wrap" />
       </Grid>
 

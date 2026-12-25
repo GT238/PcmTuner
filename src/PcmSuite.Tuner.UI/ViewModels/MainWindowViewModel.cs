@@ -264,7 +264,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (_image is null)
         {
-            Log("Open a calibration first to see its details.");
+            Notify("Open a calibration first to see its details.");
             return;
         }
         var checks = PcmSuite.Tune.ChecksumService.Validate(_image.Bytes);
@@ -360,7 +360,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task ExportDataAsync()
     {
-        if (_image is null) { Log("Open a calibration first."); return; }
+        if (_image is null) { Notify("Open a calibration first."); return; }
         var path = SaveTextFilePicker is null ? null
             : await SaveTextFilePicker("Export Data to Text File", System.IO.Path.GetFileNameWithoutExtension(ActiveFileName) + "_data.txt");
         if (string.IsNullOrWhiteSpace(path)) { Log("Data export cancelled."); return; }
@@ -380,7 +380,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task ExportNotesAsync()
     {
-        if (_image is null) { Log("Open a calibration first."); return; }
+        if (_image is null) { Notify("Open a calibration first."); return; }
         var notes = Services.TableNotes.For(_image.BinPath);
         if (notes.Count == 0)
         {
@@ -415,7 +415,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task ReviewBeforeSavingAsync()
     {
-        if (_image is null) { Log("Open a calibration first."); return; }
+        if (_image is null) { Notify("Open a calibration first."); return; }
         FlushEditsIntoImage();
         PcmSuite.Tune.SaveReviewResult review;
         try { review = await RunSaveReviewAsync(_image); }
@@ -442,7 +442,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task CheckChecksumsAsync()
     {
-        if (_image is null) { Log("Open a calibration first."); return; }
+        if (_image is null) { Notify("Open a calibration first."); return; }
         FlushEditsIntoImage();
         var copy = (byte[])_image.Bytes.Clone();
         var (report, gm) = await Task.Run(() => (PcmSuite.Tune.ChecksumService.Validate(copy),
@@ -493,7 +493,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task VeWizardAsync()
     {
-        if (_image is null) { Log("Open a calibration first."); return; }
+        if (_image is null) { Notify("Open a calibration first."); return; }
         if (SelectedDocument is not { Item: { } xdfItem } doc)
         {
             Log("Open the table to correct first (for example the main VE table).");
@@ -792,7 +792,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task CopySegmentsAsync()
     {
-        if (_image is null) { Log("Open a calibration first."); return; }
+        if (_image is null) { Notify("Open a calibration first."); return; }
         if (ShowSegmentSwapDialog is null) return;
         FlushEditsIntoImage();
         var model = new PcmSuite.Tune.SegmentSwapViewModel(ActiveFileName, _image.Bytes);
@@ -824,7 +824,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task SaveSegmentsAsync()
     {
-        if (_image is null) { Log("Open a calibration first."); return; }
+        if (_image is null) { Notify("Open a calibration first."); return; }
         if (ShowSegmentExportDialog is null) return;
         FlushEditsIntoImage();
         await ShowSegmentExportDialog(new PcmSuite.Tune.SegmentExportViewModel(ActiveFileName, (byte[])_image.Bytes.Clone()));
@@ -901,7 +901,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task BulkEditDefinitionAsync()
     {
-        if (_image is null) { Log("Open a calibration first."); return; }
+        if (_image is null) { Notify("Open a calibration first."); return; }
         if (ShowBulkEditDialog is null) return;
         var options = await ShowBulkEditDialog();
         if (options is null || options.IsEmpty) return;
@@ -950,7 +950,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task CreateDefinitionFromBinAsync()
     {
-        if (_image is null) { Log("Open a calibration first."); return; }
+        if (_image is null) { Notify("Open a calibration first."); return; }
         var image = _image;
         var bytes = image.Bytes;
         Log("Looking for the tables in the code of this BIN...");
@@ -985,7 +985,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task FindTablesFromSimilarBinAsync()
     {
-        if (_image is null) { Log("Open a calibration first."); return; }
+        if (_image is null) { Notify("Open a calibration first."); return; }
         if (ShowFindTablesDialog is null) return;
         var image = _image;
         var selection = await ShowFindTablesDialog(image.Bytes, image.BinPath, image.Definition.Items.Count);
@@ -1001,7 +1001,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task NewTableDefinitionAsync()
     {
-        if (_image is null) { Log("Open a calibration first, then a new table can be described for it."); return; }
+        if (_image is null) { Notify("Open a calibration first, then a new table can be described for it."); return; }
         if (ShowDefinitionEditor is null) return;
         var image = _image;
         var draft = PcmSuite.Tune.DefinitionDraft.Blank(SelectedDocument?.Item?.Category ?? "Other");
@@ -1015,7 +1015,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task ExportDefinitionsAsync()
     {
-        if (_image is null) { Log("Open a calibration first."); return; }
+        if (_image is null) { Notify("Open a calibration first."); return; }
         if (SaveCsvFilePicker is null) return;
         var path = await SaveCsvFilePicker(System.IO.Path.GetFileNameWithoutExtension(_image.XdfPath) + ".csv");
         if (string.IsNullOrWhiteSpace(path)) return;
@@ -1036,7 +1036,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task ImportDefinitionsAsync()
     {
-        if (_image is null) { Log("Open a calibration first, then definitions can be imported for it."); return; }
+        if (_image is null) { Notify("Open a calibration first, then definitions can be imported for it."); return; }
         if (OpenCsvFilePicker is null) return;
         var image = _image;
         var path = await OpenCsvFilePicker();
@@ -1099,7 +1099,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task ShowHexViewAsync()
     {
-        if (_image is null) { Log("Open a calibration first."); return; }
+        if (_image is null) { Notify("Open a calibration first."); return; }
         var item = SelectedDocument?.Item;
         if (ShowHexDialog != null)
             await ShowHexDialog(_image.Bytes, System.IO.Path.GetFileName(_image.BinPath), item is null ? null : (uint)item.Address, item?.Name);
@@ -1123,7 +1123,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task CheckDefinitionAsync()
     {
-        if (_image is null) { Log("Open a calibration first, then its definition can be checked against it."); return; }
+        if (_image is null) { Notify("Open a calibration first, then its definition can be checked against it."); return; }
         var image = _image;
         Log("Checking the definition against the code of this BIN...");
         PcmSuite.Tune.DefinitionCheckResult? result;
@@ -1178,7 +1178,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task SaveDefinitionIntoXdfAsync()
     {
-        if (_image is null) { Log("Open a calibration first."); return; }
+        if (_image is null) { Notify("Open a calibration first."); return; }
         if (string.IsNullOrWhiteSpace(_image.XdfPath) || !System.IO.File.Exists(_image.XdfPath))
         {
             Log("These definitions did not come from an XDF file, so there is nothing to patch. Use Save as My Definition.");
@@ -1224,7 +1224,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task SaveMyDefinitionAsync()
     {
-        if (_image is null) { Log("Open a calibration first."); return; }
+        if (_image is null) { Notify("Open a calibration first."); return; }
         try
         {
             var tables = _image.Definition.Tables.ToList();
@@ -1459,7 +1459,7 @@ public partial class MainWindowViewModel : ViewModelBase
             var os = DetectOs(image);
             ActiveFileName = System.IO.Path.GetFileName(binPath);
             OsInfo = $"OS: {os}";
-            ControllerInfo = $"Controller: {os} P01 (GM PCM)";
+            ControllerInfo = $"Controller: {os} {PcmSuite.Tune.ChecksumService.FamilyName(image.Bytes) ?? "PCM"} (GM PCM)";
             var vinText = ReadVinItems(image).Select(v => v.Text).FirstOrDefault(t => t.Length == 17 && !t.Contains('?'));
             VinInfo = vinText != null ? $"VIN: {vinText}" : "VIN: not stored in BIN";
 
@@ -1702,7 +1702,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (_image is null)
         {
-            Log("Open a calibration first, then load a compare calibration.");
+            Notify("Open a calibration first, then load a compare calibration.");
             return;
         }
 
@@ -2152,7 +2152,7 @@ public partial class MainWindowViewModel : ViewModelBase
             .FirstOrDefault(n => string.Equals(n.Address, answer.Trim(), StringComparison.OrdinalIgnoreCase));
         if (node is null)
         {
-            Log($"No parameter found at address {answer}.");
+            Notify($"No parameter found at address {answer}.");
             return;
         }
         SelectedNode = node;
@@ -2244,7 +2244,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (_calibrationPath is null)
         {
-            Log("Open a BIN first, or use Open BIN with XDF.");
+            Notify("Open a BIN first, or use Open BIN with XDF.");
             return;
         }
 
@@ -2314,14 +2314,14 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (_image is null)
         {
-            Log("Open a BIN first.");
+            Notify("Open a BIN first.");
             return;
         }
 
         var settings = PcmSuite.Tuning.Core.Models.AppSettings.Load();
         if (!settings.UseCatalogue)
         {
-            Log("The online catalogue is off. Turn it on in Tools > Use Online Catalogue; nothing is contacted until you do.");
+            Notify("The online catalogue is off. Turn it on in Tools > Use Online Catalogue; nothing is contacted until you do.");
             return;
         }
 
@@ -2536,6 +2536,13 @@ public partial class MainWindowViewModel : ViewModelBase
         SelectedDocument = doc;
         SelectedTab = doc;
         Log($"Opened table: {node.Name}");
+    }
+
+    /// <summary>Tells the person something they need to see now (a command that cannot run yet), in a small window as well as the Output Log, which may not be on screen.</summary>
+    private void Notify(string message)
+    {
+        Log(message);
+        if (ShowInfoDialog != null) _ = ShowInfoDialog("PcmTuner", message);
     }
 
     private void Log(string message)

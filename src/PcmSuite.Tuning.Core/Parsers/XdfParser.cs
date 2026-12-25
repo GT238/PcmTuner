@@ -175,7 +175,8 @@ namespace PcmSuite.Tuning.Core.Parsers
             try
             {
                 // Write a byte-cleaned temp file that MSXML can tolerate
-                cleanTmp = WriteByteCleaned(xdfPath);
+                try { cleanTmp = WriteByteCleaned(xdfPath); }
+                catch (Exception) when (!StartsLikeXml(xdfPath)) { throw NotXmlMessage(); }
 
                 // The cleaned text is often valid XML already. Load it with .NET's own parser first, which works
                 // on every platform; MSXML below exists only on Windows.
@@ -217,8 +218,31 @@ namespace PcmSuite.Tuning.Core.Parsers
                 if (cleanTmp != null) try { System.IO.File.Delete(cleanTmp); } catch { }
             }
 
+            if (!StartsLikeXml(xdfPath)) throw NotXmlMessage();
+
             throw new System.Xml.XmlException(
                 $"Could not parse XDF — all strategies failed. Last: {msxmlDiag}");
+        }
+
+        static System.Xml.XmlException NotXmlMessage() => new(
+            "This definition is not an XML XDF: the file starts with binary data, so it is probably a protected or older TunerPro definition. "
+            + "Open it in TunerPro and save an unprotected copy, or use another definition for this BIN.");
+
+        /// <summary>True when the first characters of the file (after a byte order mark and white space) are an XML tag.</summary>
+        public static bool StartsLikeXml(string path)
+        {
+            try
+            {
+                using var stream = File.OpenRead(path);
+                var head = new byte[64];
+                int n = stream.Read(head, 0, head.Length);
+                int i = 0;
+                if (n >= 3 && head[0] == 0xEF && head[1] == 0xBB && head[2] == 0xBF) i = 3;
+                else if (n >= 2 && ((head[0] == 0xFF && head[1] == 0xFE) || (head[0] == 0xFE && head[1] == 0xFF))) i = 2;
+                while (i < n && (head[i] == (byte)' ' || head[i] == (byte)'\t' || head[i] == (byte)'\r' || head[i] == (byte)'\n' || head[i] == 0)) i++;
+                return i < n && head[i] == (byte)'<';
+            }
+            catch (IOException) { return true; }
         }
 
         /// <summary>
