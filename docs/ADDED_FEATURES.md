@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25 (Bus Monitor)
+
+- **Flasher > Bus Monitor...** opens PCM Hammer's passive bus monitor from the Flasher menu (Suite and PcmHammer). It only listens; the usual question appears only when the Logger has the adapter and would have to let go of it.
+
 ## 2026-12-25 (log folder default)
 
 - **A program's default log folder is no longer saved as the person's choice.** The Tuner, Suite and PcmLogger each set where recordings go at start-up, which wrote that folder into the shared `%APPDATA%\PCMLogger\settings.json` and replaced a folder chosen earlier. `ApplyLogFolderDefault` now uses the saved folder when there is one and otherwise applies the default without saving it.
