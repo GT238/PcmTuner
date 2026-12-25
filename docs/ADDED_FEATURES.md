@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25 (interface chip in the header)
+
+- **The Tuner and Suite header show the chosen interface** (for example "OBDX Pro on COM3"), as the standalone Logger's header does, next to the connection state. Clicking it opens Device Connection.
+
 ## 2026-12-25 (User Defined Key)
 
 - **Flasher > User Defined Key...** sets a key of your own for the next operations in the session, with a check mark while one is set; choosing it again removes the key. It runs PCM Hammer's own command, so it needs the adapter once to have a vehicle to attach the key to.
