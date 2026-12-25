@@ -28,16 +28,16 @@ public sealed class SegmentExportWindow : Window
         var heading = new TextBlock { Text = "SAVE SEGMENTS TO FILES - " + model.BinName, FontSize = 16, FontWeight = FontWeight.ExtraBold };
         heading[!TextBlock.ForegroundProperty] = this.GetResourceObservable("AccentBrightBrush").ToBinding();
 
-        var all = new Button { Content = "TICK ALL" }; all.Click += (_, _) => { _model.SelectAll(); Refresh(); };
-        var none = new Button { Content = "CLEAR", Classes = { "ghost" } }; none.Click += (_, _) => { _model.SelectNone(); Refresh(); };
-        var selection = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Name = "SelectionText", Text = _model.Selection };
-        _selection = selection;
+        var all = new Button { Content = "TICK ALL" }; all.Click += (_, _) => _model.SelectAll();
+        var none = new Button { Content = "CLEAR", Classes = { "ghost" } }; none.Click += (_, _) => _model.SelectNone();
+        // The count comes straight from the model, which says when it changes (copying it by hand ran before the tick had reached the model).
+        var selection = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Name = "SelectionText" };
+        selection.Bind(TextBlock.TextProperty, new Binding("Selection"));
 
         var list = new ItemsControl { ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<SegmentExportRow>((r, _) =>
         {
             var check = new CheckBox { Content = r?.Name, FontWeight = FontWeight.SemiBold, DataContext = r };
             check.Bind(Avalonia.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding("IsSelected") { Mode = BindingMode.TwoWay });
-            check.IsCheckedChanged += (_, _) => Refresh();
             return new StackPanel { Margin = new Thickness(0, 4), Children =
             {
                 check,
@@ -64,10 +64,6 @@ public sealed class SegmentExportWindow : Window
         dock.Children.Add(new ScrollViewer { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = list });
         Content = new Border { Margin = new Thickness(10), Padding = new Thickness(18), Classes = { "panel" }, Child = dock };
     }
-
-    private readonly TextBlock? _selection;
-
-    private void Refresh() { if (_selection != null) _selection.Text = _model.Selection; }
 
     private async Task SaveAsync()
     {

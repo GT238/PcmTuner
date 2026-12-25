@@ -3,6 +3,11 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25 (Save Segments count, header with a project open)
+
+- **Save Segments to Files** now shows the right "N of M segment(s) ticked" as you tick (it ran one tick behind).
+- **The header chips shrink to fit** when a project chip is shown, instead of running over the program name and the interface chip.
+
 ## 2026-12-25 (keyboard selection in tables)
 
 - **Shift + arrow keys (and Home, End, Page Up, Page Down) stretch the cell selection** in a table grid, the way dragging with the mouse does. Before, they only highlighted rows, so Selected Cells, Smooth and Interpolate acted on a single cell. A cell being edited keeps its own keys.
