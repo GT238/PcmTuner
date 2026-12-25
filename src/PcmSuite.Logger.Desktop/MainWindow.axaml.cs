@@ -27,7 +27,7 @@ public partial class MainWindow : Window
             _logger.StatusText = "Reading values from a PCM is available on Windows for now.";
 
         DataContext = _logger;   // the header chips and the Connect button bind to the Logger
-        var host = new LoggerHost(_logger, () => this);
+        var host = new LoggerHost(_logger, () => this, connectOnLaunchByDefault: true);
         LiveHost.Content = host.View;
 
         Menu.ModuleMenus.Add(host.Menu);

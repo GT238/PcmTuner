@@ -334,6 +334,16 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
     // Start logging automatically once connected and a profile is open (the "Options" section).
     [ObservableProperty] private bool _autoStartLogging = true;
 
+    /// <summary>Connect to the chosen interface when the program starts.</summary>
+    [ObservableProperty] private bool _connectOnLaunch;
+
+    /// <summary>Called by the host with its default for <see cref="ConnectOnLaunch"/>; a choice the person has saved wins.</summary>
+    public void ApplyConnectOnLaunchDefault(bool hostDefault)
+    {
+        _connectOnLaunch = _settings.ConnectOnLaunch ?? hostDefault;
+        this.OnPropertyChanged(nameof(this.ConnectOnLaunch));
+    }
+
     // A short description of the chosen interface, shown in the Devices section.
     [ObservableProperty] private string _deviceSummary = "No device selected.";
 
@@ -935,6 +945,10 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
             case nameof(this.ShowPids):
             case nameof(this.ShowZoom):
             case nameof(this.AutoStartLogging):
+            case nameof(this.ConnectOnLaunch):
+                _settings.ConnectOnLaunch = this.ConnectOnLaunch;
+                _settings.Save();
+                break;
             case nameof(this.LogFolder):
                 _settings.ShowDebug = this.ShowDebug;
                 _settings.ShowDashboard = this.ShowDashboard;

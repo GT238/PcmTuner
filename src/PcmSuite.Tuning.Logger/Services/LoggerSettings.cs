@@ -97,6 +97,9 @@ public class LoggerSettings
     /// <summary>Start reading as soon as the PCM is found, as the WinForms logger does by default.</summary>
     public bool AutoStartLogging { get; set; } = true;
 
+    /// <summary>Connect to the chosen interface when the program starts, as the WinForms logger does. Null until the person chooses, so each program can have its own default (on in the standalone PcmLogger, off in the Suite and the Tuner).</summary>
+    public bool? ConnectOnLaunch { get; set; }
+
     /// <summary>Where recordings are written; empty means the default (the user's Documents folder).</summary>
     public string LogFolder { get; set; } = string.Empty;
 
