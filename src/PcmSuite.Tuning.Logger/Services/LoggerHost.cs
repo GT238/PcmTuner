@@ -69,6 +69,7 @@ public sealed class LoggerHost : IDeviceUser
         // The Logger and the flasher share one adapter: whoever connects second makes the first let go.
         logger.BeforeConnectAsync = () => DeviceArbiter.AcquireAsync(this);
         logger.BeforeConnectRefusal = () => DeviceArbiter.Refusal;
+        logger.AdapterHeldElsewhere = () => DeviceArbiter.HeldByAnother(this);
         // Greyed out while the flasher is in the middle of an operation, with the reason.
         DeviceArbiter.Register(this);
         DeviceArbiter.BusyChanged += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => Logger.AdapterBusyReason = DeviceArbiter.BusyReasonFor(this));

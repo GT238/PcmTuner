@@ -3,6 +3,11 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-24 (picker and hint fixes in the Suite)
+
+- **The Logger's device picker knows when the flasher has the adapter.** Test and Auto Detect are greyed out then, as they already are in the Flasher's picker when the Logger holds it, instead of failing on a busy port.
+- **The greyed-out Read and Write buttons in the Suite's Tuner now point to the Flasher page** instead of saying the feature is not built yet.
+
 ## 2026-12-24 (one connection library)
 
 - **The Logger and the Flasher open the adapter through the same code.** The new `src/PcmSuite.Connection` library holds the port and J2534 lists, the driver check, the picker's Auto Detect and Test (`PcmDeviceProbe`) and `DeviceOpener`, which opens and initializes a chosen interface. Before this, the Logger and the Flasher each had their own copy.

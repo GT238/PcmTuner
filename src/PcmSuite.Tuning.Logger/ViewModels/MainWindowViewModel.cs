@@ -1969,6 +1969,9 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
     /// <summary>What to tell the person when <see cref="BeforeConnectAsync"/> said no.</summary>
     public Func<string?>? BeforeConnectRefusal { get; set; }
 
+    /// <summary>True when another part of the host (the flasher) has the adapter open. The device picker cannot Test or Auto Detect then.</summary>
+    public Func<bool>? AdapterHeldElsewhere { get; set; }
+
     /// <summary>A connect that opened the adapter but got no further: close it again, so the port is free for the next try instead of "Access to the path is denied".</summary>
     private void ReleaseFailedConnection()
     {
