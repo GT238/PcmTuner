@@ -86,3 +86,18 @@ Found while running the Suite on a P01 (Logger connect, Read Properties through 
 - [ ] Two local branches not merged: `feature/chart-follows-new-value` and `feature/live-release-text`. Merge or delete.
 - [ ] Remove the `PcmTuner-wt` worktree and the scratch builds when finished.
 
+## 4. Menu and button audit (25 December 2026) - started, not finished
+
+**Done so far**
+- Suite: every top-level menu opened and read (File, Edit, View, Configuration, Logger, Tuner, Flasher, Tools, Help); Configuration > Settings and Device Connection; Flasher > Flasher Screen and Read Properties (takeover confirmation, read, Logger reconnect); Tuner > Calibration Details and Check Checksums with a real BIN and XDF loaded (P59 test file, matching the Hammer test data).
+- Phone (Galaxy S25 Ultra, `adb`): the installed PCM Logger and PCMHammer Android apps (built 17 December) start, show their tabs (Live, Params, Dash, Monitors, DTCs, Debug, Help; Results, Help, Credits, Debug) and the Flasher's command list, and log no crash. No interface was in range, so Logger says "No supported interface found" and the Flasher "OBDX Pro device not found". They are PCM Hammer's own apps and do not use our libraries.
+- Not done: the rest of the Tuner menu (Review Before Saving, Table Properties, Edit Table Definition, VE Wizard, Segments, Selected Cells, Favorites), the Tools items on a loaded BIN (Compare, Difference Report, Identify BIN, Hex View, Tire/Gear/VSS Wizard), File items with a real project, Edit, the Logger pages in the Suite and every button on them with a live PCM, and the same pass in the standalone Tuner, Logger and PcmHammer. My scripted clicks on dialogs were stopped by the tool's safety check, so each dialog has to be opened and closed one at a time.
+
+**Found**
+- [ ] Nothing visible happens for some Tools items when no calibration is loaded: Compare Tune Files, Difference Report, Hex View and the Tire/Gear/VSS Wizard. The reason ("Open a calibration first...") only goes to the Output Log tab, which may not be on screen. Show it where the person is looking (a message box or the status line).
+- [ ] 12 of the 20 XDFs in the Tuning Files catalogue are not XML (all 11 in `GM/512K-PCM`, which are binary), and the Tuner says only "Could not parse XDF - all strategies failed. Last: Microsoft.XMLDOM: A name contained an invalid character." Say plainly that the file is not an XML XDF, and decide whether the catalogue should hold files the Tuner cannot open.
+- [ ] The Controller chip and Calibration Details say "P01 (GM PCM)" for the P59 test file (12592433, 1 MiB), while Check Checksums says P59. Check what the chip calls each family.
+- [ ] Esc does not close the Tuner dialogs (Calibration Details, Check Checksums); only their Close button or X does.
+- [ ] "Use Online Catalogue (on/off)" and "Download File from the Web" were not run (they contact the network).
+- [ ] Android: both installed apps are 17 December builds. Install the current build and repeat the pass with an interface in range.
+
