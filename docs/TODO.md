@@ -64,8 +64,8 @@ Found while running the Suite on a P01 (Logger connect, Read Properties through 
 - [ ] The flasher's Cancel button stays enabled (red) after Read Properties finishes, with nothing running. Check whether upstream does the same.
 - [ ] The Suite's flasher page shows "Version: 0.3.0+d305a94..." while the standalone PcmHammer shows "0.6.0+...". Find where the Suite's build takes its version from.
 - [ ] The Suite's and the Tuner's header shows no interface chip ("OBDX Pro on COM3"), unlike the standalone Logger. Decide whether the middle slot should show it.
-- [ ] The Tuner toolbar's Read ECU and Write Cal stay greyed in the Suite, although the Flasher is in it (`AppIdentity.CanFlash` is never set). Wire them to the Flasher page, or hide them.
-- [ ] There is no menu item for Read Properties (WinForms calls it Identify PCM); only the button on the Flasher page.
+- [x] (By design: tooltip points to the Flasher page.) The Tuner toolbar's Read ECU and Write Cal stay greyed in the Suite, although the Flasher is in it (`AppIdentity.CanFlash` is never set). Wire them to the Flasher page, or hide them.
+- [x] There is no menu item for Read Properties (WinForms calls it Identify PCM); only the button on the Flasher page.
 - [ ] The Logger and the Flasher still keep two saved device choices, kept in step by `DeviceChoices`. One saved choice would finish the shared connection.
 - [ ] The Suite and the standalone PcmLogger share `%APPDATA%\PCMLogger\settings.json`, so a Logger setting changed in one shows in the other. Probably right (it is the same logger), but worth saying in the manual.
 

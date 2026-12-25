@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25 (Identify PCM menu item)
+
+- **Flasher > Identify PCM (Read Properties)** runs the same command as the Read Properties button, as the WinForms program offers under Identify PCM. It is greyed while another operation holds the adapter.
+
 ## 2026-12-25 (fixes from the menu and button check)
 
 - **About** says what the app really does: the Suite's About mentions the Flasher; the standalone Tuner's says it does not read or write the PCM.
