@@ -155,6 +155,15 @@
       </shell:ShellHeader.CenterContent>
       <shell:ShellHeader.RightContent>
         <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <!-- The chosen interface, as the Logger's own header shows it; clicking it opens Device Connection. -->
+          <Button Padding="0" Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
+                  Command="{Binding DeviceConnectionCommand}" Cursor="Hand"
+                  ToolTip.Tip="{Binding Scanner.Logger.DeviceSummary}">
+            <Border Classes="chip chip-cyan">
+              <TextBlock Text="{Binding Scanner.Logger.DeviceSummary}" Classes="mono" FontSize="11" MaxWidth="240"
+                         TextTrimming="CharacterEllipsis" Foreground="{DynamicResource CyanBrightBrush}" />
+            </Border>
+          </Button>
           <Border Classes="chip" Classes.chip-danger="{Binding Scanner.IsDisconnected}" Padding="10,6"
                   VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
