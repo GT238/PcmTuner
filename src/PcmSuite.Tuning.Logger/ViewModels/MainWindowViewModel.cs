@@ -337,11 +337,15 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
     /// <summary>Connect to the chosen interface when the program starts.</summary>
     [ObservableProperty] private bool _connectOnLaunch;
 
+    private bool _applyingConnectDefault;
+
     /// <summary>Called by the host with its default for <see cref="ConnectOnLaunch"/>; a choice the person has saved wins.</summary>
     public void ApplyConnectOnLaunchDefault(bool hostDefault)
     {
-        _connectOnLaunch = _settings.ConnectOnLaunch ?? hostDefault;
-        this.OnPropertyChanged(nameof(this.ConnectOnLaunch));
+        // Set through the property, but without saving: a program's default must not become the person's saved choice.
+        _applyingConnectDefault = true;
+        try { this.ConnectOnLaunch = _settings.ConnectOnLaunch ?? hostDefault; }
+        finally { _applyingConnectDefault = false; }
     }
 
     // A short description of the chosen interface, shown in the Devices section.
@@ -946,6 +950,7 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
             case nameof(this.ShowZoom):
             case nameof(this.AutoStartLogging):
             case nameof(this.ConnectOnLaunch):
+                if (_applyingConnectDefault) break;
                 _settings.ConnectOnLaunch = this.ConnectOnLaunch;
                 _settings.Save();
                 break;

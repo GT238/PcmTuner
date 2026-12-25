@@ -52,3 +52,37 @@ Also done:
 - [x] A match proves each segment is genuine GM, not that the segments were shipped together. A whole segment swapped in from another
   genuine calibration still matches. The segment swap screen says so (`SegmentSwapGuard.GmCheckNote`), as do the segment list in
   Check checksums and the Tuner's manual.
+
+## 3. Open items from the four-program check (25 December 2026)
+
+Found while running the Suite on a P01 (Logger connect, Read Properties through the takeover, Logger reconnect), launching the standalone Tuner, Logger and PcmHammer, and comparing menus with the WinForms programs. Read only throughout.
+
+**Fixed in the check:**
+- [x] The standalone Logger did not connect at launch after the Suite had run once: the Suite's default ("off") was saved as the person's choice. Fixed in `feature/connect-default-fix`.
+
+**Wiring and behaviour to look at:**
+- [ ] The flasher's Cancel button stays enabled (red) after Read Properties finishes, with nothing running. Check whether upstream does the same.
+- [ ] The Suite's flasher page shows "Version: 0.3.0+d305a94..." while the standalone PcmHammer shows "0.6.0+...". Find where the Suite's build takes its version from.
+- [ ] The Suite's and the Tuner's header shows no interface chip ("OBDX Pro on COM3"), unlike the standalone Logger. Decide whether the middle slot should show it.
+- [ ] The Tuner toolbar's Read ECU and Write Cal stay greyed in the Suite, although the Flasher is in it (`AppIdentity.CanFlash` is never set). Wire them to the Flasher page, or hide them.
+- [ ] There is no menu item for Read Properties (WinForms calls it Identify PCM); only the button on the Flasher page.
+- [ ] The Logger and the Flasher still keep two saved device choices, kept in step by `DeviceChoices`. One saved choice would finish the shared connection.
+- [ ] The Suite and the standalone PcmLogger share `%APPDATA%\PCMLogger\settings.json`, so a Logger setting changed in one shows in the other. Probably right (it is the same logger), but worth saying in the manual.
+
+**Parity with the WinForms programs (menu level only):**
+- [ ] PcmHammer's flasher view-model has Bus Monitor, PCM Recovery read and write, and User Defined Key commands that our Flasher screen and menu do not offer. WinForms has all three.
+- [ ] The WinForms Logger's other items (Clear Log, Open Log Folder, auxiliary bus, profiles, dashboard, debug, units, Record, Save Log) are all present. A feature-by-feature comparison with a real session has not been done.
+
+**Mobile:**
+- [ ] The phone was not found (`adb devices` is empty and Windows lists no phone). Turn on USB debugging and allow this computer, then run the Android Logger and Flasher on it. The Android apps are PCM Hammer's own and do not use our libraries, so our changes cannot reach them; the Hammer workflow builds them and is green.
+
+**Carried over:**
+- [ ] The Park to Drive AFR (Stoich) equation in definition (3) at 0xC878: check against another XDF.
+- [ ] `DesktopBluetoothPorts` from upstream PR #225.
+- [ ] PcmLoggerApp in the release workflow (when you tag a release).
+- [ ] PCM Hammer's operation dialogs are still its own windows. Restyle them once the code shares a repository.
+- [ ] The UI write-up in `docs/ui-overview` (not committed) and the note to Antus.
+- [ ] A `SuiteTest` project for the bench-test scripts.
+- [ ] Two local branches not merged: `feature/chart-follows-new-value` and `feature/live-release-text`. Merge or delete.
+- [ ] Remove the `PcmTuner-wt` worktree and the scratch builds when finished.
+
