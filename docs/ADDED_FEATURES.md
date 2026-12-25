@@ -3,6 +3,14 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25 (fixes from the menu and button check)
+
+- **About** says what the app really does: the Suite's About mentions the Flasher; the standalone Tuner's says it does not read or write the PCM.
+- **Esc closes a dialog** in every app (any window that has an owner; main windows are left alone). Installed once from `ThemeSettings.Apply` in `DialogEscape.cs`.
+- **Tools items with nothing to act on now say so in a dialog** (Compare, Difference Report, Hex View, Identify BIN in Catalogue when the online catalogue is off, Go To Address with no match), not only in the Output Log. The Tire / Gear / VSS Wizard item had no wizard behind it and is removed.
+- **The Controller chip names the real family** (P59 is no longer shown as P01), through `ChecksumService.FamilyName`.
+- **A definition that is not an XML XDF says so**: "This definition is not an XML XDF ... protected or older TunerPro definition" instead of "all strategies failed". Files that clean up and load are unaffected.
+
 ## 2026-12-25 (help in PcmHammer)
 
 - **The standalone PcmHammer's Help window was empty.** The flasher now adds PCM Hammer's own help page ("The Flasher", read from PCM Hammer's sources) to the Help window. The Suite shows it too, next to the Logger's manual.

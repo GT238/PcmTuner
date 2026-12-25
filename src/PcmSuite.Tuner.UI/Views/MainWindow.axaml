@@ -251,7 +251,6 @@
         <MenuItem Header="Identify BIN in Catalogue" Command="{Binding IdentifyInCatalogueCommand}" />
         <Separator />
         <MenuItem Header="Hex View..." Command="{Binding ShowHexViewCommand}" />
-        <MenuItem Header="Tire / Gear / VSS Wizard..." />
         <Separator />
         <MenuItem Header="Options..." Command="{Binding ShowLiveCommand}" CommandParameter="Settings" />
       </shell:ShellMenu.ToolsItems>

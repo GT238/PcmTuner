@@ -101,11 +101,11 @@ Run in the Suite on a P01 (OBDX Pro, read only) and on the phone. The Suite carr
 - Android: install the current build and repeat with an interface in range.
 
 **Found**
-- [ ] About PcmSuite still says "Edits BIN files; it does not write to a vehicle. Use your flash tool for that." The Suite has a Flasher now.
-- [ ] Some Tools items give no feedback on the screen where you are: with no calibration loaded, Compare Tune Files, Difference Report, Hex View and the Tire/Gear/VSS Wizard do nothing visible; Identify BIN in Catalogue says "The online catalogue is off..." only in the Output Log. With a BIN loaded, the Tire/Gear/VSS Wizard still did nothing (no dialog, no log line), and Edit > Go To Address did nothing. Show a message where the person is looking.
-- [ ] 12 of the 20 XDFs in the Tuning Files catalogue are not XML (all 11 in `GM/512K-PCM`, which are binary), and the Tuner says only "Could not parse XDF - all strategies failed. Last: Microsoft.XMLDOM: A name contained an invalid character." Say plainly that the file is not an XML XDF, and decide whether the catalogue should hold files the Tuner cannot open.
-- [ ] The Controller chip and Calibration Details say "P01 (GM PCM)" for the P59 test file (12592433, 1 MiB), while Check Checksums says P59. Check what the chip calls each family.
-- [ ] Esc does not close the Tuner's dialogs; only Close or the X does.
+- [x] About PcmSuite still says "Edits BIN files; it does not write to a vehicle. Use your flash tool for that." The Suite has a Flasher now.
+- [x] Some Tools items give no feedback on the screen where you are: with no calibration loaded, Compare Tune Files, Difference Report, Hex View and the Tire/Gear/VSS Wizard do nothing visible; Identify BIN in Catalogue says "The online catalogue is off..." only in the Output Log. With a BIN loaded, the Tire/Gear/VSS Wizard still did nothing (no dialog, no log line), and Edit > Go To Address did nothing. Show a message where the person is looking.
+- [x] 12 of the 20 XDFs in the Tuning Files catalogue are not XML (all 11 in `GM/512K-PCM`, which are binary), and the Tuner says only "Could not parse XDF - all strategies failed. Last: Microsoft.XMLDOM: A name contained an invalid character." Say plainly that the file is not an XML XDF, and decide whether the catalogue should hold files the Tuner cannot open.
+- [x] The Controller chip and Calibration Details say "P01 (GM PCM)" for the P59 test file (12592433, 1 MiB), while Check Checksums says P59. Check what the chip calls each family.
+- [x] Esc does not close the Tuner's dialogs; only Close or the X does.
 - [ ] The Flasher's "Version:" line in the Suite shows the Suite's version (0.3.0), not PCM Hammer's (the standalone shows 0.6.0).
 - [ ] While a Flasher confirmation is open, the Suite's main window still reports as the active window, so an unattended script cannot tell a dialog is open. Only matters for test scripts.
 

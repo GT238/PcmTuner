@@ -108,6 +108,7 @@ public static class ThemeSettings
     {
         var app = Application.Current;
         if (app is null) return;
+        DialogEscape.Install();
         bool classic = style == Classic;
 
         // Ignition is the plain Dark/Light variants. Classic uses its own variants, which cannot be "follow the system",

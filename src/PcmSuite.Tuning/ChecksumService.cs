@@ -21,6 +21,13 @@ public static class ChecksumService
         return type is PcmType.P01 or PcmType.P59;
     }
 
+    /// <summary>The family PCM Hammer identifies the image as ("P59", "P04 early"), or null when it does not recognise it.</summary>
+    public static string? FamilyName(byte[] image)
+    {
+        PcmType type = new FileValidator(image, new CaptureLogger()).GetFileType();
+        return type == PcmType.Undefined ? null : type.ToString().Replace("_Early", " early").Replace('_', ' ');
+    }
+
     /// <summary>Check an image without changing it.</summary>
     public static ChecksumReport Validate(byte[] image)
     {
