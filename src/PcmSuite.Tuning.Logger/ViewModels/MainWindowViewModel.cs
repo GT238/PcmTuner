@@ -2113,7 +2113,7 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
             string? portName = null;
             if (!this.UseJ2534)
             {
-                portName = this.SelectedPortName ?? PickSerialPort();
+                portName = this.SelectedPortName ?? DeviceLists.PreferredPort();
                 if (portName == null)
                 {
                     this.StatusText = "No serial ports found - plug in an interface or use Select Device.";
@@ -3503,9 +3503,9 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
             {
                 this.AuxiliaryStatus = $"Opening {wanted.Describe()}...";
 
-                device = await Task.Run(() => wanted.Category == DeviceConstants.DeviceCategoryJ2534
-                    ? DeviceFactory.CreateJ2534Device(wanted.J2534DeviceType, _logger)
-                    : DeviceFactory.CreateSerialDevice(wanted.SerialPort, wanted.SerialPortDeviceType, _logger));
+                bool auxJ2534 = wanted.Category == DeviceConstants.DeviceCategoryJ2534;
+                device = await Task.Run(() => DeviceOpener.CreateAsync(
+                    new DeviceChoice(false, auxJ2534, auxJ2534 ? null : wanted.SerialPort, auxJ2534 ? null : wanted.SerialPortDeviceType, auxJ2534 ? wanted.J2534DeviceType : null, false), _logger));
 
                 if (device == null || !await device.Initialize())
                 {
@@ -3654,24 +3654,6 @@ public partial class MainWindowViewModel : ViewModelBase, PcmSuite.Base.UI.Servi
             }
         });
     }
-
-    private static string? PickSerialPort()
-    {
-        List<SerialPortInfo> ports = PortDiscovery.GetPorts(NullLogger).ToList();
-        if (ports.Count == 0)
-        {
-            return null;
-        }
-
-        // Prefer a USB CDC / ACM device (the OBDX and similar) over a legacy ttyS* port.
-        SerialPortInfo? preferred = ports.FirstOrDefault(p =>
-            (p.PortName ?? string.Empty).IndexOf("ACM", StringComparison.OrdinalIgnoreCase) >= 0 ||
-            (p.PortName ?? string.Empty).IndexOf("USB", StringComparison.OrdinalIgnoreCase) >= 0);
-
-        return (preferred ?? ports[0]).PortName;
-    }
-
-    private static readonly ILogger NullLogger = new StatusLogger(_ => { }, _ => { });
 
     private static IStorageProvider? GetStorageProvider()
     {

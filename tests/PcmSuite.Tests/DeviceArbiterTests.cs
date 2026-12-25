@@ -1,4 +1,4 @@
-using PcmSuite.Base.UI.Services;
+using PcmSuite.Connection;
 using Xunit;
 
 namespace PcmSuite.Tests;

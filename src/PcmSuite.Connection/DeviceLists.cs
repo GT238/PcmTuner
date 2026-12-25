@@ -21,4 +21,17 @@ public static class DeviceLists
         try { return J2534DeviceFinder.FindInstalledJ2534DLLs(logger).Select(d => d.Name).ToList(); }
         catch (Exception) { return Array.Empty<string>(); }
     }
+
+    /// <summary>The serial port to use when none was chosen: a USB or ACM one (an OBDX and similar) before a legacy port. Null when no serial port is present.</summary>
+    public static string? PreferredPort()
+    {
+        List<SerialPortInfo> ports = PortDiscovery.GetPorts(new SilentLogger()).ToList();
+        if (ports.Count == 0) return null;
+
+        SerialPortInfo? preferred = ports.FirstOrDefault(p =>
+            (p.PortName ?? string.Empty).IndexOf("ACM", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            (p.PortName ?? string.Empty).IndexOf("USB", StringComparison.OrdinalIgnoreCase) >= 0);
+
+        return (preferred ?? ports[0]).PortName;
+    }
 }

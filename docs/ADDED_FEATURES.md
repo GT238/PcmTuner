@@ -3,6 +3,11 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25 (connection library, part 2)
+
+- **The Logger no longer talks to the device layer directly.** Picking a default serial port and opening the auxiliary-bus interface now go through `PcmSuite.Connection` (`DeviceLists.PreferredPort`, `DeviceOpener.CreateAsync`), like the main connection.
+- **The adapter arbiter moved into the library** (`DeviceArbiter` and `IDeviceUser`, which decide whether the Logger or the Flasher has the adapter). Nothing changes in how they behave.
+
 ## 2026-12-25 (the Logger can connect when the program starts)
 
 - **New option "Connect when the program starts"** in the Logger's Settings (Options). The WinForms logger connects at startup; now the Avalonia one can too.
