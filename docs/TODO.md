@@ -77,6 +77,7 @@ Found while running the Suite on a P01 (Logger connect, Read Properties through 
 - [ ] The phone was not found (`adb devices` is empty and Windows lists no phone). Turn on USB debugging and allow this computer, then run the Android Logger and Flasher on it. The Android apps are PCM Hammer's own and do not use our libraries, so our changes cannot reach them; the Hammer workflow builds them and is green.
 
 **Carried over:**
+- [ ] A build from the repository contains no PCM kernels unless `Kernels\build` is populated first (they are built with `Kernels\BuildAll.cmd`, not committed), and then Read PCM, Write PCM and PCM Recovery fail with "Failed to load kernel from file". Found in the Recovery bench test. Add a kernel-build step to the release process, and check that the release packages carry the Kernels folder. Also: `PcmSuite.Hammer.UI.csproj` has the kernel block twice.
 - [ ] The Park to Drive AFR (Stoich) equation in definition (3) at 0xC878: check against another XDF.
 - [ ] `DesktopBluetoothPorts` from upstream PR #225.
 - [ ] PcmLoggerApp in the release workflow (when you tag a release).
