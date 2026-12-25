@@ -15,7 +15,7 @@ public static class SimpleHtml
         string text = Regex.Replace(html, @"(?is)<(head|script|style)\b.*?</\1>", "");
         text = Regex.Replace(text, @"(?is)<!--.*?-->", "");
         text = Regex.Replace(text, @"(?is)<a\b[^>]*?href\s*=\s*""([^""]*)""[^>]*>(.*?)</a>", m => $"[{Inline(m.Groups[2].Value)}]({m.Groups[1].Value})");
-        text = Regex.Replace(text, @"(?is)<(b|strong)\b[^>]*>(.*?)</\1>", m => $"**{m.Groups[2].Value.Trim()}**");
+        text = Regex.Replace(text, @"(?is)<(b|strong)\b[^>]*>(.*?)</\1>", m => m.Groups[2].Value.Contains("](") ? m.Groups[2].Value.Trim() : $"**{m.Groups[2].Value.Trim()}**");   // the Markdown view does not draw a link inside bold
         text = Regex.Replace(text, @"(?is)<code\b[^>]*>(.*?)</code>", m => $"`{m.Groups[1].Value}`");
         text = Regex.Replace(text, @"(?is)<h([1-6])\b[^>]*>(.*?)</h\1>", m =>
             "\n\n" + new string('#', Math.Min(4, int.Parse(m.Groups[1].Value) + headingLevelOffset)) + " " + Inline(m.Groups[2].Value) + "\n\n");

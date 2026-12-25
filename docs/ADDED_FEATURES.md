@@ -3,6 +3,11 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25 (help in PcmHammer)
+
+- **The standalone PcmHammer's Help window was empty.** The flasher now adds PCM Hammer's own help page ("The Flasher", read from PCM Hammer's sources) to the Help window. The Suite shows it too, next to the Logger's manual.
+- Links inside bold text (the OBDX Pro Store link) now show as links in the Help and Credits windows instead of raw text.
+
 ## 2026-12-25 (credits in PcmHammer)
 
 - **The standalone PcmHammer's Credits window was empty.** Only the Logger added PCM Hammer's credits page; the flasher did not. Now the page ("PCM Hammer and PCM Logger", read from PCM Hammer's own sources) is added by whichever of the two a program hosts, once (`PcmHammerCredits` in the connection library).
