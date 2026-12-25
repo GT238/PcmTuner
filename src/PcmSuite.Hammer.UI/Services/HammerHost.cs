@@ -323,6 +323,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
     public IAsyncRelayCommand WriteFullFlashCommand { get; private set; } = null!;
     public IAsyncRelayCommand BruteForceUnlockCommand { get; private set; } = null!;
     public IAsyncRelayCommand HaltKernelCommand { get; private set; } = null!;
+    public IAsyncRelayCommand BusMonitorCommand { get; private set; } = null!;
 
     private void BuildOperations()
     {
@@ -338,6 +339,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
         WriteOsCalibrationBootCommand = Operation(Flasher.WriteOSCalibrationBootCommand, "Write OS, Calibration & Boot", "This changes the operating system, calibration and boot block in the PCM's flash. A failed or interrupted write can leave the PCM unusable." + powerNote, "Write", true, true);
         WriteFullFlashCommand = Operation(Flasher.WriteFullFlashCloneCommand, "Write Full Flash (Clone)", "This rewrites the whole flash of the PCM. A failed or interrupted write can leave the PCM unusable." + powerNote, "Write", true, true);
         BruteForceUnlockCommand = Operation(Flasher.BruteForceUnlockCommand, "Brute Force Unlock", "Brute Force Unlock tries keys on the PCM to find the one that unlocks it. It can take a long time." + powerNote, "Continue", true, true);
+        BusMonitorCommand = Operation(Flasher.OpenBusMonitorCommand, "Bus Monitor", "Bus Monitor listens to the bus and shows the raw messages. It sends nothing to the PCM.", "Open", false, false);
         HaltKernelCommand = Operation(Flasher.HaltRunningKernelCommand, "Halt Running Kernel", "Halt Running Kernel tells a kernel that is running in the PCM to stop.", "Halt", false, true);
     }
 
@@ -377,6 +379,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
                 new Separator(),
                 Item("_Test File Checksums...", Flasher.TestFileChecksumsCommand),
                 Item("Brute Force _Unlock...", BruteForceUnlockCommand),
+                Item("_Bus Monitor...", BusMonitorCommand),
                 new Separator(),
                 Item("_Halt Running Kernel", HaltKernelCommand),
                 new Separator(),
