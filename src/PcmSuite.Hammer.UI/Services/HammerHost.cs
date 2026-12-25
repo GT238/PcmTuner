@@ -324,6 +324,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
     public IAsyncRelayCommand BruteForceUnlockCommand { get; private set; } = null!;
     public IAsyncRelayCommand HaltKernelCommand { get; private set; } = null!;
     public IAsyncRelayCommand BusMonitorCommand { get; private set; } = null!;
+    public IAsyncRelayCommand UserDefinedKeyCommand { get; private set; } = null!;
 
     private void BuildOperations()
     {
@@ -340,6 +341,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
         WriteFullFlashCommand = Operation(Flasher.WriteFullFlashCloneCommand, "Write Full Flash (Clone)", "This rewrites the whole flash of the PCM. A failed or interrupted write can leave the PCM unusable." + powerNote, "Write", true, true);
         BruteForceUnlockCommand = Operation(Flasher.BruteForceUnlockCommand, "Brute Force Unlock", "Brute Force Unlock tries keys on the PCM to find the one that unlocks it. It can take a long time." + powerNote, "Continue", true, true);
         BusMonitorCommand = Operation(Flasher.OpenBusMonitorCommand, "Bus Monitor", "Bus Monitor listens to the bus and shows the raw messages. It sends nothing to the PCM.", "Open", false, false);
+        UserDefinedKeyCommand = Operation(Flasher.UserDefinedKeyCommand, "User Defined Key", "A user-defined key replaces the PCM's usual unlock key for the next operations in this session. Choosing it again removes the key.", "Continue", false, false);
         HaltKernelCommand = Operation(Flasher.HaltRunningKernelCommand, "Halt Running Kernel", "Halt Running Kernel tells a kernel that is running in the PCM to stop.", "Halt", false, true);
     }
 
@@ -360,6 +362,14 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
     {
         MenuItem Item(string header, System.Windows.Input.ICommand command) => new() { Header = header, Command = command };
 
+        // A check mark that follows whether a key is set; choosing it again removes the key.
+        MenuItem KeyItem()
+        {
+            var item = new MenuItem { Header = "User Defined _Key...", Command = UserDefinedKeyCommand, ToggleType = MenuItemToggleType.CheckBox };
+            item.Bind(MenuItem.IsCheckedProperty, new Avalonia.Data.Binding(nameof(Flasher.IsUserDefinedKeySet)) { Source = Flasher, Mode = Avalonia.Data.BindingMode.OneWay });
+            return item;
+        }
+
         return new MenuItem
         {
             Header = "_Flasher",
@@ -379,6 +389,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
                 new Separator(),
                 Item("_Test File Checksums...", Flasher.TestFileChecksumsCommand),
                 Item("Brute Force _Unlock...", BruteForceUnlockCommand),
+                KeyItem(),
                 Item("_Bus Monitor...", BusMonitorCommand),
                 new Separator(),
                 Item("_Halt Running Kernel", HaltKernelCommand),

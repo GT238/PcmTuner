@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25 (User Defined Key)
+
+- **Flasher > User Defined Key...** sets a key of your own for the next operations in the session, with a check mark while one is set; choosing it again removes the key. It runs PCM Hammer's own command, so it needs the adapter once to have a vehicle to attach the key to.
+
 ## 2026-12-25 (Bus Monitor)
 
 - **Flasher > Bus Monitor...** opens PCM Hammer's passive bus monitor from the Flasher menu (Suite and PcmHammer). It only listens; the usual question appears only when the Logger has the adapter and would have to let go of it.

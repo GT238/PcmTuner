@@ -70,7 +70,7 @@ Found while running the Suite on a P01 (Logger connect, Read Properties through 
 - [ ] The Suite and the standalone PcmLogger share `%APPDATA%\PCMLogger\settings.json`, so a Logger setting changed in one shows in the other. Probably right (it is the same logger), but worth saying in the manual.
 
 **Parity with the WinForms programs (menu level only):**
-- [ ] PcmHammer's flasher view-model has PCM Recovery read and write and User Defined Key commands (Bus Monitor is now in the Flasher menu) that our Flasher screen and menu do not offer. WinForms has all three.
+- [ ] PcmHammer's flasher view-model has PCM Recovery read and write commands (Bus Monitor and User Defined Key are now in the Flasher menu) that our Flasher screen and menu do not offer. WinForms has all three.
 - [ ] The WinForms Logger's other items (Clear Log, Open Log Folder, auxiliary bus, profiles, dashboard, debug, units, Record, Save Log) are all present. A feature-by-feature comparison with a real session has not been done.
 
 **Mobile:**
