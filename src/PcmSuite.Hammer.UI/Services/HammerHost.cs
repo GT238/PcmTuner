@@ -325,6 +325,8 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
     public IAsyncRelayCommand HaltKernelCommand { get; private set; } = null!;
     public IAsyncRelayCommand BusMonitorCommand { get; private set; } = null!;
     public IAsyncRelayCommand UserDefinedKeyCommand { get; private set; } = null!;
+    public IAsyncRelayCommand RecoveryReadCommand { get; private set; } = null!;
+    public IAsyncRelayCommand RecoveryWriteCommand { get; private set; } = null!;
 
     private void BuildOperations()
     {
@@ -342,6 +344,8 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
         BruteForceUnlockCommand = Operation(Flasher.BruteForceUnlockCommand, "Brute Force Unlock", "Brute Force Unlock tries keys on the PCM to find the one that unlocks it. It can take a long time." + powerNote, "Continue", true, true);
         BusMonitorCommand = Operation(Flasher.OpenBusMonitorCommand, "Bus Monitor", "Bus Monitor listens to the bus and shows the raw messages. It sends nothing to the PCM.", "Open", false, false);
         UserDefinedKeyCommand = Operation(Flasher.UserDefinedKeyCommand, "User Defined Key", "A user-defined key replaces the PCM's usual unlock key for the next operations in this session. Choosing it again removes the key.", "Continue", false, false);
+        RecoveryReadCommand = Operation(Flasher.RecoveryReadCommand, "PCM Recovery Read", "PCM Recovery is for a PCM that is stuck in its boot loader and cannot be identified. Recovery Read asks you for the PCM type, uploads a kernel and reads the flash into a file, without detecting the PCM first." + readNote, "Continue", false, true);
+        RecoveryWriteCommand = Operation(Flasher.RecoveryWriteCommand, "PCM Recovery Write", "PCM Recovery is for a PCM that is stuck in its boot loader and cannot be identified. Recovery Write asks you for a file and the PCM type, then writes the whole flash without detecting or checking the PCM first. A wrong file or type, or an interrupted write, can leave the PCM unusable." + powerNote, "Continue", true, true);
         HaltKernelCommand = Operation(Flasher.HaltRunningKernelCommand, "Halt Running Kernel", "Halt Running Kernel tells a kernel that is running in the PCM to stop.", "Halt", false, true);
     }
 
@@ -387,6 +391,11 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
                 Item("Write _OS, Calibration & Boot", WriteOsCalibrationBootCommand),
                 Item("Write _Full Flash (Clone)", WriteFullFlashCommand),
                 new Separator(),
+                new MenuItem
+                {
+                    Header = "PC_M Recovery",
+                    ItemsSource = new object[] { Item("_Read...", RecoveryReadCommand), Item("_Write...", RecoveryWriteCommand) },
+                },
                 Item("_Test File Checksums...", Flasher.TestFileChecksumsCommand),
                 Item("Brute Force _Unlock...", BruteForceUnlockCommand),
                 KeyItem(),
