@@ -86,3 +86,26 @@ Found while running the Suite on a P01 (Logger connect, Read Properties through 
 - [ ] Two local branches not merged: `feature/chart-follows-new-value` and `feature/live-release-text`. Merge or delete.
 - [ ] Remove the `PcmTuner-wt` worktree and the scratch builds when finished.
 
+## 4. Menu and button audit (25 December 2026)
+
+Run in the Suite on a P01 (OBDX Pro, read only) and on the phone. The Suite carries the Tuner, Logger and Flasher screens, and the standalone programs use the same screens, so the Suite is the main pass; the standalone programs were launched and their menus read (Tuner, Logger, PcmHammer) but not repeated item by item.
+
+**Checked and working**
+- Suite File, Edit, View, Configuration, Logger, Tuner, Flasher, Tools, Help, Credits and About menus open. Opened and worked: Settings, Device Connection, Flasher Screen, Read Properties (takeover, read, Logger reconnect), the Flasher's Read PCM confirmation (Cancel leaves the Logger logging), Calibration Details, Check Checksums, Review Before Saving, Table Properties, Edit Table Definition, VE Wizard, Hex View, Paste with Multiply, Compare (file dialog), Difference Report (file dialog), Help (tabs The Flasher, The Tuner, The Logger), Credits, About.
+- Logger pages in the Suite with a live connection: Parameters, Live Values, Dashboard (17 gauges), Monitors, Trouble Codes, Debug, Help.
+- Phone (Galaxy S25 Ultra, `adb`): the installed PCM Logger and PCMHammer Android apps (built 17 December) start and every tab opens; no crash in the log. No interface was in range, so they report "No supported interface found" and "OBDX Pro device not found". They are PCM Hammer's own apps and do not use our libraries.
+
+**Not done, on purpose**
+- Write PCM, Test Write, Change VIN, Write Parameters, Write OS/Calibration/Boot, Write Full Flash, Brute Force Unlock and Halt Running Kernel were not opened. Each acts on a connected PCM, and the tool's safety check stopped an unattended run through them. Open each by hand with the PCM disconnected and press Cancel.
+- Verify PCM, Test File Checksums, Save Results/Debug Log, Open/Save Setup, Load Log for Playback, the Record button with data, Segments, Selected Cells, Favorites and Definition submenus, File > Projects and the export items, Use Online Catalogue, Download File from the Web.
+- Android: install the current build and repeat with an interface in range.
+
+**Found**
+- [ ] About PcmSuite still says "Edits BIN files; it does not write to a vehicle. Use your flash tool for that." The Suite has a Flasher now.
+- [ ] Some Tools items give no feedback on the screen where you are: with no calibration loaded, Compare Tune Files, Difference Report, Hex View and the Tire/Gear/VSS Wizard do nothing visible; Identify BIN in Catalogue says "The online catalogue is off..." only in the Output Log. With a BIN loaded, the Tire/Gear/VSS Wizard still did nothing (no dialog, no log line), and Edit > Go To Address did nothing. Show a message where the person is looking.
+- [ ] 12 of the 20 XDFs in the Tuning Files catalogue are not XML (all 11 in `GM/512K-PCM`, which are binary), and the Tuner says only "Could not parse XDF - all strategies failed. Last: Microsoft.XMLDOM: A name contained an invalid character." Say plainly that the file is not an XML XDF, and decide whether the catalogue should hold files the Tuner cannot open.
+- [ ] The Controller chip and Calibration Details say "P01 (GM PCM)" for the P59 test file (12592433, 1 MiB), while Check Checksums says P59. Check what the chip calls each family.
+- [ ] Esc does not close the Tuner's dialogs; only Close or the X does.
+- [ ] The Flasher's "Version:" line in the Suite shows the Suite's version (0.3.0), not PCM Hammer's (the standalone shows 0.6.0).
+- [ ] While a Flasher confirmation is open, the Suite's main window still reports as the active window, so an unattended script cannot tell a dialog is open. Only matters for test scripts.
+
