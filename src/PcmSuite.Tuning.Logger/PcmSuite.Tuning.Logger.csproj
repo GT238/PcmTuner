@@ -15,8 +15,6 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
-    <!-- PCM Hammer's own credits page, read from PCM Hammer's sources, not copied. -->
-    <AvaloniaResource Include="$(PcmHammerDir)Apps\UI\Shared\credits.html" Link="Credits\PcmHammer-credits.html" />
   </ItemGroup>
 
   <ItemGroup>

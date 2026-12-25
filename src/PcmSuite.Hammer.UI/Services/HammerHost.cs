@@ -100,6 +100,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
                 DeviceArbiter.NotifyBusyChanged();
             }
         };
+        PcmHammerCredits.Register();
         DeviceArbiter.Register(this);
         DeviceArbiter.BusyChanged += () => Dispatcher.UIThread.Post(() => { foreach (IAsyncRelayCommand operation in _operations) operation.NotifyCanExecuteChanged(); });
         BuildOperations();
