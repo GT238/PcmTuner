@@ -98,7 +98,7 @@ public partial class MainWindow : Window
     {
         PCMLoggerAvalonia.Services.PlatformPaths.ResourceDirectory = System.IO.Path.Combine(AppContext.BaseDirectory, "LiveData");
         var logger = vm.Scanner.Logger;
-        logger.LogFolder = PcmSuite.Tuner.UI.Services.TunerPaths.LiveLogsFolder;
+        logger.ApplyLogFolderDefault(PcmSuite.Tuner.UI.Services.TunerPaths.LiveLogsFolder);
         if (!PCMLoggerAvalonia.ViewModels.MainWindowViewModel.DevicesAvailable)
             logger.StatusText = "Reading values from a PCM is available on Windows for now.";
 
