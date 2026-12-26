@@ -128,6 +128,8 @@
     <!-- Brand strip: the Base owns it; this window fills the middle and the right. -->
     <shell:ShellHeader DockPanel.Dock="Top">
       <shell:ShellHeader.CenterContent>
+        <!-- Shrinks to fit when a project chip and the rest do not all fit between the title and the connection chips, instead of running over them. -->
+        <Viewbox StretchDirection="DownOnly" Stretch="Uniform" Margin="0,0,14,0">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <Border Classes="chip">
             <TextBlock Text="{Binding ActiveFileName}" Classes="mono" FontSize="11" MaxWidth="260"
@@ -152,6 +154,7 @@
                        Foreground="{DynamicResource SubtleTextBrush}" />
           </Border>
         </StackPanel>
+        </Viewbox>
       </shell:ShellHeader.CenterContent>
       <shell:ShellHeader.RightContent>
         <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
