@@ -98,6 +98,25 @@ namespace PcmSuite.Tests
         }
 
         [Fact]
+        public void A_value_ticked_while_viewing_the_chart_brings_that_chart_tab_forward()
+        {
+            MainWindowViewModel vm = ViewModelWithParameters(out List<ParameterRow> rows);
+            List<ParameterRow> usable = rows.Where(r => r.SelectedConversion != null).ToList();
+            foreach (ParameterRow row in usable.Take(6))
+            {
+                row.Enabled = true;
+            }
+
+            vm.SelectedMonitor = vm.Monitors.First();
+            ParameterRow added = usable[6];
+            added.Enabled = true;
+
+            Assert.NotNull(vm.SelectedMonitor);
+            Assert.Contains(vm.SelectedMonitor!.Series, s => s.ParameterId == added.Id);
+            vm.Shutdown();
+        }
+
+        [Fact]
         public void A_recording_is_shown_with_every_one_of_its_columns_and_the_gauges_follow_the_play_head()
         {
             MainWindowViewModel vm = ViewModelWithParameters(out _);

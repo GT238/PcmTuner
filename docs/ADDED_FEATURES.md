@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-26 (Live tab follows a newly ticked value)
+
+- Ticking a value in the **Live** tab while it is logging or showing charts now brings forward the chart tab that holds that value, so it is seen straight away.
+
 ## 2026-12-25 (Tuner Screen menu item, standalone PcmHammer menu)
 
 - The **Tuner** menu in the Suite and the Tuner now starts with **Tuner Screen**, which brings the tables back from the Flasher or Logger page (like **Flasher Screen** in the Flasher menu).
