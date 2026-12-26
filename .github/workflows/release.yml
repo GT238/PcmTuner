@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a tag such as v0.1.0-prototype builds the standalone Tuner for Windows and Linux and attaches both to a GitHub pre-release.
+# Pushing a tag such as v0.1.0-prototype builds the standalone Tuner for Windows and Linux and the standalone Logger (PcmLoggerApp) and attaches them to a GitHub pre-release.
 on:
   push:
     tags: [ 'v*' ]
@@ -40,6 +40,10 @@ jobs:
       - name: Publish the standalone Tuner
         run: dotnet publish src/PcmSuite.Tuner.Desktop --configuration Release -r win-x64 --self-contained -p:DebugType=none -p:DebugSymbols=false -o publish/PcmTuner
 
+      # The Logger on its own (live values, recording, trouble codes, playback).
+      - name: Publish the standalone Logger
+        run: dotnet publish src/PcmSuite.Logger.Desktop --configuration Release -r win-x64 --self-contained -p:DebugType=none -p:DebugSymbols=false -o publish/PcmLogger
+
       - name: Add the licence and the testing guide
         shell: pwsh
         run: |
@@ -50,6 +54,12 @@ jobs:
           Copy-Item docs/TESTING.md publish/PcmTuner/TESTING.txt
           # The graphics libraries bring their own debug symbols (about 100 MB); testers do not need them.
           Get-ChildItem publish/PcmTuner -Recurse -Filter *.pdb | Remove-Item
+          # The Logger: same notices; its launcher is renamed to PcmLogger.exe.
+          Rename-Item publish/PcmLogger/PcmLoggerApp.exe PcmLogger.exe
+          Copy-Item LICENSE publish/PcmLogger/LICENSE.txt
+          Copy-Item THIRD-PARTY-NOTICES.txt publish/PcmLogger/THIRD-PARTY-NOTICES.txt
+          Copy-Item docs/TESTING.md publish/PcmLogger/TESTING.txt
+          Get-ChildItem publish/PcmLogger -Recurse -Filter *.pdb | Remove-Item
 
       # Fails the release if PCM-side images are in the output by any route: embedded in a DLL or as loose files.
       - name: Check that no PCM-side code is included
@@ -60,21 +70,32 @@ jobs:
             Where-Object { $_ -match 'SlaveLibrary|Kernel|Loader|\.bin$' }
           $loose = Get-ChildItem publish/PcmTuner -Recurse -Include *.bin, *.phz
           if ($embedded -or $loose) { throw "PCM-side files in the release: $embedded $loose" }
+          # The same check for the Logger.
+          $dll = (Resolve-Path publish/PcmLogger/PcmLibrary.dll).Path
+          $embedded = [System.Reflection.Assembly]::Load([IO.File]::ReadAllBytes($dll)).GetManifestResourceNames() |
+            Where-Object { $_ -match 'SlaveLibrary|Kernel|Loader|\.bin$' }
+          $loose = Get-ChildItem publish/PcmLogger -Recurse -Include *.bin, *.phz
+          if ($embedded -or $loose) { throw "PCM-side files in the Logger release: $embedded $loose" }
 
       - name: Zip
         shell: pwsh
-        run: Compress-Archive -Path publish/PcmTuner/* -DestinationPath "PcmTuner-${{ github.ref_name }}-win-x64.zip"
+        run: |
+          Compress-Archive -Path publish/PcmTuner/* -DestinationPath "PcmTuner-${{ github.ref_name }}-win-x64.zip"
+          Compress-Archive -Path publish/PcmLogger/* -DestinationPath "PcmLogger-${{ github.ref_name }}-win-x64.zip"
 
       - name: Create the pre-release
         uses: softprops/action-gh-release@v2
         with:
-          files: PcmTuner-${{ github.ref_name }}-win-x64.zip
+          files: |
+            PcmTuner-${{ github.ref_name }}-win-x64.zip
+            PcmLogger-${{ github.ref_name }}-win-x64.zip
           prerelease: true
           generate_release_notes: true
           body: |
             Prototype of the Tuner with the Live tab (PCM Hammer's logger). Editing files needs no adapter and no kernels. The Live tab (Windows) reads values and trouble codes from a PCM and records them; it never writes a PCM's calibration or program, and the one thing it can change is erasing stored trouble codes after you confirm.
             This is the logger-integration line, separate from the standalone Tuner releases.
             Windows: unzip and run `PcmTuner.exe`. Linux (x64): extract the .tar.gz and run `PcmTuner/PcmTuner`.
+            The Logger on its own (live values, recording, trouble codes, playback; no calibration editing) is a separate download: on Windows unzip `PcmLogger-...-win-x64.zip` and run `PcmLogger.exe`; on Linux (x64) extract `PcmLogger-...-linux-x64.tar.gz` and run `PcmLogger/PcmLogger`. J2534 adapters need Windows; on Linux use an adapter's serial port.
             Read `TESTING.txt` first. Source: this repository, built from the commit this tag points at.
 
   # After the Windows job, so that one job creates the release and this one only adds its file. If this fails, the Windows download is unaffected.
@@ -105,8 +126,17 @@ jobs:
       - name: Publish the standalone Tuner
         run: dotnet publish src/PcmSuite.Tuner.Desktop --configuration Release -r linux-x64 --self-contained -p:DebugType=none -p:DebugSymbols=false -o publish/linux/PcmTuner
 
+      - name: Publish the standalone Logger
+        run: dotnet publish src/PcmSuite.Logger.Desktop --configuration Release -r linux-x64 --self-contained -p:DebugType=none -p:DebugSymbols=false -o publish/linux/PcmLogger
+
       - name: Add the licence and the testing guide
         run: |
+          mv publish/linux/PcmLogger/PcmLoggerApp publish/linux/PcmLogger/PcmLogger
+          cp LICENSE publish/linux/PcmLogger/LICENSE.txt
+          cp THIRD-PARTY-NOTICES.txt publish/linux/PcmLogger/THIRD-PARTY-NOTICES.txt
+          cp docs/TESTING.md publish/linux/PcmLogger/TESTING.txt
+          find publish/linux/PcmLogger -name '*.pdb' -delete
+          chmod +x publish/linux/PcmLogger/PcmLogger
           mv publish/linux/PcmTuner/PcmTunerApp publish/linux/PcmTuner/PcmTuner
           cp LICENSE publish/linux/PcmTuner/LICENSE.txt
           cp THIRD-PARTY-NOTICES.txt publish/linux/PcmTuner/THIRD-PARTY-NOTICES.txt
@@ -122,13 +152,22 @@ jobs:
             Where-Object { $_ -match 'SlaveLibrary|Kernel|Loader|\.bin$' }
           $loose = Get-ChildItem publish/linux/PcmTuner -Recurse -Include *.bin, *.phz
           if ($embedded -or $loose) { throw "PCM-side files in the release: $embedded $loose" }
+          $dll = (Resolve-Path publish/linux/PcmLogger/PcmLibrary.dll).Path
+          $embedded = [System.Reflection.Assembly]::Load([IO.File]::ReadAllBytes($dll)).GetManifestResourceNames() |
+            Where-Object { $_ -match 'SlaveLibrary|Kernel|Loader|\.bin$' }
+          $loose = Get-ChildItem publish/linux/PcmLogger -Recurse -Include *.bin, *.phz
+          if ($embedded -or $loose) { throw "PCM-side files in the Logger release: $embedded $loose" }
 
       # A tar.gz keeps the permission to run the program, which a zip would lose.
       - name: Pack
-        run: tar -czf "PcmTuner-${{ github.ref_name }}-linux-x64.tar.gz" -C publish/linux PcmTuner
+        run: |
+          tar -czf "PcmTuner-${{ github.ref_name }}-linux-x64.tar.gz" -C publish/linux PcmTuner
+          tar -czf "PcmLogger-${{ github.ref_name }}-linux-x64.tar.gz" -C publish/linux PcmLogger
 
       - name: Add it to the pre-release
         uses: softprops/action-gh-release@v2
         with:
-          files: PcmTuner-${{ github.ref_name }}-linux-x64.tar.gz
+          files: |
+            PcmTuner-${{ github.ref_name }}-linux-x64.tar.gz
+            PcmLogger-${{ github.ref_name }}-linux-x64.tar.gz
           prerelease: true

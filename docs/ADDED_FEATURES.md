@@ -7,6 +7,10 @@ Each entry names where the feature lives and what it does.
 
 - Ticking a value in the **Live** tab while it is logging or showing charts now brings forward the chart tab that holds that value, so it is seen straight away.
 
+## 2026-12-26 (release workflow adds the Logger)
+
+- Pushing a `v*` tag now also builds the standalone Logger (`PcmLoggerApp`) and attaches `PcmLogger-<tag>-win-x64.zip` and `PcmLogger-<tag>-linux-x64.tar.gz` next to the Tuner downloads. It gets the same licence files and the same check that no PCM-side images are included.
+
 ## 2026-12-25 (Tuner Screen menu item, standalone PcmHammer menu)
 
 - The **Tuner** menu in the Suite and the Tuner now starts with **Tuner Screen**, which brings the tables back from the Flasher or Logger page (like **Flasher Screen** in the Flasher menu).
