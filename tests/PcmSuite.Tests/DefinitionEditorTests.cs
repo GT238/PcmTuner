@@ -82,10 +82,20 @@ public class DefinitionEditorTests
     [InlineData("(X-128)*0.5")]
     [InlineData("X/4+10")]
     [InlineData("(X*0.0001953125)*(28.9647/ref:'Cylinder volume')")]
+    [InlineData("1024/X * Stoich/Stoich")]
     [InlineData("")]
     public void CommonEquations_AreAccepted(string equation)
     {
         Assert.True(TableDefinition.CheckEquation(equation, out string error), error);
+    }
+
+    [Fact]
+    public void ANameDividedByItself_Cancels_ButALoneUnknownNameIsStillRefused()
+    {
+        TableDefinition t = new() { ScalingEquation = "1024/X * Stoich/Stoich" };
+        Assert.Equal(2.0, t.ApplyScaling(512), 9);
+        Assert.False(TableDefinition.CheckEquation("X * Stoich", out _));
+        Assert.False(TableDefinition.CheckEquation("X/Stoich/Stoich", out _));
     }
 
     [Fact]

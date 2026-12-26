@@ -3,6 +3,10 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25 (equation with a name divided by itself)
+
+- An equation such as `1024/X * Stoich/Stoich` (Park to Drive Enrichment AFR Threshold, found in the community 12212156 XDF) now works: a name divided by itself cancels, so the table shows `1024/X` instead of the raw numbers, and a CSV import no longer rejects the row. A name used only once is still reported as a mistake.
+
 ## 2026-12-25 (Save Segments count, header with a project open)
 
 - **Save Segments to Files** now shows the right "N of M segment(s) ticked" as you tick (it ran one tick behind).
