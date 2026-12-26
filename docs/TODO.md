@@ -80,7 +80,7 @@ Found while running the Suite on a P01 (Logger connect, Read Properties through 
 - [ ] A build from the repository contains no PCM kernels unless `Kernels\build` is populated first (they are built with `Kernels\BuildAll.cmd`, not committed), and then Read PCM, Write PCM and PCM Recovery fail with "Failed to load kernel from file". Found in the Recovery bench test. Add a kernel-build step to the release process, and check that the release packages carry the Kernels folder. Also: `PcmSuite.Hammer.UI.csproj` has the kernel block twice.
 - [x] The Park to Drive AFR equation at 0xC878 (`1024/X * Stoich/Stoich`) comes from the community 12212156 XDF as well (checked against `12212156 OS - v.8.xdf`), so it is not a user error: `Stoich` is declared but never defined, and divided by itself it cancels. The Tuner now reads it as `1024/X`.
 - [ ] `DesktopBluetoothPorts` from upstream PR #225.
-- [x] PcmLoggerApp in the release workflow: a tag now also attaches `PcmLogger-<tag>-win-x64.zip` and the Linux tar.gz (not yet run by a real tag).
+- [x] PcmLoggerApp in the release workflow: decided against. The Tuner's Live tab already does everything the standalone Logger does, so releases carry only the Tuner. `v0.2.13-prototype` did include PcmLogger downloads (Windows and Linux) as a one-off; the workflow change that added them was reverted. Add it back only if someone wants a logging-only download.
 - [ ] PCM Hammer's operation dialogs are still its own windows. Restyle them once the code shares a repository.
 - [ ] The UI write-up in `docs/ui-overview` (not committed) and the note to Antus.
 - [ ] A `SuiteTest` project for the bench-test scripts.
