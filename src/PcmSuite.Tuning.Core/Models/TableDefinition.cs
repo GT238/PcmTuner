@@ -320,7 +320,7 @@ namespace PcmSuite.Tuning.Core.Models
                 return true;
             }
 
-            string safe = Regex.Replace(eq, @"(?<![A-Za-z0-9_])(?:ref|table)\s*:\s*'[^']*'", "1.0", RegexOptions.IgnoreCase);
+            string safe = CancelRepeatedNames(Regex.Replace(eq, @"(?<![A-Za-z0-9_])(?:ref|table)\s*:\s*'[^']*'", "1.0", RegexOptions.IgnoreCase));
             try
             {
                 Func<double, double, double> f = new Interpreter().ParseAsDelegate<Func<double, double, double>>(safe, "X", "x");
@@ -371,12 +371,22 @@ namespace PcmSuite.Tuning.Core.Models
                     RegexOptions.IgnoreCase);
             }
 
+            safeEq = CancelRepeatedNames(safeEq);
+
             // The same equation text is evaluated for every cell, so work it out once.
             if (EvaluatorCache.Count > 5000)
                 EvaluatorCache.Clear(); // equations with substituted constants can keep producing new texts
             Evaluator ev = EvaluatorCache.GetOrAdd(safeEq, BuildEvaluator);
             return ev.Apply(rawX);
         }
+
+        /// <summary>
+        /// Some XDFs name a second variable that is never defined and divide it by itself, such as "1024/X * Stoich/Stoich".
+        /// Whatever the name stands for, the two cancel, so "name/name" is replaced by 1. A name that appears only once
+        /// is left alone, so a mistyped name is still reported.
+        /// </summary>
+        internal static string CancelRepeatedNames(string equation) =>
+            Regex.Replace(equation, @"(?<![\w./])(?!(?:[xX])(?![\w]))([A-Za-z_]\w*)\s*/\s*\1(?![\w.(])", "1.0");
 
         /// <summary>
         /// The expression engine follows C#, where 1000/256 is whole-number division (3). XDF equations mean ordinary

@@ -78,7 +78,7 @@ Found while running the Suite on a P01 (Logger connect, Read Properties through 
 
 **Carried over:**
 - [ ] A build from the repository contains no PCM kernels unless `Kernels\build` is populated first (they are built with `Kernels\BuildAll.cmd`, not committed), and then Read PCM, Write PCM and PCM Recovery fail with "Failed to load kernel from file". Found in the Recovery bench test. Add a kernel-build step to the release process, and check that the release packages carry the Kernels folder. Also: `PcmSuite.Hammer.UI.csproj` has the kernel block twice.
-- [ ] The Park to Drive AFR (Stoich) equation in definition (3) at 0xC878: check against another XDF.
+- [x] The Park to Drive AFR equation at 0xC878 (`1024/X * Stoich/Stoich`) comes from the community 12212156 XDF as well (checked against `12212156 OS - v.8.xdf`), so it is not a user error: `Stoich` is declared but never defined, and divided by itself it cancels. The Tuner now reads it as `1024/X`.
 - [ ] `DesktopBluetoothPorts` from upstream PR #225.
 - [ ] PcmLoggerApp in the release workflow (when you tag a release).
 - [ ] PCM Hammer's operation dialogs are still its own windows. Restyle them once the code shares a repository.
