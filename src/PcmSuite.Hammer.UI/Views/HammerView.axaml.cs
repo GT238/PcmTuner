@@ -35,6 +35,9 @@ public partial class HammerView : UserControl
         set => SettingsHost.DataContext = value;
     }
 
+    /// <summary>Whether the Settings page is showing in place of the flasher.</summary>
+    public bool SettingsShown => SettingsHost.IsVisible;
+
     /// <summary>Shows the Settings page in place of the flasher, or the flasher again.</summary>
     public void ShowSettings(bool show)
     {
