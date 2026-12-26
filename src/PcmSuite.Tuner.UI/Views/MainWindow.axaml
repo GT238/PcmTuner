@@ -271,6 +271,8 @@
       </shell:ShellMenu.HelpItems>
       <shell:ShellMenu.ModuleMenus>
       <MenuItem Header="_Tuner" x:Name="TunerMenu">
+        <MenuItem Header="_Tuner Screen" />
+        <Separator />
         <MenuItem Header="Calibration Details / Vehicle Info..." Command="{Binding ShowCalibrationDetailsCommand}" />
         <MenuItem Header="Check Checksums..." Command="{Binding CheckChecksumsCommand}" />
         <MenuItem Header="Review Before Saving..." Command="{Binding ReviewBeforeSavingCommand}" />

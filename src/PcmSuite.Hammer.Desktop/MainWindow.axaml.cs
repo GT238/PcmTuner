@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
+using System.Linq;
 using CommunityToolkit.Mvvm.Input;
 using PcmSuite.Base.UI.Services;
 using PcmSuite.Base.UI.Views;
@@ -22,8 +24,23 @@ public partial class MainWindow : Window
 
         Menu.ModuleMenus.Add(_hammer.Menu);
         DeviceItem.Command = _hammer.DeviceConnectionCommand;
-        SettingsItem.Command = _hammer.ShowSettingsCommand;
-        SettingsItem.CommandParameter = true;
+        // The flasher is this program's only screen, so its menu has no "Flasher Screen" item. Settings is a switch instead: choosing it again, or
+        // choosing anything from the Flasher menu, brings the flasher back.
+        _hammer.HideScreenItem();
+        SettingsItem.ToggleType = MenuItemToggleType.CheckBox;
+        SettingsItem.Command = new RelayCommand(() =>
+        {
+            _hammer.ShowSettingsCommand.Execute(!_hammer.View.SettingsShown);
+            Dispatcher.UIThread.Post(() => SettingsItem.IsChecked = _hammer.View.SettingsShown);
+        });
+        _hammer.Menu.AddHandler(MenuItem.ClickEvent, (object? _, RoutedEventArgs e) =>
+        {
+            if (e.Source is MenuItem item && !item.Items.OfType<MenuItem>().Any())
+            {
+                _hammer.ShowSettingsCommand.Execute(false);
+                SettingsItem.IsChecked = false;
+            }
+        }, RoutingStrategies.Bubble, true);
         Menu.CreditsCommand = new RelayCommand(() => new CreditsWindow().Show(this));
         Menu.AboutCommand = new RelayCommand(ShowAbout);
         Closing += OnClosing;

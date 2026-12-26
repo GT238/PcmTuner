@@ -3,6 +3,11 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-25 (Tuner Screen menu item, standalone PcmHammer menu)
+
+- The **Tuner** menu in the Suite and the Tuner now starts with **Tuner Screen**, which brings the tables back from the Flasher or Logger page (like **Flasher Screen** in the Flasher menu).
+- The standalone **PcmHammer** no longer shows **Flasher Screen** in its Flasher menu (the flasher is its only screen). **Configuration > Settings** is now a switch with a check mark: choose it again, or choose anything from the Flasher menu, to come back to the flasher.
+
 ## 2026-12-25 (equation with a name divided by itself)
 
 - An equation such as `1024/X * Stoich/Stoich` (Park to Drive Enrichment AFR Threshold, found in the community 12212156 XDF) now works: a name divided by itself cancels, so the table shows `1024/X` instead of the raw numbers, and a CSV import no longer rejects the row. A name used only once is still reported as a mistake.

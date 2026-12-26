@@ -362,8 +362,17 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
 
     private static string? Empty(string value) => string.IsNullOrEmpty(value) ? null : value;
 
+    private MenuItem? _screenItem;
+
+    /// <summary>For a program whose only screen is the flasher (the standalone PcmHammer): the menu's "Flasher Screen" item has nowhere to go, so it is hidden.</summary>
+    public void HideScreenItem()
+    {
+        if (_screenItem is not null) _screenItem.IsVisible = false;
+    }
+
     private MenuItem BuildMenu()
     {
+        _screenItem = new MenuItem { Header = "_Flasher Screen", Command = ShowSettingsCommand, CommandParameter = false };
         MenuItem Item(string header, System.Windows.Input.ICommand command) => new() { Header = header, Command = command };
 
         // A check mark that follows whether a key is set; choosing it again removes the key.
@@ -379,7 +388,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
             Header = "_Flasher",
             ItemsSource = new object[]
             {
-                new MenuItem { Header = "_Flasher Screen", Command = ShowSettingsCommand, CommandParameter = false },
+                _screenItem,
                 Item("Device _Connection...", DeviceConnectionCommand),
                 new Separator(),
                 Item("_Identify PCM (Read Properties)", ReadPropertiesCommand),
