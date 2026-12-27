@@ -21,7 +21,6 @@
           <Button x:Name="ReadPropertiesButton" Content="Read _Properties" HorizontalAlignment="Stretch" />
           <Button x:Name="ReadPcmButton" Content="Read P_CM" HorizontalAlignment="Stretch" />
           <Button x:Name="WritePcmButton" Content="_Write PCM" HorizontalAlignment="Stretch" />
-          <Button x:Name="TestWriteButton" Content="T_est Write" HorizontalAlignment="Stretch" />
           <Button x:Name="VerifyPcmButton" Content="_Verify PCM" HorizontalAlignment="Stretch" />
         </StackPanel>
       </Border>
