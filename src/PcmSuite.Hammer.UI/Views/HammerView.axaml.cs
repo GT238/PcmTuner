@@ -23,7 +23,6 @@ public partial class HammerView : UserControl
         ReadPropertiesButton.Command = host.ReadPropertiesCommand;
         ReadPcmButton.Command = host.ReadPcmCommand;
         WritePcmButton.Command = host.WritePcmCommand;
-        TestWriteButton.Command = host.TestWriteCommand;
         VerifyPcmButton.Command = host.VerifyPcmCommand;
         HaltKernelButton.Command = host.HaltKernelCommand;
     }

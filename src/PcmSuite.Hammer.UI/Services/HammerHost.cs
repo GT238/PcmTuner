@@ -317,7 +317,6 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
     public IAsyncRelayCommand VerifyPcmCommand { get; private set; } = null!;
     public IAsyncRelayCommand ChangeVinCommand { get; private set; } = null!;
     public IAsyncRelayCommand WritePcmCommand { get; private set; } = null!;
-    public IAsyncRelayCommand TestWriteCommand { get; private set; } = null!;
     public IAsyncRelayCommand WriteParametersCommand { get; private set; } = null!;
     public IAsyncRelayCommand WriteOsCalibrationBootCommand { get; private set; } = null!;
     public IAsyncRelayCommand WriteFullFlashCommand { get; private set; } = null!;
@@ -337,7 +336,6 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
         VerifyPcmCommand = Operation(Flasher.VerifyPCMCommand, "Verify PCM", "Verify PCM uploads a kernel to the PCM and compares its flash with a file you choose." + readNote, "Verify", false, true);
         ChangeVinCommand = Operation(Flasher.ChangeVINCommand, "Change VIN", "Change VIN changes the vehicle identification number stored in the PCM." + powerNote, "Continue", true, true);
         WritePcmCommand = Operation(Flasher.WritePCMCommand, "Write PCM", "Write PCM changes the flash in the PCM. A failed or interrupted write can leave the PCM unusable." + powerNote, "Write", true, true);
-        TestWriteCommand = Operation(Flasher.TestWriteCommand, "Test Write", "Test Write runs PCM Hammer's write test on the PCM." + powerNote, "Test Write", true, true);
         WriteParametersCommand = Operation(Flasher.WriteParametersCommand, "Write Parameters", "Write Parameters changes the parameter block in the PCM's flash. A failed or interrupted write can leave the PCM unusable." + powerNote, "Write", true, true);
         WriteOsCalibrationBootCommand = Operation(Flasher.WriteOSCalibrationBootCommand, "Write OS, Calibration & Boot", "This changes the operating system, calibration and boot block in the PCM's flash. A failed or interrupted write can leave the PCM unusable." + powerNote, "Write", true, true);
         WriteFullFlashCommand = Operation(Flasher.WriteFullFlashCloneCommand, "Write Full Flash (Clone)", "This rewrites the whole flash of the PCM. A failed or interrupted write can leave the PCM unusable." + powerNote, "Write", true, true);

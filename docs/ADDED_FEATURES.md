@@ -3,6 +3,11 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-27 (PCM Hammer pin moved forward; Test Write is in the Write dialog)
+
+- **PCM Hammer pin moved to upstream develop (`7354bab8`).** It brings desktop Bluetooth, the keep-awake rework (`AwayMode`), Android hardening and the Flasher (Avalonia) changes that make it match WinForms.
+- **No separate Test Write button.** PCM Hammer removed its own (#220), because WinForms has none: Test Write is one of the write types in the Write PCM dialog, offered when the PCM supports it. The Hammer page follows, so its Test Write button and command are gone.
+
 ## 2026-12-26 (Live tab follows a newly ticked value)
 
 - Ticking a value in the **Live** tab while it is logging or showing charts now brings forward the chart tab that holds that value, so it is seen straight away.
@@ -94,7 +99,7 @@ Each entry names where the feature lives and what it does.
 
 ## 2026-12-24 (the Flasher's buttons take the adapter)
 
-- **Opening the Flasher page changes nothing.** The Logger keeps its connection. The Flasher's operation buttons (Read Properties, Read PCM, Write PCM, Test Write, Verify PCM, Halt Running Kernel, and the same items in the Flasher menu) are enabled whenever a device is chosen, whether or not the flasher has the adapter.
+- **Opening the Flasher page changes nothing.** The Logger keeps its connection. The Flasher's operation buttons (Read Properties, Read PCM, Write PCM, Verify PCM, Halt Running Kernel, and the same items in the Flasher menu) are enabled whenever a device is chosen, whether or not the flasher has the adapter.
 - **A click asks first, then takes the adapter.** Each button shows a confirmation that says what the operation does. Read PCM, Verify, Halt Kernel, Brute Force Unlock and every write ask every time; the writes use a red button and Cancel is the default. Read Properties asks only when it would take the adapter from the Logger. The question also says when the Logger is logging or recording, which will stop. After OK the Logger lets go, the flasher waits six seconds for the PCM to settle (a device opened straight after the Logger stops finds no PCM) and opens the saved device, and then PCM Hammer's own operation runs with its own dialogs. Cancelling the question changes nothing.
 - **The Logger's Connect is greyed out while the flasher is busy.** The header Connect button and the Logger menu's Connect item are disabled while the flasher reads, writes or restores a device, and their tooltip says why. They are enabled again when the operation ends. `DeviceArbiter` gained `Register`, `BusyReasonFor`, `ReleaseWarningFor` and `BusyChanged` for this, and the Base has a `ConfirmDialog`.
 - Tried on a P01 (OBDX Pro, read only): with the Logger logging, Read Properties took the adapter and read the PCM; Read PCM then read 512 KiB (identical to the earlier read, all six CRC ranges matching) while Connect was greyed out; Cancel on the questions for Read Properties and Write PCM changed nothing.
