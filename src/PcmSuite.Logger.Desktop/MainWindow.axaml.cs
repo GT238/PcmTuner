@@ -32,6 +32,7 @@ public partial class MainWindow : Window
 
         Menu.ModuleMenus.Add(host.Menu);
         DeviceItem.Command = host.DeviceConnectionCommand;
+        Strip.DeviceCommand = host.DeviceConnectionCommand;
         SettingsItem.Command = host.ShowPageCommand;
         SettingsItem.CommandParameter = "Settings";
         Menu.CreditsCommand = new RelayCommand(() => new CreditsWindow().Show(this));

@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PcmSuite.Base.UI.Views.DeviceStrip"
+             x:Name="Root"
+             x:CompileBindings="False">
+  <!-- What every program shows at the right of the brand strip: the chosen interface (click it to open Device Connection) and, for a program that
+       connects by itself, the connection state and the one Connect / Disconnect button. The program only supplies the values. -->
+  <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+    <Button Padding="0" Background="Transparent" BorderThickness="0" VerticalAlignment="Center" Cursor="Hand"
+            Command="{Binding #Root.DeviceCommand}" ToolTip.Tip="{Binding #Root.DeviceText}">
+      <Border Classes="chip chip-cyan">
+        <TextBlock Text="{Binding #Root.DeviceText}" Classes="mono" FontSize="11" MaxWidth="240"
+                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource CyanBrightBrush}" />
+      </Border>
+    </Button>
+    <StackPanel x:Name="ConnectionPart" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" IsVisible="False">
+      <Border Classes="chip" Classes.chip-danger="{Binding !#Root.IsConnected}" Padding="10,6" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+          <Grid Width="8" Height="8" VerticalAlignment="Center">
+            <Ellipse Fill="{DynamicResource DangerBrush}" IsVisible="{Binding !#Root.IsConnected}" />
+            <Ellipse Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding #Root.IsConnected}" />
+            <Ellipse Fill="{DynamicResource SuccessBrush}" Classes="pulse-halo" IsVisible="{Binding #Root.IsConnected}" />
+          </Grid>
+          <TextBlock Text="{Binding #Root.StateText}" FontSize="11" FontWeight="700" VerticalAlignment="Center"
+                     Foreground="{DynamicResource DangerBrush}" IsVisible="{Binding !#Root.IsConnected}" />
+          <TextBlock Text="{Binding #Root.StateText}" FontSize="11" FontWeight="700" VerticalAlignment="Center"
+                     Foreground="{DynamicResource SuccessBrush}" IsVisible="{Binding #Root.IsConnected}" />
+        </StackPanel>
+      </Border>
+      <Button Classes="cyan" Classes.danger="{Binding #Root.IsConnected}" VerticalAlignment="Center" MinWidth="96"
+              Content="{Binding #Root.ConnectText}" Command="{Binding #Root.ConnectCommand}"
+              ToolTip.Tip="{Binding #Root.ConnectHint}" ToolTip.ShowOnDisabled="True" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

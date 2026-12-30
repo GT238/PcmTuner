@@ -10,13 +10,6 @@ public partial class HammerView : UserControl
 {
     private MainWindowViewModel? _flasher;
 
-    /// <summary>The command behind Select Device: the host's Device Connection dialog.</summary>
-    public System.Windows.Input.ICommand? DeviceConnectionCommand
-    {
-        get => SelectDeviceButton.Command;
-        set => SelectDeviceButton.Command = value;
-    }
-
     /// <summary>Connects the operation buttons to the host's commands, which ask, take the adapter and then run PCM Hammer's operation.</summary>
     internal void UseOperations(Services.HammerHost host)
     {

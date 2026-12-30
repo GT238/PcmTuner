@@ -3,9 +3,15 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2026-12-30 (the same device chip in every header)
+
+- **One device strip in the Base header** (`DeviceStrip`): the chosen interface as a chip (click it to open Device Connection) and, for a program that connects by itself, the DISCONNECTED / CONNECTED state and the Connect / Disconnect button. The Logger and the Tuner each drew their own copy; both now use the Base one, and look the same as before (the Logger gains the status dot the Tuner already had).
+- **PcmHammer shows the chosen interface in its header,** like the others. It has no Connect button: the flasher connects while an operation runs.
+- **The Flasher page has no Device group.** Select Device is gone (the header chip and Configuration > Device Connection open the same dialog), and **Re-Initialize Device** moved to the top of the Flasher menu.
+
 ## 2026-12-30 (Hammer menu cleanup)
 
-- **Device Connection is no longer in the Flasher menu.** It stays under Configuration and on the Select Device button, so there are two places to choose a device, not three.
+- **Device Connection is no longer in the Flasher menu.** It stays under Configuration, where every program has it.
 - **The first operation button reads "Identify PCM"** (it was "Read Properties"), matching the Flasher menu and PCM Hammer, and so does the confirmation it shows.
 
 ## 2026-12-27 (PCM Hammer pin moved forward; Test Write is in the Write dialog)

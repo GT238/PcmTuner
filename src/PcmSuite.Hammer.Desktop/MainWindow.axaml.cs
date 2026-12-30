@@ -24,6 +24,13 @@ public partial class MainWindow : Window
 
         Menu.ModuleMenus.Add(_hammer.Menu);
         DeviceItem.Command = _hammer.DeviceConnectionCommand;
+        // The header shows the chosen interface (click it for Device Connection), as every program does; the flasher connects only while it works.
+        Strip.DeviceCommand = _hammer.DeviceConnectionCommand;
+        Strip.DeviceText = _hammer.DeviceSummary;
+        _hammer.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(HammerHost.DeviceSummary)) Dispatcher.UIThread.Post(() => Strip.DeviceText = _hammer.DeviceSummary);
+        };
         // The flasher is this program's only screen, so its menu has no "Flasher Screen" item. Settings is a switch instead: choosing it again, or
         // choosing anything from the Flasher menu, brings the flasher back.
         _hammer.HideScreenItem();

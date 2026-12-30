@@ -11,7 +11,11 @@
         WindowDecorations="BorderOnly"
         Background="{DynamicResource ShellGradientBrush}">
   <DockPanel>
-    <shell:ShellHeader x:Name="Header" DockPanel.Dock="Top" />
+    <shell:ShellHeader x:Name="Header" DockPanel.Dock="Top">
+      <shell:ShellHeader.RightContent>
+        <shell:DeviceStrip x:Name="Strip" />
+      </shell:ShellHeader.RightContent>
+    </shell:ShellHeader>
 
     <shell:ShellMenu x:Name="Menu" DockPanel.Dock="Top">
       <shell:ShellMenu.FileItems>

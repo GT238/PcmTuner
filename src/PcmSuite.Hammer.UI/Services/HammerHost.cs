@@ -106,7 +106,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
         DeviceArbiter.BusyChanged += () => Dispatcher.UIThread.Post(() => { foreach (IAsyncRelayCommand operation in _operations) operation.NotifyCanExecuteChanged(); });
         BuildOperations();
 
-        View = new HammerView { DataContext = Flasher, SettingsContext = this, DeviceConnectionCommand = DeviceConnectionCommand };
+        View = new HammerView { DataContext = Flasher, SettingsContext = this };
         View.UseOperations(this);
         ShowSettingsCommand = new RelayCommand<bool>(View.ShowSettings);
         Menu = BuildMenu();
@@ -391,6 +391,8 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
             {
                 _screenItem,
                 _screenSeparator,
+                Item("Re-_Initialize Device", Flasher.ReInitializeDeviceCommand),
+                new Separator(),
                 Item("_Identify PCM (Read Properties)", ReadPropertiesCommand),
                 Item("_Read Entire PCM", ReadPcmCommand),
                 Item("_Verify Entire PCM", VerifyPcmCommand),
