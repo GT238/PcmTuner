@@ -331,7 +331,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
     {
         const string powerNote = " Keep the power supply connected and do not interrupt it.";
         const string readNote = " The PCM's flash is not changed.";
-        ReadPropertiesCommand = Operation(Flasher.ReadPropertiesCommand, "Read Properties", "Read Properties asks the PCM for its operating system, VIN and serial numbers." + readNote, "Read", false, false);
+        ReadPropertiesCommand = Operation(Flasher.ReadPropertiesCommand, "Identify PCM", "Identify PCM asks the PCM for its operating system, VIN and serial numbers." + readNote, "Read", false, false);
         ReadPcmCommand = Operation(Flasher.ReadPCMCommand, "Read PCM", "Read PCM uploads a kernel to the PCM and reads its whole flash into a file." + readNote, "Read", false, true);
         VerifyPcmCommand = Operation(Flasher.VerifyPCMCommand, "Verify PCM", "Verify PCM uploads a kernel to the PCM and compares its flash with a file you choose." + readNote, "Verify", false, true);
         ChangeVinCommand = Operation(Flasher.ChangeVINCommand, "Change VIN", "Change VIN changes the vehicle identification number stored in the PCM." + powerNote, "Continue", true, true);
@@ -361,16 +361,19 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
     private static string? Empty(string value) => string.IsNullOrEmpty(value) ? null : value;
 
     private MenuItem? _screenItem;
+    private Separator? _screenSeparator;
 
     /// <summary>For a program whose only screen is the flasher (the standalone PcmHammer): the menu's "Flasher Screen" item has nowhere to go, so it is hidden.</summary>
     public void HideScreenItem()
     {
         if (_screenItem is not null) _screenItem.IsVisible = false;
+        if (_screenSeparator is not null) _screenSeparator.IsVisible = false;
     }
 
     private MenuItem BuildMenu()
     {
         _screenItem = new MenuItem { Header = "_Flasher Screen", Command = ShowSettingsCommand, CommandParameter = false };
+        _screenSeparator = new Separator();
         MenuItem Item(string header, System.Windows.Input.ICommand command) => new() { Header = header, Command = command };
 
         // A check mark that follows whether a key is set; choosing it again removes the key.
@@ -387,8 +390,7 @@ public sealed partial class HammerHost : ObservableObject, IDeviceSettingsHost, 
             ItemsSource = new object[]
             {
                 _screenItem,
-                Item("Device _Connection...", DeviceConnectionCommand),
-                new Separator(),
+                _screenSeparator,
                 Item("_Identify PCM (Read Properties)", ReadPropertiesCommand),
                 Item("_Read Entire PCM", ReadPcmCommand),
                 Item("_Verify Entire PCM", VerifyPcmCommand),
