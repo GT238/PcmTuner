@@ -27,6 +27,9 @@ namespace PcmSuite.Tuning.Core.Models
         /// <summary>The catalogue's index.json that the person has chosen to trust. Empty until they add one: the Tuner ships with no catalogue address, so it is never responsible for what a catalogue holds. Only https (or a loopback address) is accepted.</summary>
         public string CatalogueUrl { get; set; } = "";
 
+        /// <summary>The folder of the Tuning Files segment library that the "Build a BIN from a Segment Library" window last used (a copy on disk; nothing is downloaded).</summary>
+        public string SegmentLibraryFolder { get; set; } = "";
+
         // Earlier versions saved this address as a built-in default. It was never the person's own choice, so it is cleared.
         private const string FormerDefaultCatalogueUrl = "https://gt238.github.io/Tuning-Files/catalog/index.json";
 

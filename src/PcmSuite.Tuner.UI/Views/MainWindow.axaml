@@ -299,6 +299,7 @@
         <Separator />
         <MenuItem Header="VE Wizard (Corrections from a Log)..." Command="{Binding VeWizardCommand}" />
         <MenuItem Header="Segments">
+          <MenuItem Header="Build a BIN from a Segment Library..." Command="{Binding BuildFromLibraryCommand}" />
           <MenuItem Header="Copy Segments from Another BIN..." Command="{Binding CopySegmentsCommand}" />
           <MenuItem Header="Undo Segment Copy" Command="{Binding UndoSegmentCopyCommand}" IsEnabled="{Binding CanUndoSegmentCopy}" />
           <MenuItem Header="Save Segments to Files..." Command="{Binding SaveSegmentsCommand}" />
