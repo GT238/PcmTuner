@@ -777,6 +777,9 @@ public partial class MainWindowViewModel : ViewModelBase
     public Func<PcmSuite.Tune.SegmentSwapViewModel, Task<bool>>? ShowSegmentSwapDialog { get; set; }
     public Func<PcmSuite.Tune.SegmentExportViewModel, Task>? ShowSegmentExportDialog { get; set; }
 
+    /// <summary>Shows the window that builds a BIN from a segment library (the window saves its own result, as a new file).</summary>
+    public Func<PcmSuite.Tune.BinWizardViewModel, Action<string>, Task>? ShowBinWizardDialog { get; set; }
+
     /// <summary>Writes the tables edited so far into the image, so a byte-level change does not lose or overrule them.</summary>
     private void FlushEditsIntoImage()
     {
@@ -806,6 +809,22 @@ public partial class MainWindowViewModel : ViewModelBase
         ReloadOpenTables(_image.Definition.Items);
         AppendChangeLog($"Segment copy from {model.DonorName}: {string.Join(", ", picked.Select(s => s.Name))}");
         Log($"Copied segment(s) {string.Join(", ", picked.Select(s => s.Name))} from {model.DonorName} (not saved yet; Save recalculates the checksums, Undo Segment Copy reverses it).");
+    }
+
+    [RelayCommand]
+    private async Task BuildFromLibraryAsync()
+    {
+        if (ShowBinWizardDialog is null) return;
+        var settings = PcmSuite.Tuning.Core.Models.AppSettings.Load();
+        var model = new PcmSuite.Tune.BinWizardViewModel();
+        if (!string.IsNullOrEmpty(settings.SegmentLibraryFolder) && System.IO.Directory.Exists(settings.SegmentLibraryFolder)) model.LoadLibrary(settings.SegmentLibraryFolder);
+        await ShowBinWizardDialog(model, folder =>
+        {
+            var latest = PcmSuite.Tuning.Core.Models.AppSettings.Load();
+            latest.SegmentLibraryFolder = folder;
+            latest.Save();
+        });
+        if (model.Status.StartsWith("Saved ", StringComparison.Ordinal)) Log(model.Status);
     }
 
     [RelayCommand]

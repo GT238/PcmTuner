@@ -58,6 +58,7 @@ public partial class MainWindow : Window
             vm.ShowSaveReviewDialog = async (review, name, offer) => await new SaveReviewWindow(review, name, offer).ShowDialog<string?>(this);
             vm.ShowSegmentSwapDialog = async model => await new SegmentSwapWindow(model).ShowDialog<bool>(this);
             vm.ShowSegmentExportDialog = model => new SegmentExportWindow(model).ShowDialog(this);
+            vm.ShowBinWizardDialog = (model, remember) => new BinWizardWindow(model, remember).ShowDialog(this);
             vm.ShowOnlineFilesDialog = () => new OnlineFilesWindow().ShowDialog<string?>(this);
             vm.ShowProjectsDialog = current => new ProjectsWindow(current).ShowDialog<ProjectChoice?>(this);
             vm.ShowBulkEditDialog = () => new BulkEditWindow().ShowDialog<PcmSuite.Tune.BulkEditOptions?>(this);
