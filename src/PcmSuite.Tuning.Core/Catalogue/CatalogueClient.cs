@@ -110,6 +110,17 @@ public sealed class CatalogueClient
         return data;
     }
 
+    /// <summary>One public file of the catalogue's site (the segment library's index, manifests and segment files). Only https, or a loopback address; never larger than <see cref="MaxBytes"/>.</summary>
+    public Task<byte[]> GetFileAsync(Uri uri, CancellationToken cancel = default)
+    {
+        if (!IsAllowed(uri))
+        {
+            throw new InvalidDataException("The catalogue pointed at a file that is not an https address.");
+        }
+
+        return this.GetBytesAsync(uri, cancel);
+    }
+
     /// <summary>
     /// One more try when the connection itself fails (a dropped or refused connection, a failed TLS handshake: the kind of hiccup that is gone a
     /// second later). An answer from the server, even an error, is final.
