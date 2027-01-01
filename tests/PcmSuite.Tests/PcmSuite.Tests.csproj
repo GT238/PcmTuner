@@ -26,4 +26,8 @@
     <None Include="$(PcmHammerDir)Apps\Tests\TestData\*.bin" Link="PcmHammerTestData\%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <!-- Copies of the catalogue's own example files, so a format change there shows up as a failing test here. -->
+  <ItemGroup>
+    <None Include="TestData\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
