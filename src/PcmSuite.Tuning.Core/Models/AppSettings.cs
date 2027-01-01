@@ -30,7 +30,10 @@ namespace PcmSuite.Tuning.Core.Models
         /// <summary>The folder of the Tuning Files segment library that the "Build a BIN from a Segment Library" window last used (a copy on disk; nothing is downloaded).</summary>
         public string SegmentLibraryFolder { get; set; } = "";
 
-        // Earlier versions saved this address as a built-in default. It was never the person's own choice, so it is cleared.
+        /// <summary>Set once the address that earlier versions saved as a built-in default has been looked for. After that, any address in the settings was put there by the person and is kept, even if it is the same one.</summary>
+        public bool FormerDefaultCatalogueChecked { get; set; } = false;
+
+        // Earlier versions saved this address as a built-in default. It was never the person's own choice, so it is cleared once.
         private const string FormerDefaultCatalogueUrl = "https://gt238.github.io/Tuning-Files/catalog/index.json";
 
         private static string FilePath =>
@@ -46,10 +49,17 @@ namespace PcmSuite.Tuning.Core.Models
                 if (File.Exists(filePath))
                 {
                     var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(filePath)) ?? new AppSettings();
-                    if (string.Equals(loaded.CatalogueUrl, FormerDefaultCatalogueUrl, StringComparison.OrdinalIgnoreCase))
+                    if (!loaded.FormerDefaultCatalogueChecked)
                     {
-                        loaded.CatalogueUrl = "";
-                        loaded.UseCatalogue = false;
+                        if (string.Equals(loaded.CatalogueUrl, FormerDefaultCatalogueUrl, StringComparison.OrdinalIgnoreCase))
+                        {
+                            loaded.CatalogueUrl = "";
+                            loaded.UseCatalogue = false;
+                        }
+
+                        // Remember that this has been done, so an address the person adds later (this same one included) is not cleared again.
+                        loaded.FormerDefaultCatalogueChecked = true;
+                        try { File.WriteAllText(filePath, JsonSerializer.Serialize(loaded, new JsonSerializerOptions { WriteIndented = true })); } catch { }
                     }
 
                     return loaded;

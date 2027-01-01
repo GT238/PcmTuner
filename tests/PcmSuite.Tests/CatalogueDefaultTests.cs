@@ -29,6 +29,29 @@ public class CatalogueDefaultTests
     }
 
     [Fact]
+    public void The_same_address_is_kept_once_the_person_has_added_it_again()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "settings-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            // First load: the built-in address saved by an earlier version is cleared, and the file is marked as checked.
+            File.WriteAllText(path, "{\"UseCatalogue\":true,\"CatalogueUrl\":\"https://gt238.github.io/Tuning-Files/catalog/index.json\"}");
+            Assert.Equal("", AppSettings.LoadFrom(path).CatalogueUrl);
+
+            // The person then types that address themselves and switches the catalogue on.
+            var mine = AppSettings.LoadFrom(path);
+            mine.CatalogueUrl = "https://gt238.github.io/Tuning-Files/catalog/index.json";
+            mine.UseCatalogue = true;
+            File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(mine));
+
+            var again = AppSettings.LoadFrom(path);
+            Assert.Equal("https://gt238.github.io/Tuning-Files/catalog/index.json", again.CatalogueUrl);
+            Assert.True(again.UseCatalogue);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void An_address_the_person_added_is_kept()
     {
         string path = Path.Combine(Path.GetTempPath(), "settings-" + Guid.NewGuid().ToString("N") + ".json");
