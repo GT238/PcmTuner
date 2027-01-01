@@ -3,6 +3,12 @@
 A running list of features added to the Tuner after the initial build, newest first, so they are easy to find again.
 Each entry names where the feature lives and what it does.
 
+## 2027-01-01 (segment library reader)
+
+- **Reads the Tuning Files segment library.** `SegmentLibraryManifest` (`src/PcmSuite.Tuning.Core/Catalogue/SegmentLibrary.cs`) reads one OS manifest of the catalogue's segment library (its `spec/SEGMENTS.md`, section 10): the options for each kind of segment, where each sits in the image, the byte ranges outside the segments (which come from the customer's own read) and the combinations seen in real stock reads. It refuses a file that is not a manifest, or that uses a newer format than the Tuner knows, and says to update.
+- **Suggests the rest of an image.** `Propose` takes the engine and transmission a person picked and suggests the other segments from the stock reads that held them, and says when that pair was never seen together. In the first OS looked at (12587603) Fuel, System, Speedometer and the two Diag segments do not follow from the engine, so they cannot be skipped.
+- **Nothing is shown or downloaded yet.** This is the reader only; the wizard that uses it comes next. Tests load a copy of the catalogue's own example manifest, so a format change there shows up as a failing test (`SegmentLibraryTests`).
+
 ## 2026-12-27 (PCM Hammer pin moved forward; Test Write is in the Write dialog)
 
 - **PCM Hammer pin moved to upstream develop (`7354bab8`).** It brings desktop Bluetooth, the keep-awake rework (`AwayMode`), Android hardening and the Flasher (Avalonia) changes that make it match WinForms.
