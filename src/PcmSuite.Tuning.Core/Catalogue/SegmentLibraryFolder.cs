@@ -10,7 +10,7 @@ public sealed record LibraryOsEntry(string OsId, IReadOnlyList<string> Families,
 /// (what the catalogue's library.py writes). It is also an <see cref="ISegmentSource"/>. A path in a manifest that leads out of the folder
 /// is never followed.
 /// </summary>
-public sealed class SegmentLibraryFolder : ISegmentSource
+public sealed class SegmentLibraryFolder : ISegmentLibrary
 {
     private readonly string root;
 
@@ -22,6 +22,9 @@ public sealed class SegmentLibraryFolder : ISegmentSource
 
     public IReadOnlyList<LibraryOsEntry> Oses { get; }
 
+    /// <summary>The folder's full path.</summary>
+    public string Root => this.root;
+
     /// <summary>Opens the folder. Throws <see cref="SegmentLibraryFormatException"/> when it holds no usable index.json.</summary>
     public static SegmentLibraryFolder Open(string folder)
     {
@@ -32,10 +35,16 @@ public sealed class SegmentLibraryFolder : ISegmentSource
             throw new SegmentLibraryFormatException("There is no index.json in this folder, so it is not a segment library.");
         }
 
+        return new SegmentLibraryFolder(full, ParseIndex(File.ReadAllText(index)));
+    }
+
+    /// <summary>Reads a library's index.json. Throws <see cref="SegmentLibraryFormatException"/> when it is not one this Tuner can use.</summary>
+    public static IReadOnlyList<LibraryOsEntry> ParseIndex(string indexJson)
+    {
         JsonDocument doc;
         try
         {
-            doc = JsonDocument.Parse(File.ReadAllText(index));
+            doc = JsonDocument.Parse(indexJson);
         }
         catch (JsonException ex)
         {
@@ -47,7 +56,7 @@ public sealed class SegmentLibraryFolder : ISegmentSource
             JsonElement root = doc.RootElement;
             if (root.ValueKind != JsonValueKind.Object || Str(root, "format") != SegmentLibraryManifest.FormatName)
             {
-                throw new SegmentLibraryFormatException("This folder's index.json is not a segment library index.");
+                throw new SegmentLibraryFormatException("This index.json is not a segment library index.");
             }
 
             long version = root.TryGetProperty("format_version", out JsonElement v) && v.ValueKind == JsonValueKind.Number ? v.GetInt64() : 0;
@@ -81,7 +90,7 @@ public sealed class SegmentLibraryFolder : ISegmentSource
                 }
             }
 
-            return new SegmentLibraryFolder(full, oses.OrderBy(o => o.OsId, StringComparer.Ordinal).ToList());
+            return oses.OrderBy(o => o.OsId, StringComparer.Ordinal).ToList();
         }
     }
 
@@ -110,7 +119,7 @@ public sealed class SegmentLibraryFolder : ISegmentSource
     }
 
     /// <summary>The full path of a file the library names, or null when the name leads outside the library folder.</summary>
-    private string? Resolve(string relative)
+    public string? Resolve(string relative)
     {
         if (string.IsNullOrWhiteSpace(relative) || Path.IsPathRooted(relative))
         {

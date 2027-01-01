@@ -816,14 +816,35 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (ShowBinWizardDialog is null) return;
         var settings = PcmSuite.Tuning.Core.Models.AppSettings.Load();
-        var model = new PcmSuite.Tune.BinWizardViewModel();
-        if (!string.IsNullOrEmpty(settings.SegmentLibraryFolder) && System.IO.Directory.Exists(settings.SegmentLibraryFolder)) model.LoadLibrary(settings.SegmentLibraryFolder);
-        await ShowBinWizardDialog(model, folder =>
+
+        // The online library is offered only when the person has switched the online catalogue on and given its address. Nothing is contacted
+        // here: that happens when they press the button in the window, and only a public file's address is sent.
+        System.Net.Http.HttpClient? http = null;
+        Func<System.Threading.CancellationToken, Task<PcmSuite.Tuning.Core.Catalogue.OnlineLibraryLoad>>? openOnline = null;
+        if (settings.UseCatalogue && Uri.TryCreate(settings.CatalogueUrl, UriKind.Absolute, out var indexUri) && PcmSuite.Tuning.Core.Catalogue.CatalogueClient.IsAllowed(indexUri))
         {
-            var latest = PcmSuite.Tuning.Core.Models.AppSettings.Load();
-            latest.SegmentLibraryFolder = folder;
-            latest.Save();
-        });
+            http = PcmSuite.Tuning.Core.Catalogue.CatalogueClient.CreateHttpClient();
+            var cacheRoot = System.IO.Path.Combine(PcmSuite.Tuning.Core.Models.AppPaths.DataFolder, "catalogue");
+            var client = new PcmSuite.Tuning.Core.Catalogue.CatalogueClient(http, cacheRoot);
+            openOnline = ct => PcmSuite.Tuning.Core.Catalogue.OnlineSegmentLibrary.OpenAsync(client, indexUri, System.IO.Path.Combine(cacheRoot, "segment-library"), ct);
+        }
+
+        var model = new PcmSuite.Tune.BinWizardViewModel(openOnline);
+        if (!string.IsNullOrEmpty(settings.SegmentLibraryFolder) && System.IO.Directory.Exists(settings.SegmentLibraryFolder)) model.LoadLibrary(settings.SegmentLibraryFolder);
+        try
+        {
+            await ShowBinWizardDialog(model, folder =>
+            {
+                var latest = PcmSuite.Tuning.Core.Models.AppSettings.Load();
+                latest.SegmentLibraryFolder = folder;
+                latest.Save();
+            });
+        }
+        finally
+        {
+            http?.Dispose();
+        }
+
         if (model.Status.StartsWith("Saved ", StringComparison.Ordinal)) Log(model.Status);
     }
 

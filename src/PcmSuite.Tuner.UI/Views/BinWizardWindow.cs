@@ -39,6 +39,9 @@ public sealed class BinWizardWindow : Window
 
         var chooseFolder = new Button { Content = "CHOOSE LIBRARY FOLDER..." };
         chooseFolder.Click += async (_, _) => await ChooseFolderAsync();
+        var online = new Button { Content = "USE THE ONLINE CATALOGUE", IsVisible = model.CanUseOnline };
+        online.Click += async (_, _) => await _model.LoadOnlineAsync();
+        Closing += (_, _) => _model.Cancel();
 
         var os = new ComboBox { MinWidth = 420, ItemTemplate = new FuncDataTemplate<LibraryOsEntry>((o, _) =>
             new TextBlock { Text = o is null ? "" : $"{o.OsId}   {string.Join("/", o.Families)}   {o.Rating} ({o.StockReads} stock read{(o.StockReads == 1 ? "" : "s")})" }) };
@@ -56,7 +59,7 @@ public sealed class BinWizardWindow : Window
 
         var build = new Button { Content = "BUILD AND CHECK" };
         build.Bind(IsEnabledProperty, new Binding("CanBuild"));
-        build.Click += (_, _) => _model.Build();
+        build.Click += async (_, _) => await _model.BuildAsync();
         var save = new Button { Content = "SAVE AS A NEW FILE..." };
         save.Bind(IsEnabledProperty, new Binding("CanSave"));
         save.Click += async (_, _) => await SaveAsync();
@@ -67,7 +70,7 @@ public sealed class BinWizardWindow : Window
         {
             Note("Builds a BIN from library segments and your own read of the PCM. Your read keeps its identity (VIN and the car's own data) and every byte around the segments; only the segments you choose are replaced. Nothing is written until you save, and the result is always a new file."),
             Step("1. The library"),
-            new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { chooseFolder, Label("LibraryPath") } },
+            new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { chooseFolder, online, Label("LibraryPath") } },
             Step("2. The operating system"),
             os, Warn("OsNote"),
             Step("3. The engine and the transmission"),

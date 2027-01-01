@@ -44,7 +44,9 @@ public sealed partial class WizardKindRow : ObservableObject
 /// </summary>
 public sealed partial class BinWizardViewModel : ObservableObject
 {
-    private SegmentLibraryFolder? library;
+    private ISegmentLibrary? library;
+    private readonly Func<CancellationToken, Task<OnlineLibraryLoad>>? openOnline;
+    private readonly CancellationTokenSource cancel = new();
     private SegmentLibraryManifest? manifest;
     private byte[]? baseImage;
     private string? basePath;
@@ -61,6 +63,15 @@ public sealed partial class BinWizardViewModel : ObservableObject
     [ObservableProperty] private bool _baseFits;
     [ObservableProperty] private string _result = string.Empty;
     [ObservableProperty] private bool _canSave;
+
+    /// <param name="openOnline">Opens the catalogue's online library, or null when the person has not switched the online catalogue on (nothing is then contacted, and the button is not offered).</param>
+    public BinWizardViewModel(Func<CancellationToken, Task<OnlineLibraryLoad>>? openOnline = null) => this.openOnline = openOnline;
+
+    /// <summary>True when the online catalogue is on, so the library can be read from its site.</summary>
+    public bool CanUseOnline => this.openOnline != null;
+
+    /// <summary>Stops anything still waiting on the network (the window is closing).</summary>
+    public void Cancel() => this.cancel.Cancel();
 
     public ObservableCollection<LibraryOsEntry> Oses { get; } = new();
 
@@ -82,23 +93,55 @@ public sealed partial class BinWizardViewModel : ObservableObject
         this.ClearFrom(everything: true);
         try
         {
-            this.library = SegmentLibraryFolder.Open(folder);
+            this.UseLibrary(SegmentLibraryFolder.Open(folder), folder);
         }
         catch (SegmentLibraryFormatException ex)
         {
             this.library = null;
             this.Status = ex.Message;
-            return;
         }
         catch (IOException ex)
         {
             this.library = null;
             this.Status = "The folder could not be read: " + ex.Message;
+        }
+    }
+
+    /// <summary>Reads the library from the catalogue's site. Only offered when the online catalogue is on; the window says what is contacted.</summary>
+    public async Task LoadOnlineAsync()
+    {
+        if (this.openOnline == null)
+        {
             return;
         }
 
-        this.LibraryPath = folder;
-        foreach (LibraryOsEntry os in this.library.Oses)
+        this.ClearFrom(everything: true);
+        this.Status = "Asking the catalogue for its segment library...";
+        OnlineLibraryLoad load = await this.openOnline(this.cancel.Token);
+        if (this.cancel.IsCancellationRequested)
+        {
+            return;
+        }
+
+        if (load.Library == null)
+        {
+            this.library = null;
+            this.Status = "Could not read the catalogue's segment library: " + load.Problem + ".";
+            return;
+        }
+
+        this.UseLibrary(load.Library, "from the online catalogue");
+        if (load.FromCache)
+        {
+            this.Status = $"Using the saved copy of the segment library ({load.Problem}). " + this.Status;
+        }
+    }
+
+    private void UseLibrary(ISegmentLibrary lib, string label)
+    {
+        this.library = lib;
+        this.LibraryPath = label;
+        foreach (LibraryOsEntry os in lib.Oses)
         {
             this.Oses.Add(os);
         }
@@ -241,6 +284,39 @@ public sealed partial class BinWizardViewModel : ObservableObject
         }
 
         this.OnPropertyChanged(nameof(this.CanBuild));
+    }
+
+    /// <summary>
+    /// Like <see cref="Build"/>, but first fetches the chosen segments when the library is online. A segment that cannot be fetched, or whose
+    /// checksum is not the library's, stops the build and is said so; nothing is used that was not checked.
+    /// </summary>
+    public async Task BuildAsync()
+    {
+        if (this.CanBuild && this.library is IPreparesSegments online)
+        {
+            try
+            {
+                this.Status = "Fetching the chosen segments...";
+                await online.PrepareAsync(this.ChosenOptions(), this.cancel.Token);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException or IOException)
+            {
+                this.Built = null;
+                this.CanSave = false;
+                this.Result = "Nothing was built: " + ex.Message;
+                this.Status = "The segments could not be fetched.";
+                return;
+            }
+        }
+
+        this.Build();
+    }
+
+    private IEnumerable<LibraryOption> ChosenOptions()
+    {
+        List<LibraryOption> chosen = new() { this.SelectedEngine!.Option!, this.SelectedTransmission!.Option! };
+        chosen.AddRange(this.Others.Where(r => r.Selected.Option != null).Select(r => r.Selected.Option!));
+        return chosen;
     }
 
     /// <summary>Builds the image and checks it. The result and what the checks said go into <see cref="Result"/>; nothing is written.</summary>

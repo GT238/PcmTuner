@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text.Json.Nodes;
 using PcmSuite.Tune;
 using PcmSuite.Tuning.Core.Catalogue;
 using Xunit;
@@ -12,54 +10,12 @@ namespace PcmSuite.Tests;
 /// </summary>
 public class BinWizardTests : IDisposable
 {
-    private readonly string folder = Path.Combine(Path.GetTempPath(), "PcmTunerWizardTests_" + Guid.NewGuid().ToString("N"));
-    private readonly byte[] original = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "PcmHammerTestData", "P59_1024KiB_12592433.bin"));
-    private readonly Dictionary<string, string> idOfKind = new();
+    private readonly TestSegmentLibrary lib = new();
+    private string folder => this.lib.Folder;
+    private byte[] original => this.lib.Original;
+    private Dictionary<string, string> idOfKind => this.lib.IdOfKind;
 
-    public BinWizardTests()
-    {
-        Directory.CreateDirectory(Path.Combine(this.folder, "os"));
-        Directory.CreateDirectory(Path.Combine(this.folder, "segments"));
-        JsonObject root = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "TestData", "library-os-12592433.json")))!.AsObject();
-        JsonObject composition = new();
-        foreach (KeyValuePair<string, JsonNode?> kind in root["kinds"]!.AsObject())
-        {
-            byte[] bytes = kind.Value!["ranges"]!.AsArray()
-                .SelectMany(r => this.original.Skip(r![0]!.GetValue<int>()).Take(r[1]!.GetValue<int>() - r[0]!.GetValue<int>() + 1)).ToArray();
-            string id = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
-            File.WriteAllBytes(Path.Combine(this.folder, "segments", id + ".bin"), bytes);
-            this.idOfKind[kind.Key] = id;
-            composition[kind.Key] = id;
-            kind.Value["options"] = new JsonArray(new JsonObject
-            {
-                ["id"] = id, ["part_number"] = "12592433", ["part_number_hex"] = "00C0", ["cvn"] = "ABCD", ["gm_record"] = "match",
-                ["length"] = bytes.Length, ["reads"] = 1, ["file"] = $"segments/{id}.bin", ["available"] = true, ["label"] = kind.Key,
-            });
-        }
-
-        root["stock_compositions"] = new JsonArray(new JsonObject { ["reads"] = 1, ["segments"] = composition });
-        File.WriteAllText(Path.Combine(this.folder, "os", "12592433.json"), root.ToJsonString());
-        File.WriteAllText(Path.Combine(this.folder, "index.json"), new JsonObject
-        {
-            ["format"] = "tuning-files-segment-library", ["format_version"] = 1,
-            ["os"] = new JsonArray(new JsonObject
-            {
-                ["os_id"] = "12592433", ["families"] = new JsonArray("P59"), ["rating"] = "thin", ["offered"] = false, ["stock_reads"] = 1,
-                ["manifest"] = "os/12592433.json",
-            }),
-        }.ToJsonString());
-    }
-
-    public void Dispose()
-    {
-        try
-        {
-            Directory.Delete(this.folder, true);
-        }
-        catch (IOException)
-        {
-        }
-    }
+    public void Dispose() => this.lib.Dispose();
 
     /// <summary>A copy of the file with every segment except the operating system wiped, written to the folder.</summary>
     private string WriteBase(string name = "base.bin")
